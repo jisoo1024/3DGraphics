@@ -73,3 +73,60 @@ def segment_box(start, end, extent):
             if enter > leave:
                 return False
     return True
+
+
+@dataclass(frozen=True)
+class PulseSpike:
+    """Warning -> extend -> hold -> retract -> long safe pause."""
+    name: str
+    base: tuple
+    period: float = 4.8
+    phase: float = 0.0
+    warning: float = .65
+    extending: float = .2
+    holding: float = .55
+    retracting: float = .3
+    size: tuple = (.22,.7,.22)
+    color: str = '#b9dbd5'
+    model_role: str = 'Fixed_Spike'
+
+    def __post_init__(self):
+        if self.period<=self.warning+self.extending+self.holding+self.retracting:
+            raise ValueError('Spike cycle needs a safe pause')
+
+    def state(self,time):
+        t=(time+self.phase)%self.period
+        if t<self.warning:return 'warning',0.0
+        t-=self.warning
+        if t<self.extending:return 'extending',t/self.extending
+        t-=self.extending
+        if t<self.holding:return 'extended',1.0
+        t-=self.holding
+        if t<self.retracting:return 'retracting',1-t/self.retracting
+        return 'safe',0.0
+
+    def position(self,time):
+        return np.asarray(self.base)+np.array((0,self.size[1]*self.state(time)[1]/2,0))
+
+    def bounds(self,time):
+        half=np.asarray(self.size)/2
+        return (np.asarray(self.base)-[half[0],0,half[2]],
+                np.asarray(self.base)+[half[0],self.size[1]*self.state(time)[1],half[2]])
+
+    def hits(self,before,after,player_size,start_time,end_time):
+        cuts=[start_time,end_time]
+        offsets=(0,self.warning,self.warning+self.extending,self.warning+self.extending+self.holding,
+                 self.warning+self.extending+self.holding+self.retracting)
+        for cycle in range(math.floor((start_time+self.phase)/self.period),math.floor((end_time+self.phase)/self.period)+1):
+            cuts.extend(t for off in offsets if start_time<(t:=cycle*self.period+off-self.phase)<end_time)
+        cuts=sorted(set(cuts));size=np.asarray(player_size);offset=np.array((0,size[1]/2,0))
+        duration=max(end_time-start_time,1e-12)
+        for t0,t1 in zip(cuts,cuts[1:]):
+            exposure=max(self.state(t0)[1],self.state(t1)[1],self.state((t0+t1)/2)[1])
+            if exposure<=1e-9:continue
+            lo,hi=self.bounds(t0);hi[1]=self.base[1]+self.size[1]*exposure
+            center=(lo+hi)/2;extent=(hi-lo+size)/2
+            p0=np.asarray(before)+(np.asarray(after)-before)*((t0-start_time)/duration)+offset
+            p1=np.asarray(before)+(np.asarray(after)-before)*((t1-start_time)/duration)+offset
+            if segment_box(p0-center,p1-center,extent):return True
+        return False

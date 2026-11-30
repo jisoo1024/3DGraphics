@@ -1,6 +1,7 @@
 """3D Forest of Patience. From python/: uv run python -m platformer."""
 import argparse
 import logging
+import json
 from pathlib import Path
 
 import numpy as np
@@ -9,7 +10,7 @@ from OpenGL.GL import GL_RGB, GL_UNSIGNED_BYTE, glReadPixels
 
 from renderer import Renderer
 from .audio import Audio
-from .autoplay import CoursePilot
+from .autoplay import KeyboardPilot
 from .camera import GameCamera
 from .input import MouseLook
 from .progress import Screen
@@ -49,14 +50,20 @@ def run(args):
     clock = pygame.time.Clock()
     running, debug = True, args.debug
     frames, scene_key, previous_screen = 0, None, None
-    pilot = CoursePilot() if args.autoplay else None
+    pilot = KeyboardPilot() if args.autoplay else None
     if args.play or pilot:
         session.start()
+        if args.stage==2:
+            session.progress.stage_index=1
+            session.load_stage()
     elif args.screen == "paused":
         session.start()
         session.progress.pause()
     elif args.screen != "lobby":
         session.action(args.screen)
+    run_worlds=[]
+    captures=Path(args.capture_dir) if args.capture_dir else None
+    if captures:captures.mkdir(parents=True,exist_ok=True)
     try:
         while running:
             dt = clock.tick(args.fps) / 1000
@@ -140,6 +147,7 @@ def run(args):
             desired_world = session.world if session.world is not None else preview
             if desired_world is not view_world:
                 view_world = desired_world
+                if view_world is not preview:run_worlds.append(view_world)
                 visual = StageVisual(resources, view_world)
                 camera.target[:] = view_world.player.pos + (0, 0.9, 0)
                 camera.yaw = 0
@@ -148,7 +156,9 @@ def run(args):
             for name in view_world.events:
                 audio.play(name)
             view_world.events.clear()
-            camera.boxes = view_world.stage.boxes
+            # Thin floating steps must not collapse the orbit arm during a jump.
+            # Floors and tall solid walls still block the camera.
+            camera.boxes = tuple(b for b in view_world.stage.boxes if b.hi[1]-b.lo[1]>.6)
             if screen == Screen.PLAYING:
                 camera.follow(view_world.player.pos, dt, height=0.9)
             drawn = visual.sync(dt if screen == Screen.PLAYING else 0, session.profile)
@@ -164,6 +174,10 @@ def run(args):
                                     + [p.bounds()], view, proj)
             ui.draw(session, view_world, clock.get_fps(), debug)
             frames += 1
+            if captures and (frames%120==1 or screen==Screen.RESULTS):
+                pixels=glReadPixels(0,0,width,height,GL_RGB,GL_UNSIGNED_BYTE)
+                name=f'stage{session.progress.stage_index+1}_{frames:05d}.png'
+                pygame.image.save(pygame.image.frombytes(pixels,(width,height),'RGB',True),str(captures/name))
             if (args.frames and frames >= args.frames) or (pilot and screen == Screen.RESULTS):
                 if args.screenshot:
                     pixels = glReadPixels(0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE)
@@ -173,6 +187,14 @@ def run(args):
             pygame.display.flip()
         print(f"Rendered {frames} frames; screen={session.progress.screen.value}; "
               f"stage={session.progress.stage_index + 1}; time={session.progress.elapsed:.3f}")
+        if captures:
+            report={'frames':frames,'screen':session.progress.screen.value,'autoplay_input_only':bool(pilot),
+                    'input_mode':'WASD_press_release' if pilot else 'manual',
+                    'elapsed':session.progress.elapsed,'stages':[{
+                        'name':w.stage.name,'completed':w.completed,'time':w.time,
+                        'hits':w.player.hit_count,'out_of_bounds_resets':w.player.respawn_count,
+                        'highest_y':w.highest_y,'final_position':w.player.pos.tolist()} for w in run_worlds]}
+            (captures/'run.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     finally:
         mouse.set_capture(False)
         session.save()
@@ -192,6 +214,8 @@ def main():
                         help="Open a menu for rendering verification")
     parser.add_argument("--autoplay", action="store_true", help="Verify both courses with scripted movement inputs")
     parser.add_argument("--debug", action="store_true")
+    parser.add_argument('--stage',type=int,choices=(1,2),default=1,help='Start at this stage with --play or --autoplay')
+    parser.add_argument('--capture-dir',help='Save gameplay frames and a verification report')
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:
         run(parser.parse_args())

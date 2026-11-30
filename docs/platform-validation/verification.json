@@ -1,0 +1,36 @@
+{
+  "asset": "Platform_Single",
+  "source": "Blender MCP execute_blender_code in the live Blender scene",
+  "reference_image_available": false,
+  "authored_dimensions_width_height_depth": [1.6, 0.8, 0.8],
+  "source_mesh_vertices": 188,
+  "triangles": 298,
+  "materials": 8,
+  "texture_required": false,
+  "unit_tests": {"passed": 64, "failed": 0},
+  "post_refactor_asset_tests": {"passed": 3, "failed": 0},
+  "opengl_autoplay": {
+    "exit_code": 0,
+    "frames": 439,
+    "screen": "results",
+    "stage": 2,
+    "simulation_seconds": 14.617,
+    "save": "docs/platform-validation/save.json",
+    "screenshot": "docs/platform-validation/game.png"
+  },
+  "opengl_gameplay_capture": {"frames": 90, "stage": 1, "screenshot": "docs/platform-validation/gameplay.png"},
+  "visual_inspection": [
+    "docs/platform-validation/platform-top.png",
+    "docs/platform-validation/platform-side.png",
+    "docs/platform-validation/gameplay.png",
+    "docs/platform-validation/game.png"
+  ],
+  "collision_checks": ["fall and land", "jump and reland", "visible branch does not support character", "existing two-course movement and hazard tests"],
+  "integration": "Numbered stage boxes automatically load GLB via Resources.platform; cached model uploaded once; platform_asset placement maps metadata collider onto existing stage AABB.",
+  "limitations": [
+    "No reference image was attached; art is based on the user's textual description.",
+    "Existing course dimensions are preserved using per-axis fitting; game instances differ in aspect ratio from the source model.",
+    "The safe collision rectangle is inset from the visible moss edge, branches, roots and vines.",
+    "Exported GLB may split vertices at flat normals and material seams; 188 is the welded Blender/OBJ vertex count."
+  ]
+}

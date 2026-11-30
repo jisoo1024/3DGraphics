@@ -1,0 +1,1634 @@
+{
+  "models": {
+    "Rope_Segment": {
+      "name": "Rope_Segment",
+      "model_path": "assets/models/interactables/rope_segment.glb",
+      "obj_path": "assets/models/interactables/rope_segment.obj",
+      "dimensions": [
+        0.1,
+        1.0,
+        0.1
+      ],
+      "render_bounds": {
+        "min": [
+          -0.05,
+          0.0,
+          -0.05
+        ],
+        "max": [
+          0.05,
+          1.0,
+          0.05
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 86,
+      "triangle_count": 122,
+      "collider_min": [
+        -0.28,
+        0.0,
+        -0.28
+      ],
+      "collider_max": [
+        0.28,
+        1.0,
+        0.28
+      ],
+      "collider_type": "climb_AABB",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.05,
+      "triangle_budget": 150,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_rope",
+          "base_color_linear": [
+            0.43965718150138855,
+            0.2541520893573761,
+            0.08228270709514618,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_rope_light",
+          "base_color_linear": [
+            0.6514056324958801,
+            0.4564110338687897,
+            0.1946178376674652,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true,
+      "segment_height": 1.0,
+      "repeat_offset": [
+        0,
+        1.0,
+        0
+      ],
+      "climb_bounds": {
+        "min": [
+          -0.28,
+          0.0,
+          -0.28
+        ],
+        "max": [
+          0.28,
+          1.0,
+          0.28
+        ]
+      },
+      "open_connectors": true,
+      "origin_description": "bottom centre"
+    },
+    "Banana": {
+      "name": "Banana",
+      "model_path": "assets/models/obstacles/banana.glb",
+      "obj_path": "assets/models/obstacles/banana.obj",
+      "dimensions": [
+        0.4,
+        0.25,
+        0.1
+      ],
+      "render_bounds": {
+        "min": [
+          -0.20000000298023224,
+          -0.125,
+          -0.05000000074505806
+        ],
+        "max": [
+          0.20000000298023224,
+          0.125,
+          0.05000000074505806
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 56,
+      "triangle_count": 88,
+      "collider_min": [
+        -0.20000000298023224,
+        -0.125,
+        -0.05000000074505806
+      ],
+      "collider_max": [
+        0.20000000298023224,
+        0.125,
+        0.05000000074505806
+      ],
+      "collider_type": "sphere",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.05,
+      "triangle_budget": 100,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_brown_dark",
+          "base_color_linear": [
+            0.08228270709514618,
+            0.03560131415724754,
+            0.01599629409611225,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_yellow",
+          "base_color_linear": [
+            0.9130986332893372,
+            0.6104955673217773,
+            0.05448027700185776,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true,
+      "collider_radius": 0.24109127165162722,
+      "rotation_speed": 5.0,
+      "origin_description": "centre of full render bounds"
+    },
+    "Spear": {
+      "name": "Spear",
+      "model_path": "assets/models/obstacles/spear.glb",
+      "obj_path": "assets/models/obstacles/spear.obj",
+      "dimensions": [
+        0.6,
+        2.0,
+        0.2
+      ],
+      "render_bounds": {
+        "min": [
+          -0.3,
+          0.0,
+          -0.1
+        ],
+        "max": [
+          0.3,
+          2.0,
+          0.1
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 41,
+      "triangle_count": 62,
+      "collider_min": [
+        -0.3,
+        0.0,
+        -0.1
+      ],
+      "collider_max": [
+        0.3,
+        2.0,
+        0.1
+      ],
+      "collider_type": "AABB",
+      "forward_axis": "+Y",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.1,
+      "triangle_budget": 100,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_brown",
+          "base_color_linear": [
+            0.19120168685913086,
+            0.0802198201417923,
+            0.03433980792760849,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_white",
+          "base_color_linear": [
+            0.9130986332893372,
+            0.8962693810462952,
+            0.7083757519721985,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_metal",
+          "base_color_linear": [
+            0.5457244515419006,
+            0.6653872728347778,
+            0.6653872728347778,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_metal_dark",
+          "base_color_linear": [
+            0.15292614698410034,
+            0.28744083642959595,
+            0.3277781009674072,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true,
+      "extend_direction": [
+        0,
+        1,
+        0
+      ],
+      "max_extension": 2.0,
+      "length": 2.0,
+      "hitbox": {
+        "min": [
+          -0.3,
+          0.0,
+          -0.1
+        ],
+        "max": [
+          0.3,
+          2.0,
+          0.1
+        ]
+      },
+      "movement_states": [
+        "Retracted",
+        "Extending",
+        "Extended",
+        "Retracting"
+      ],
+      "origin_description": "shaft bottom centre",
+      "housing_status": "omitted: no distinct housing visible in reference",
+      "retracted_visibility": "hide instance when fully retracted; use clipping or host occlusion during travel"
+    },
+    "Fixed_Spike": {
+      "name": "Fixed_Spike",
+      "model_path": "assets/models/obstacles/fixed_spike.glb",
+      "obj_path": "assets/models/obstacles/fixed_spike.obj",
+      "dimensions": [
+        0.6,
+        0.5,
+        0.4
+      ],
+      "render_bounds": {
+        "min": [
+          -0.3,
+          0.0,
+          -0.2
+        ],
+        "max": [
+          0.3,
+          0.5,
+          0.2
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 29,
+      "triangle_count": 42,
+      "collider_min": [
+        -0.3,
+        0.0,
+        -0.2
+      ],
+      "collider_max": [
+        0.3,
+        0.5,
+        0.2
+      ],
+      "collider_type": "AABB",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.1,
+      "triangle_budget": 100,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_white",
+          "base_color_linear": [
+            0.9130986332893372,
+            0.8962693810462952,
+            0.7083757519721985,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_metal",
+          "base_color_linear": [
+            0.5457244515419006,
+            0.6653872728347778,
+            0.6653872728347778,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_metal_dark",
+          "base_color_linear": [
+            0.15292614698410034,
+            0.28744083642959595,
+            0.3277781009674072,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true,
+      "origin_description": "bottom centre"
+    },
+    "Lupin": {
+      "name": "Lupin",
+      "model_path": "assets/models/characters/lupin.glb",
+      "obj_path": "assets/models/characters/lupin.obj",
+      "dimensions": [
+        0.8,
+        1.1,
+        0.8
+      ],
+      "render_bounds": {
+        "min": [
+          -0.4,
+          0.0,
+          -0.5
+        ],
+        "max": [
+          0.4,
+          1.1,
+          0.3
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 221,
+      "triangle_count": 348,
+      "collider_min": [
+        -0.4,
+        0.0,
+        -0.5
+      ],
+      "collider_max": [
+        0.4,
+        1.1,
+        0.3
+      ],
+      "collider_type": "AABB",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {
+        "banana_hand": {
+          "node": "Lupin_Arm_L",
+          "local_position": [
+            -0.05,
+            -0.35,
+            0.2
+          ]
+        }
+      },
+      "voxel_size": 0.1,
+      "triangle_budget": 1000,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_brown",
+          "base_color_linear": [
+            0.19120168685913086,
+            0.0802198201417923,
+            0.03433980792760849,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_brown_dark",
+          "base_color_linear": [
+            0.08228270709514618,
+            0.03560131415724754,
+            0.01599629409611225,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_brown_light",
+          "base_color_linear": [
+            0.3277781009674072,
+            0.14126329123973846,
+            0.05126945674419403,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_skin",
+          "base_color_linear": [
+            0.8069522380828857,
+            0.5840784311294556,
+            0.3324515223503113,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_skin_light",
+          "base_color_linear": [
+            0.8962693810462952,
+            0.7379103899002075,
+            0.4910208582878113,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_black",
+          "base_color_linear": [
+            0.01850022003054619,
+            0.02955683507025242,
+            0.027320891618728638,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true,
+      "joint_positions": {
+        "Lupin_Body": [
+          0,
+          0.35,
+          0
+        ],
+        "Lupin_Head": [
+          0,
+          0.65,
+          0
+        ],
+        "Lupin_Arm_L": [
+          -0.25,
+          0.55,
+          0
+        ],
+        "Lupin_Leg_L": [
+          -0.1,
+          0.22,
+          0
+        ],
+        "Lupin_Arm_R": [
+          0.25,
+          0.55,
+          0
+        ],
+        "Lupin_Leg_R": [
+          0.1,
+          0.22,
+          0
+        ],
+        "Lupin_Tail": [
+          0,
+          0.35,
+          -0.15
+        ]
+      },
+      "banana_spawn_point": [
+        -0.3,
+        0.2,
+        0.2
+      ],
+      "animation_states": {
+        "Idle": {
+          "duration": 1.2,
+          "loop": true,
+          "keys": [
+            {
+              "time": 0,
+              "rotation": {}
+            },
+            {
+              "time": 0.6,
+              "rotation": {
+                "Lupin_Head": [
+                  0,
+                  0.06,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 1.2,
+              "rotation": {}
+            }
+          ]
+        },
+        "Attack_Prepare": {
+          "duration": 0.35,
+          "loop": false,
+          "keys": [
+            {
+              "time": 0,
+              "rotation": {}
+            },
+            {
+              "time": 0.35,
+              "rotation": {
+                "Lupin_Arm_L": [
+                  -2.2,
+                  0,
+                  -0.2
+                ],
+                "Lupin_Head": [
+                  -0.12,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        "Attack_Throw": {
+          "duration": 0.22,
+          "loop": false,
+          "keys": [
+            {
+              "time": 0,
+              "rotation": {
+                "Lupin_Arm_L": [
+                  -2.2,
+                  0,
+                  -0.2
+                ]
+              }
+            },
+            {
+              "time": 0.14,
+              "rotation": {
+                "Lupin_Arm_L": [
+                  -0.7,
+                  0,
+                  0.1
+                ]
+              }
+            },
+            {
+              "time": 0.22,
+              "rotation": {
+                "Lupin_Arm_L": [
+                  -0.3,
+                  0,
+                  0
+                ]
+              }
+            }
+          ],
+          "events": [
+            {
+              "time": 0.14,
+              "name": "spawn_banana",
+              "attachment": "banana_hand"
+            }
+          ]
+        },
+        "Attack_Recover": {
+          "duration": 0.3,
+          "loop": false,
+          "keys": [
+            {
+              "time": 0,
+              "rotation": {
+                "Lupin_Arm_L": [
+                  -0.3,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.3,
+              "rotation": {}
+            }
+          ]
+        }
+      },
+      "animation_source": "JSON rigid part rotations in radians; evaluated by Python node_world",
+      "parts": {
+        "Lupin_Body": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_body.obj",
+          "pivot": [
+            0,
+            0.35,
+            0
+          ],
+          "parent": "Lupin"
+        },
+        "Lupin_Head": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_head.obj",
+          "pivot": [
+            0,
+            0.65,
+            0
+          ],
+          "parent": "Lupin"
+        },
+        "Lupin_Arm_L": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_arm_l.obj",
+          "pivot": [
+            -0.25,
+            0.55,
+            0
+          ],
+          "parent": "Lupin"
+        },
+        "Lupin_Leg_L": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_leg_l.obj",
+          "pivot": [
+            -0.1,
+            0.22,
+            0
+          ],
+          "parent": "Lupin"
+        },
+        "Lupin_Arm_R": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_arm_r.obj",
+          "pivot": [
+            0.25,
+            0.55,
+            0
+          ],
+          "parent": "Lupin"
+        },
+        "Lupin_Leg_R": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_leg_r.obj",
+          "pivot": [
+            0.1,
+            0.22,
+            0
+          ],
+          "parent": "Lupin"
+        },
+        "Lupin_Tail": {
+          "obj_path": "assets/models/characters/lupin_parts/lupin_tail.obj",
+          "pivot": [
+            0,
+            0.35,
+            -0.15
+          ],
+          "parent": "Lupin"
+        }
+      }
+    },
+    "Player": {
+      "name": "Player",
+      "model_path": "assets/models/characters/player.glb",
+      "obj_path": "assets/models/characters/player.obj",
+      "dimensions": [
+        0.8,
+        1.4,
+        0.5
+      ],
+      "render_bounds": {
+        "min": [
+          -0.4,
+          0.0,
+          -0.2
+        ],
+        "max": [
+          0.4,
+          1.4,
+          0.3
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 127,
+      "triangle_count": 188,
+      "collider_min": [
+        -0.32,
+        0,
+        -0.32
+      ],
+      "collider_max": [
+        0.32,
+        1.4,
+        0.32
+      ],
+      "collider_type": "AABB",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.1,
+      "triangle_budget": 1000,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_brown_dark",
+          "base_color_linear": [
+            0.08228270709514618,
+            0.03560131415724754,
+            0.01599629409611225,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_skin",
+          "base_color_linear": [
+            0.8069522380828857,
+            0.5840784311294556,
+            0.3324515223503113,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_black",
+          "base_color_linear": [
+            0.01850022003054619,
+            0.02955683507025242,
+            0.027320891618728638,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_shirt",
+          "base_color_linear": [
+            0.08650045841932297,
+            0.22322796285152435,
+            0.2541520893573761,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_pants",
+          "base_color_linear": [
+            0.06480326503515244,
+            0.09084171056747437,
+            0.15292614698410034,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_hair",
+          "base_color_linear": [
+            0.11697066575288773,
+            0.05951123684644699,
+            0.026241222396492958,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_hair_light",
+          "base_color_linear": [
+            0.2541520893573761,
+            0.11697066575288773,
+            0.040915198624134064,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_pink",
+          "base_color_linear": [
+            0.7304607629776001,
+            0.21952620148658752,
+            0.30946892499923706,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true,
+      "joint_positions": {
+        "Player_Body": [
+          0,
+          0.55,
+          0
+        ],
+        "Player_Head": [
+          0,
+          0.85,
+          0
+        ],
+        "Player_Arm_L": [
+          -0.25,
+          0.75,
+          0.05
+        ],
+        "Player_Leg_L": [
+          -0.1,
+          0.3,
+          0
+        ],
+        "Player_Arm_R": [
+          0.25,
+          0.75,
+          0.05
+        ],
+        "Player_Leg_R": [
+          0.1,
+          0.3,
+          0
+        ]
+      },
+      "character_height": 1.4,
+      "animation_states": {
+        "Idle": {
+          "duration": 1.4,
+          "loop": true,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {}
+            },
+            {
+              "time": 0.7,
+              "rotation": {
+                "Player_Head": [
+                  0,
+                  0.04,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 1.4,
+              "rotation": {}
+            }
+          ]
+        },
+        "Walk": {
+          "duration": 0.6,
+          "loop": true,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {
+                "Player_Arm_L": [
+                  0.45,
+                  0,
+                  0
+                ],
+                "Player_Arm_R": [
+                  -0.45,
+                  0,
+                  0
+                ],
+                "Player_Leg_L": [
+                  -0.55,
+                  0,
+                  0
+                ],
+                "Player_Leg_R": [
+                  0.55,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.3,
+              "rotation": {
+                "Player_Arm_L": [
+                  -0.45,
+                  0,
+                  0
+                ],
+                "Player_Arm_R": [
+                  0.45,
+                  0,
+                  0
+                ],
+                "Player_Leg_L": [
+                  0.55,
+                  0,
+                  0
+                ],
+                "Player_Leg_R": [
+                  -0.55,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.6,
+              "rotation": {
+                "Player_Arm_L": [
+                  0.45,
+                  0,
+                  0
+                ],
+                "Player_Arm_R": [
+                  -0.45,
+                  0,
+                  0
+                ],
+                "Player_Leg_L": [
+                  -0.55,
+                  0,
+                  0
+                ],
+                "Player_Leg_R": [
+                  0.55,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        "Jump": {
+          "duration": 0.35,
+          "loop": false,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {}
+            },
+            {
+              "time": 0.35,
+              "rotation": {
+                "Player_Arm_L": [
+                  -1,
+                  0,
+                  -0.25
+                ],
+                "Player_Arm_R": [
+                  -1,
+                  0,
+                  0.25
+                ],
+                "Player_Leg_L": [
+                  -0.35,
+                  0,
+                  0
+                ],
+                "Player_Leg_R": [
+                  0.2,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        "Fall": {
+          "duration": 0.5,
+          "loop": true,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {
+                "Player_Arm_L": [
+                  0,
+                  0,
+                  -0.65
+                ],
+                "Player_Arm_R": [
+                  0,
+                  0,
+                  0.65
+                ],
+                "Player_Leg_L": [
+                  0.1,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.5,
+              "rotation": {
+                "Player_Arm_L": [
+                  0,
+                  0,
+                  -0.8
+                ],
+                "Player_Arm_R": [
+                  0,
+                  0,
+                  0.8
+                ],
+                "Player_Leg_L": [
+                  -0.1,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        "Land": {
+          "duration": 0.2,
+          "loop": false,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {
+                "Player_Body": [
+                  0.15,
+                  0,
+                  0
+                ],
+                "Player_Leg_L": [
+                  -0.25,
+                  0,
+                  0
+                ],
+                "Player_Leg_R": [
+                  -0.25,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.2,
+              "rotation": {}
+            }
+          ]
+        },
+        "Climb": {
+          "duration": 0.8,
+          "loop": true,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {
+                "Player_Arm_L": [
+                  -2.6,
+                  0,
+                  0
+                ],
+                "Player_Arm_R": [
+                  -1.8,
+                  0,
+                  0
+                ],
+                "Player_Leg_L": [
+                  -0.35,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.4,
+              "rotation": {
+                "Player_Arm_L": [
+                  -1.8,
+                  0,
+                  0
+                ],
+                "Player_Arm_R": [
+                  -2.6,
+                  0,
+                  0
+                ],
+                "Player_Leg_R": [
+                  -0.35,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "time": 0.8,
+              "rotation": {
+                "Player_Arm_L": [
+                  -2.6,
+                  0,
+                  0
+                ],
+                "Player_Arm_R": [
+                  -1.8,
+                  0,
+                  0
+                ],
+                "Player_Leg_L": [
+                  -0.35,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        },
+        "Hit": {
+          "duration": 0.4,
+          "loop": false,
+          "keys": [
+            {
+              "time": 0.0,
+              "rotation": {
+                "Player_Body": [
+                  -0.3,
+                  0,
+                  0
+                ],
+                "Player_Head": [
+                  -0.2,
+                  0,
+                  0
+                ],
+                "Player_Arm_L": [
+                  0,
+                  0,
+                  -0.8
+                ],
+                "Player_Arm_R": [
+                  0,
+                  0,
+                  0.8
+                ]
+              }
+            },
+            {
+              "time": 0.4,
+              "rotation": {}
+            }
+          ]
+        }
+      },
+      "animation_source": "JSON rigid part rotations in radians; evaluated by Python node_world",
+      "parts": {
+        "Player_Body": {
+          "obj_path": "assets/models/characters/player_parts/player_body.obj",
+          "pivot": [
+            0,
+            0.55,
+            0
+          ],
+          "parent": "Player"
+        },
+        "Player_Head": {
+          "obj_path": "assets/models/characters/player_parts/player_head.obj",
+          "pivot": [
+            0,
+            0.85,
+            0
+          ],
+          "parent": "Player"
+        },
+        "Player_Arm_L": {
+          "obj_path": "assets/models/characters/player_parts/player_arm_l.obj",
+          "pivot": [
+            -0.25,
+            0.75,
+            0.05
+          ],
+          "parent": "Player"
+        },
+        "Player_Leg_L": {
+          "obj_path": "assets/models/characters/player_parts/player_leg_l.obj",
+          "pivot": [
+            -0.1,
+            0.3,
+            0
+          ],
+          "parent": "Player"
+        },
+        "Player_Arm_R": {
+          "obj_path": "assets/models/characters/player_parts/player_arm_r.obj",
+          "pivot": [
+            0.25,
+            0.75,
+            0.05
+          ],
+          "parent": "Player"
+        },
+        "Player_Leg_R": {
+          "obj_path": "assets/models/characters/player_parts/player_leg_r.obj",
+          "pivot": [
+            0.1,
+            0.3,
+            0
+          ],
+          "parent": "Player"
+        }
+      }
+    },
+    "Portal": {
+      "name": "Portal",
+      "model_path": "assets/models/interactables/portal.glb",
+      "obj_path": "assets/models/interactables/portal.obj",
+      "dimensions": [
+        1.1,
+        1.8,
+        0.4
+      ],
+      "render_bounds": {
+        "min": [
+          -0.5,
+          0.0,
+          -0.2
+        ],
+        "max": [
+          0.6,
+          1.8,
+          0.2
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 80,
+      "triangle_count": 132,
+      "collider_min": [
+        -0.7,
+        0,
+        -0.4
+      ],
+      "collider_max": [
+        0.8,
+        1.8,
+        0.4
+      ],
+      "collider_type": "trigger_AABB",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.1,
+      "triangle_budget": 200,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_white",
+          "base_color_linear": [
+            0.9130986332893372,
+            0.8962693810462952,
+            0.7083757519721985,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_blue",
+          "base_color_linear": [
+            0.23074005544185638,
+            0.7083757519721985,
+            0.7991027235984802,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_blue_light",
+          "base_color_linear": [
+            0.5647115111351013,
+            0.8796223998069763,
+            0.8549926280975342,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true
+    },
+    "Goal_Flowers": {
+      "name": "Goal_Flowers",
+      "model_path": "assets/models/interactables/goal_flowers.glb",
+      "obj_path": "assets/models/interactables/goal_flowers.obj",
+      "dimensions": [
+        0.9,
+        0.7,
+        0.4
+      ],
+      "render_bounds": {
+        "min": [
+          -0.4,
+          0.0,
+          -0.2
+        ],
+        "max": [
+          0.5,
+          0.7,
+          0.2
+        ]
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "vertex_count": 96,
+      "triangle_count": 162,
+      "collider_min": [
+        -0.6000000000000001,
+        0,
+        -0.4
+      ],
+      "collider_max": [
+        0.7,
+        1,
+        0.4
+      ],
+      "collider_type": "trigger_AABB",
+      "forward_axis": "+Z",
+      "up_axis": "+Y",
+      "attachment_points": {},
+      "voxel_size": 0.1,
+      "triangle_budget": 300,
+      "budget_met": true,
+      "materials": [
+        {
+          "name": "Forest_yellow",
+          "base_color_linear": [
+            0.9130986332893372,
+            0.6104955673217773,
+            0.05448027700185776,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_green",
+          "base_color_linear": [
+            0.08228270709514618,
+            0.22322796285152435,
+            0.039546236395835876,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_pink",
+          "base_color_linear": [
+            0.7304607629776001,
+            0.21952620148658752,
+            0.30946892499923706,
+            1.0
+          ],
+          "texture": null
+        },
+        {
+          "name": "Forest_pink_light",
+          "base_color_linear": [
+            0.8879231214523315,
+            0.44520118832588196,
+            0.5088813304901123,
+            1.0
+          ],
+          "texture": null
+        }
+      ],
+      "collision_is_separate_from_render_geometry": true
+    }
+  },
+  "failures": {},
+  "omitted": {
+    "Spear_Housing": "No distinct housing visible in supplied article screenshots; no invented decoration"
+  },
+  "source_article": "https://www.inven.co.kr/webzine/news/?news=276012&site=maple",
+  "reference_images": "docs/forest-assets-validation/reference/",
+  "protected_asset_sha256_before": {
+    "assets\\models\\platforms\\platform_single.glb": "0725aa13176be118ded0713a376e7b442365ab4cc20e862720af69e248611d46",
+    "assets\\models\\platforms\\platform_single.json": "cec3fd7fa2be5cd451864d628f2c313e41ec5a7d6d5a451a7238aef5b8b9195e",
+    "assets\\models\\platforms\\platform_single.mtl": "2169fc7bda326f727e19dc36a8bd6093c5ffb7fa3ce95bbde21a068e1f3556eb",
+    "assets\\models\\platforms\\platform_single.obj": "956ed934c3ca6d7723635782a76ef317534819dcc195bb349baf0e8a15aef912",
+    "assets\\models\\background\\tree_base.glb": "d80ba45c6b628677db51e9a0d68c34cc079de49f447a469467104955c6c6fbaa",
+    "assets\\models\\background\\tree_base.json": "782666e11f2419222d52677e7eb341b1044f9c3cc9218aa68d38d515de56fb6a",
+    "assets\\models\\background\\tree_base.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_base.obj": "6721027f24ae24b5b2b205559f3b0b2142ae5e3509887f4586988d3b8a9162c7",
+    "assets\\models\\background\\tree_branch_attach.glb": "e3b7736287616a4f074fb3ac38c0d15a079c815645f3bd08d07ea78a5e5cbfcd",
+    "assets\\models\\background\\tree_branch_attach.json": "7be25f939c087bc86a060cdfe9318459705e91be439a60404a38075e64315eab",
+    "assets\\models\\background\\tree_branch_attach.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_branch_attach.obj": "2bcb77c8d3a16df4a9e597d6f4ed58f95c002603a1fb9157f8fef2e29955a38d",
+    "assets\\models\\background\\tree_kit.json": "8347791b5e5754df79f061629598d36fa50d4ebc98ed4c537b9830d6ea5589b8",
+    "assets\\models\\background\\tree_top.glb": "0c2c26c18ff9eebe2ffa22c8e75cc9562e4753cebc56a439db5d3f1918753782",
+    "assets\\models\\background\\tree_top.json": "db4c39b172739f1f6c94f559c0cc8ece561434ee2cac33f76a1ae5ca41bb482d",
+    "assets\\models\\background\\tree_top.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_top.obj": "d44155d13bb368378b1f9b18bcca6d4c4f5ffc448018afa13e07d2a2ad87e0cb",
+    "assets\\models\\background\\tree_trunk_mid.glb": "2feb919aaa205b02f1f438e0b39e637fe14a27c88bfe41d4c8152ae3f05cee47",
+    "assets\\models\\background\\tree_trunk_mid.json": "b421802380d7e9db1f2c5a731301eb8b6e66514e95d2c7f03331341ce7c2c8b8",
+    "assets\\models\\background\\tree_trunk_mid.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_trunk_mid.obj": "bd515730ab01fb8520e038cca43fb98a7ffc0d8cc0e1e1036b1137f08b66c3a8",
+    "assets\\models\\background\\tree_vine_attach.glb": "8cb7e853a278ebbbd4e0e70a743b92772092529ce7d107ea0fde85daa9f49a6f",
+    "assets\\models\\background\\tree_vine_attach.json": "4c14933e6db774bce00524193d144b5dae17fd12721fd076d4a3c2aa903648e5",
+    "assets\\models\\background\\tree_vine_attach.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_vine_attach.obj": "d6002f05591b92f154f49a83b1ae16682283c10d6af9d1ee0738a1f8126274e2",
+    "assets\\blender\\platforms.blend": "2a316dcb9128268c0869121f7ff031122de49a2a57aba1da4b9b7be84309898f",
+    "assets\\blender\\background_trees.blend": "622089c6d8a92b3242b242feaf78ae6813c85a8ec9f2373d834cee8b419189c3"
+  },
+  "protected_asset_sha256_after": {
+    "assets\\models\\platforms\\platform_single.glb": "0725aa13176be118ded0713a376e7b442365ab4cc20e862720af69e248611d46",
+    "assets\\models\\platforms\\platform_single.json": "cec3fd7fa2be5cd451864d628f2c313e41ec5a7d6d5a451a7238aef5b8b9195e",
+    "assets\\models\\platforms\\platform_single.mtl": "2169fc7bda326f727e19dc36a8bd6093c5ffb7fa3ce95bbde21a068e1f3556eb",
+    "assets\\models\\platforms\\platform_single.obj": "956ed934c3ca6d7723635782a76ef317534819dcc195bb349baf0e8a15aef912",
+    "assets\\models\\background\\tree_base.glb": "d80ba45c6b628677db51e9a0d68c34cc079de49f447a469467104955c6c6fbaa",
+    "assets\\models\\background\\tree_base.json": "782666e11f2419222d52677e7eb341b1044f9c3cc9218aa68d38d515de56fb6a",
+    "assets\\models\\background\\tree_base.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_base.obj": "6721027f24ae24b5b2b205559f3b0b2142ae5e3509887f4586988d3b8a9162c7",
+    "assets\\models\\background\\tree_branch_attach.glb": "e3b7736287616a4f074fb3ac38c0d15a079c815645f3bd08d07ea78a5e5cbfcd",
+    "assets\\models\\background\\tree_branch_attach.json": "7be25f939c087bc86a060cdfe9318459705e91be439a60404a38075e64315eab",
+    "assets\\models\\background\\tree_branch_attach.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_branch_attach.obj": "2bcb77c8d3a16df4a9e597d6f4ed58f95c002603a1fb9157f8fef2e29955a38d",
+    "assets\\models\\background\\tree_kit.json": "8347791b5e5754df79f061629598d36fa50d4ebc98ed4c537b9830d6ea5589b8",
+    "assets\\models\\background\\tree_top.glb": "0c2c26c18ff9eebe2ffa22c8e75cc9562e4753cebc56a439db5d3f1918753782",
+    "assets\\models\\background\\tree_top.json": "db4c39b172739f1f6c94f559c0cc8ece561434ee2cac33f76a1ae5ca41bb482d",
+    "assets\\models\\background\\tree_top.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_top.obj": "d44155d13bb368378b1f9b18bcca6d4c4f5ffc448018afa13e07d2a2ad87e0cb",
+    "assets\\models\\background\\tree_trunk_mid.glb": "2feb919aaa205b02f1f438e0b39e637fe14a27c88bfe41d4c8152ae3f05cee47",
+    "assets\\models\\background\\tree_trunk_mid.json": "b421802380d7e9db1f2c5a731301eb8b6e66514e95d2c7f03331341ce7c2c8b8",
+    "assets\\models\\background\\tree_trunk_mid.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_trunk_mid.obj": "bd515730ab01fb8520e038cca43fb98a7ffc0d8cc0e1e1036b1137f08b66c3a8",
+    "assets\\models\\background\\tree_vine_attach.glb": "8cb7e853a278ebbbd4e0e70a743b92772092529ce7d107ea0fde85daa9f49a6f",
+    "assets\\models\\background\\tree_vine_attach.json": "4c14933e6db774bce00524193d144b5dae17fd12721fd076d4a3c2aa903648e5",
+    "assets\\models\\background\\tree_vine_attach.mtl": "0f5d672fa3299b2051f201e34450fa927ba6a432d587baae4836813a368010cc",
+    "assets\\models\\background\\tree_vine_attach.obj": "d6002f05591b92f154f49a83b1ae16682283c10d6af9d1ee0738a1f8126274e2",
+    "assets\\blender\\platforms.blend": "2a316dcb9128268c0869121f7ff031122de49a2a57aba1da4b9b7be84309898f",
+    "assets\\blender\\background_trees.blend": "622089c6d8a92b3242b242feaf78ae6813c85a8ec9f2373d834cee8b419189c3"
+  },
+  "original_scene_objects_preserved": true,
+  "blender_file": "assets/blender/forest_gameplay_assets.blend",
+  "notes": [
+    "No separate attached reference image was available. Article screenshots were downloaded and inspected.",
+    "Spear head uses stepped voxel taper, opaque materials. Portal is an opaque stylized arch.",
+    "Animation and attack timing are controlled by Python; main gameplay logic unchanged."
+  ],
+  "blender_mesh_qa": {
+    "Rope_Segment": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 86,
+      "source_triangle_count": 122,
+      "joint_pivots_y_up": {}
+    },
+    "Banana": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 56,
+      "source_triangle_count": 88,
+      "joint_pivots_y_up": {}
+    },
+    "Spear": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 41,
+      "source_triangle_count": 62,
+      "joint_pivots_y_up": {}
+    },
+    "Fixed_Spike": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 29,
+      "source_triangle_count": 42,
+      "joint_pivots_y_up": {}
+    },
+    "Lupin": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 221,
+      "source_triangle_count": 348,
+      "joint_pivots_y_up": {
+        "Lupin_Body": [
+          0.0,
+          0.35,
+          -0.0
+        ],
+        "Lupin_Head": [
+          0.0,
+          0.65,
+          -0.0
+        ],
+        "Lupin_Arm_L": [
+          -0.25,
+          0.55,
+          -0.0
+        ],
+        "Lupin_Leg_L": [
+          -0.1,
+          0.22,
+          -0.0
+        ],
+        "Lupin_Arm_R": [
+          0.25,
+          0.55,
+          -0.0
+        ],
+        "Lupin_Leg_R": [
+          0.1,
+          0.22,
+          -0.0
+        ],
+        "Lupin_Tail": [
+          0.0,
+          0.35,
+          -0.15
+        ]
+      }
+    },
+    "Player": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 127,
+      "source_triangle_count": 188,
+      "joint_pivots_y_up": {
+        "Player_Body": [
+          0.0,
+          0.55,
+          -0.0
+        ],
+        "Player_Head": [
+          0.0,
+          0.85,
+          -0.0
+        ],
+        "Player_Arm_L": [
+          -0.25,
+          0.75,
+          0.05
+        ],
+        "Player_Leg_L": [
+          -0.1,
+          0.3,
+          -0.0
+        ],
+        "Player_Arm_R": [
+          0.25,
+          0.75,
+          0.05
+        ],
+        "Player_Leg_R": [
+          0.1,
+          0.3,
+          -0.0
+        ]
+      }
+    },
+    "Portal": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 80,
+      "source_triangle_count": 132,
+      "joint_pivots_y_up": {}
+    },
+    "Goal_Flowers": {
+      "flat_shaded": true,
+      "all_triangles": true,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "subdivision_modifiers": 0,
+      "source_vertex_count": 96,
+      "source_triangle_count": 162,
+      "joint_pivots_y_up": {}
+    }
+  },
+  "protected_assets_still_unchanged": true,
+  "export_notes": [
+    "Initial creation ran through live Blender MCP.",
+    "After switching to the gallery scene the MCP connection became unavailable. Centring/pointed-tip export fixes ran via Blender background CLI on the saved source.",
+    "Final files contain one model each; verified by the existing glTF loader."
+  ]
+}

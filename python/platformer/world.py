@@ -1,11 +1,40 @@
 """Fixed-step stage simulation: monkeys, ballistic bananas, spikes and ropes."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
+import json
+from pathlib import Path
+from functools import lru_cache
 
 import numpy as np
 
 from .config import DEFAULTS
 from .controller import PlatformerController
+from .platform_asset import course_colliders
+from scene import ROOT
+from camera import rotate_y
+from gltf import quat_to_mat3
+from .forest_assets import quat_xyz
+
+
+@lru_cache(maxsize=1)
+def projectile_art_data():
+    root=Path(ROOT)/'assets/models'
+    try:
+        return (json.loads((root/'characters/lupin.json').read_text(encoding='utf-8')),
+                json.loads((root/'obstacles/banana.json').read_text(encoding='utf-8')))
+    except OSError:return None
+
+
+def monkey_hand(monkey,player_pos):
+    data=projectile_art_data()
+    if data is None:return np.array(monkey.pos,float)
+    meta=data[0];hand=meta['attachment_points']['banana_hand'];node=hand['node']
+    shoulder=np.asarray(meta['joint_positions'][node]);local=np.asarray(hand['local_position'])
+    angles=meta['animation_states']['Attack_Throw']['keys'][1]['rotation'][node]
+    offset=shoulder+quat_to_mat3(quat_xyz(angles))@local
+    delta=np.asarray(player_pos)-monkey.pos
+    heading=math.atan2(delta[0],delta[2])
+    return np.asarray(monkey.pos)-(0,.2,0)+rotate_y(heading)[:3,:3]@offset
 
 
 def sweep_fraction(start, end, lo, hi):
@@ -37,6 +66,7 @@ class Banana:
 
 class StageWorld:
     def __init__(self, stage, movement=None, settings=DEFAULTS):
+        stage = replace(stage, boxes=course_colliders(stage.boxes))
         self.stage, self.settings = stage, settings
         self.player = PlatformerController(stage.boxes, stage.spawn, movement, stage.hazards)
         self.projectiles = []
@@ -46,6 +76,7 @@ class StageWorld:
         self.time = 0.0
         self.events = []
         self.completed = False
+        self.highest_y = self.player.pos[1]
 
     def dispose(self):
         self.projectiles.clear()
@@ -96,6 +127,13 @@ class StageWorld:
         resets = p.respawn_count
         p.climb_input = climb
         p.advance(dt, move)
+        self.highest_y=max(self.highest_y,float(p.pos[1]))
+        # Inside the tower all falls remain physical, including to the floor.
+        # Only complete horizontal escape uses the current stage's bottom spawn.
+        if self.stage.precision:
+            floor=self.stage.boxes[0]
+            if any(p.pos[a]<floor.lo[a]-4 or p.pos[a]>floor.hi[a]+4 for a in (0,2)):
+                p.respawn()
         self.time += dt
         if p.respawn_count != resets:
             old = p.pos.copy()  # respawn is not a damage sweep across the map
@@ -125,6 +163,8 @@ class StageWorld:
             if clock >= monkey.interval:
                 self.monkey_clocks[i] %= monkey.interval
                 if in_range and len(self.projectiles) < self.settings.projectile_limit:
+                    source=monkey_hand(monkey,self.player.pos) if self.stage.precision else np.array(monkey.pos,float)
+                    delta=self.player.pos+(0,.7,0)-source
                     if monkey.direction is not None:
                         direction = np.array(monkey.direction, float)
                         direction /= max(np.linalg.norm(direction), 1e-9)
@@ -134,7 +174,9 @@ class StageWorld:
                         flight = max(0.3, distance / monkey.speed)
                         velocity = delta / flight
                         velocity[1] += 0.5 * self.settings.projectile_gravity * flight
-                    self.projectiles.append(Banana(np.array(monkey.pos, float), velocity))
+                    art_data=projectile_art_data() if self.stage.precision else None
+                    radius=art_data[1]['collider_radius'] if art_data else .18
+                    self.projectiles.append(Banana(source,velocity,radius=radius))
                     self.events.append("throw")
 
     def _bananas(self, dt, player_before):

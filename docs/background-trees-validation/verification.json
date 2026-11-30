@@ -1,0 +1,42 @@
+{
+  "asset_set": "Modular_Background_Tree_Kit",
+  "revision": 2,
+  "style": "Thick intertwined green fantasy vines",
+  "previous_version_backup": "assets/backups/background_trees_wood_v1",
+  "mid_max_dimensions_width_height_depth": [1.4, 1.5, 1.0],
+  "connector_dimensions_width_depth": [1.2, 0.8],
+  "generated_in_live_blender_via_mcp": true,
+  "blender_file": "assets/blender/background_trees.blend",
+  "export_directory": "assets/models/background",
+  "formats_per_module": ["glb", "obj", "mtl", "json"],
+  "reference_image_available": false,
+  "units": "metres",
+  "export_up_axis": "Y",
+  "blender_up_axis": "Z",
+  "base_height": 0.8,
+  "repeat_height": 1.5,
+  "top_height": 1.4,
+  "assembly_positions_y": {
+    "Tree_Base": "0",
+    "Tree_Trunk_Mid": "0.8 + 1.5 * i, i = 0..mid_count-1",
+    "Tree_Top": "0.8 + 1.5 * mid_count"
+  },
+  "connector_checks": {
+    "compared_actual_exported_obj_edges": true,
+    "matching_shape_and_material": true,
+    "tested_pairs": ["Mid bottom / Mid top", "Base top / Mid bottom", "Mid top / Top bottom"],
+    "hidden_connector_caps": 0,
+    "scaled_world_stack_spacing_checked": true
+  },
+  "test_suite": {"passed": 67, "failed": 0},
+  "opengl_preview": {"exit_code": 0, "shared_models": 5, "captures": ["stack.png", "seam.png", "modules.png"]},
+  "blender_inspection": "docs/background-trees-validation/blender-inspection.json",
+  "existing_scene_objects_preserved": true,
+  "collision": null,
+  "limitations": [
+    "No reference image was available; generated from the user's text description.",
+    "Connector ends are intentionally open; assemble Base + Mid(s) + Top to form a complete tree.",
+    "Keep all trunk segments at the same heading and uniform scale to preserve exact matching.",
+    "Gameplay stage layout was not changed; background_trees.py supplies reusable placement for the project."
+  ]
+}

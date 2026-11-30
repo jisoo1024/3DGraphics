@@ -67,16 +67,18 @@ uv 없이 설치한다면 `python -m pip install pygame-ce PyOpenGL numpy` 후
 
 **코스와 게임 규칙**
 
-- 1스테이지는 넓은 발판과 원숭이·왕복 장애물을 사용하는 입문 코스입니다.
-- 2스테이지는 더 좁은 발판·원숭이·가시·로프를 조합합니다. 기본 점프만으로 통과하는
-  주 경로와 로프·가시 도약을 사용할 수 있는 옆쪽 경로가 있습니다.
-- 금빛 문 안에 착지하거나 걸어 들어가면 다음 스테이지 또는 결과 화면으로 넘어갑니다.
+- 1스테이지는 0.704 × 0.704의 좁은 발판을 밟아 12.4m 정상까지 오르는 정밀 점프 탑입니다.
+- 2스테이지는 같은 크기의 발판에 원숭이·예고 후 돌출되는 가시/창·옆쪽 로프를 조합하고
+  13.05m 정상까지 올라갑니다. 두 코스 모두 기본 점프만으로 통과할 수 있습니다.
+- 1스테이지 정상의 하늘색 포털, 2스테이지 정상의 분홍 꽃에 도착하면 전환·완료됩니다.
 - 원숭이 머리 위의 노란 표시는 공격 예고입니다. 바나나는 발사 시점의 목표를 향한 탄도로
   움직이고, 지형 충돌·피격·수명 종료 시 제거됩니다. 동시에 최대 24개만 유지합니다.
 - 피격은 짧은 수평 넉백·기절과 1초 무적을 적용합니다. 무적 중 중복 피격은 막고
-  캐릭터 빛·깜박이는 외곽선으로 표시합니다. 가시는 더 큰 위쪽 충격을 추가합니다.
-- 낙하는 현재 스테이지 시작점으로 복귀하며 속도·피격·무적·로프 상태를 초기화합니다.
-  도전 시간은 계속 흐릅니다. 일시정지 중에는 시간·물리·투사체·음악을 함께 정지합니다.
+  캐릭터 빛·깜박이는 외곽선으로 표시합니다. 돌출 가시도 짧은 수평 넉백을 적용합니다.
+- 낙하는 중력으로 계속 진행하며 실제로 닿은 하단 발판 또는 최하단 바닥에서 이어집니다.
+  마지막 발판·가까운 발판으로 이동시키는 보정은 없습니다. 맵 밖으로 완전히 이탈할 때만
+  현재 스테이지의 하단 시작점으로 복귀합니다. 이전 스테이지로 돌아가지 않습니다.
+  일시정지 중에는 시간·물리·투사체·음악을 함께 정지합니다.
 - 2스테이지 완료 시 기본 100메소에 시간 보너스를 더합니다. 보너스는
   `max(0, 240 - 클리어 초) × 2`, 최대 총 보상은 600메소입니다. 도전 포기에는 보상이 없고
   한 도전에는 한 번만 지급합니다. 빠른 기록은 최고 기록으로 저장합니다.
@@ -90,7 +92,7 @@ uv 없이 설치한다면 `python -m pip install pygame-ce PyOpenGL numpy` 후
 | `platformer/game.py` | 창·메인 루프·입력·장면 연결 |
 | `platformer/controller.py` | 이동·점프·고정 120Hz 물리·충돌·넉백·로프 상태 |
 | `platformer/stages.py` | 두 코스, 도착 구역, 원숭이 주기·속도·사거리·방향, 가시·로프 |
-| `platformer/level.py` | 기존 발판·왕복 장애물 데이터 (1스테이지 기반) |
+| `platformer/level.py` | 과거 이동 데모·컨트롤러 회귀 테스트 데이터 (현재 코스는 stages.py) |
 | `platformer/world.py`, `hazards.py` | 원숭이·투사체·가시·로프·연속 충돌 검사 |
 | `platformer/config.py` | 보상·투사체·가시 충격·로프 속도·기본 설정 |
 | `platformer/progress.py`, `session.py` | 화면·도전 시간·보상·장면 수명 관리 |
@@ -101,7 +103,9 @@ uv 없이 설치한다면 `python -m pip install pygame-ce PyOpenGL numpy` 후
 
 기존 이동 테스트 장면은 `platformer/demo.py`에 보존했습니다.
 이동 속도·점프 높이·최고점 시간·공중 조작·복귀 높이·넉백은 `MovementSettings`에서 조절합니다.
-가시는 `config.py`의 `spike_impulse`, 로프는 `rope_speed`, 보상은 같은 파일의 `GameSettings`에서 조절합니다.
+현재 가시의 예고·돌출·정지·복귀 시간은 `hazards.py`의 `PulseSpike`에서 조절합니다.
+`config.py`의 `spike_impulse`는 과거 고정 가시 테스트용이며, 현재 주기형 가시에는 사용하지 않습니다.
+로프는 `rope_speed`, 보상은 같은 파일의 `GameSettings`에서 조절합니다.
 발판의 최소·최대 좌표는 X=좌우, Y=높이, Z=앞뒤이며, 발판 윗면은 최대 Y입니다.
 기본 진행 방향은 -Z입니다. 코스를 수정하면 `stages.py`의 검증 경로 `route`도 함께 갱신하세요.
 
@@ -339,3 +343,187 @@ WANDER ──플레이어가 6 m 안──▶ NOTICE ──0.5초──▶ APPRO
 - **Python 트랙 재질:** base color만 씁니다. normal, roughness 맵은 확장 과제로 남겨 두었습니다.
 - **three.js 트랙:** 같은 skinned 캐릭터를 여러 번 배치할 때는 `SkeletonUtils.clone`을 써야 합니다(예제 `place()`가 이미 그렇게 합니다).
 - **에셋 라이선스:** `ASSETS.md`를 보세요. 코드로 만든 던지기 소리 두 개(earshot, MIT)를 빼면 모두 CC0입니다.
+
+## 8. 모듈형 배경 나무
+
+Blender 원본은 `assets/blender/background_trees.blend`에 있습니다. 독립 메시 5종과
+메시를 공유하는 5단 조립 예시를 포함하며, 기존 장면의 오브젝트도 보존합니다.
+`assets/models/background/`에는 각 모듈의 OBJ·MTL·GLB·JSON과 `tree_kit.json`이 있습니다.
+별도 텍스처 없이 재질 색상을 사용합니다.
+
+| 모듈 | 파일 이름 앞부분 | 정점 | 삼각형 |
+|---|---|---:|---:|
+| Tree_Base | tree_base | 346 | 516 |
+| Tree_Trunk_Mid | tree_trunk_mid | 303 | 438 |
+| Tree_Top | tree_top | 230 | 364 |
+| Tree_Branch_Attach | tree_branch_attach | 70 | 114 |
+| Tree_Vine_Attach | tree_vine_attach | 100 | 180 |
+
+현재 버전은 갈색 나무 형태를 굵은 초록색 덩굴 여러 가닥이 비틀려 올라가는 형태로 수정한
+버전입니다. Mid의 최대 폭·깊이는 1.4 × 1.0이며 연결부는 기존 1.2 × 0.8을 유지합니다.
+Top은 넓은 수관 대신 위로 뻗는 덩굴 끝과 작은 잎으로 마감합니다. 기존 모델 이름과 경로는
+호환성을 위해 유지했습니다. 이전 나무 버전은 `assets/backups/background_trees_wood_v1/`에 있습니다.
+
+게임은 Y-up, Blender는 Z-up입니다. Base 높이는 0.8, Mid는 1.5, Top은 1.4입니다.
+Base를 Y=0에 놓으면 Mid i의 위치는 `Y=0.8+1.5*i`, Top은
+`Y=0.8+1.5*mid_count`입니다. 전체 높이는 `2.2+1.5*mid_count`입니다.
+연결부는 정확히 같은 단면·색상이며, 맞닿는 뚜껑 면은 제거했습니다.
+Base/Mid/Top을 조립해서 사용하고 모든 줄기의 회전과 배율을 맞추세요.
+가지는 +X로 뻗으며 Y축 180도 회전으로 좌우를 바꿀 수 있습니다.
+덩굴은 상단 부착점을 원점으로 -Y 방향으로 늘어집니다.
+
+기존 `renderer`를 생성한 뒤 다음과 같이 배치할 수 있습니다.
+`BackgroundTrees`는 장면당 한 번 생성하고, 반환된 인스턴스도 한 번 만들어 재사용하세요.
+각 GLB는 한 번만 GPU에 업로드하며 배경 나무에는 충돌체를 만들지 않습니다.
+현재 게임 스테이지는 아래 헬퍼로 배경 덩굴을 자동 배치합니다. 별도 장면에서도 사용할 수 있습니다.
+
+```python
+from platformer.background_trees import BackgroundTrees
+
+trees = BackgroundTrees(renderer)
+background = trees.assemble((8, -1, -12), mid_count=8, scale=2)
+# 매 프레임 기존 렌더링 대상에 포함
+drawn = existing_instances + background
+```
+
+`python/`에서 `./.venv/Scripts/python -m platformer.preview_background_trees`로
+기존 게임 렌더러를 통한 미리보기를 생성합니다. 결과는
+`docs/background-trees-validation/`의 `stack.png`, `seam.png`, `modules.png`에 저장됩니다.
+같은 폴더의 `verification.json`과 `blender-inspection.json`에 연결부·내보내기·검증 결과가 있습니다.
+참고 이미지는 대화에 첨부되지 않아 텍스트 설명을 기준으로 제작했습니다.
+
+## 9. 인내의 숲 신규 게임 오브젝트
+
+`assets/blender/forest_gameplay_assets.blend`의 `Forest_Gameplay_Asset_Gallery` 장면에
+신규 모델 8종을 모았습니다. 기존 발판과 배경 덩굴 파일은 변경하지 않았습니다.
+공략의 스크린샷은 `docs/forest-assets-validation/reference/`에 확인용으로 저장했습니다.
+공략에서 별도 발사구를 확인하지 못해 `Spear_Housing`은 생략했습니다. BTS 진은 제작하지 않았습니다.
+
+| 모델 | `assets/models/` 아래 경로 | 정점 | 삼각형 |
+|---|---|---:|---:|
+| Rope_Segment | interactables/rope_segment | 86 | 122 |
+| Banana | obstacles/banana | 56 | 88 |
+| Spear | obstacles/spear | 41 | 62 |
+| Fixed_Spike | obstacles/fixed_spike | 29 | 42 |
+| Lupin | characters/lupin | 221 | 348 |
+| Player | characters/player | 127 | 188 |
+| Portal | interactables/portal | 80 | 132 |
+| Goal_Flowers | interactables/goal_flowers | 96 | 162 |
+
+각 경로에 `.glb`, `.obj`, `.mtl`, `.json`이 있습니다. 캐릭터의 OBJ는 조립된 기본 자세이고,
+`characters/lupin_parts/`, `characters/player_parts/`에는 관절 원점 기준의 부위별 OBJ·MTL도 있습니다.
+JSON에는 실제 크기와 메시 통계, 렌더링과 분리한 충돌 범위, 관절 위치와 동작 키가 있습니다.
+불투명 무광 재질 색상을 사용하므로 별도 PNG 텍스처는 필요하지 않습니다.
+정점 수는 원본/OBJ 기준입니다. GLB는 Flat Normal과 재질 경계에서 정점이 분리될 수 있습니다.
+
+게임은 Y-up, 전방은 +Z입니다. Player 높이는 기존 컨트롤러와 같은 1.4입니다.
+밧줄은 높이 1.0씩 반복하고 양끝의 뚜껑 면을 제거했습니다. 바나나는 전체 바운드 중앙이 원점입니다.
+창은 +Y로 길이 2.0이며 하단 중앙이 원점입니다. 네 방향은 같은 메시를 회전해서 사용합니다.
+가시는 높이 0.5의 독립 모델입니다. 포털과 꽃은 JSON의 trigger AABB를 사용합니다.
+
+기존 GLB 로더와 렌더러를 그대로 사용합니다. `ForestAssets`는 장면당 한 번 생성하고,
+인스턴스를 반복 생성하지 않고 렌더 루프 밖에서 보관하세요.
+
+```python
+from platformer.forest_assets import ForestAssets, SpearTrap
+
+kit = ForestAssets(renderer)
+lupin = kit.instance('Lupin', (0, 0, 0), heading=180)
+player_art = kit.instance('Player', (2, 0, 0))
+rope_parts = kit.rope((-2, 0, 0), segments=5)
+player_art.play('Walk')
+# 매 프레임
+player_art.update(dt)
+lupin.play('Attack_Throw', restart=False)
+for event in lupin.update(dt):
+    if event['name'] == 'spawn_banana':
+        banana = kit.instance('Banana', lupin.attachment('banana_hand'))
+```
+
+GLB는 부위별 강체 노드 계층을 저장하며, 동작은 JSON에서 읽어 `ForestInstance.node_world()`로
+평가합니다. GLB만 일반 뷰어에서 열면 기본 자세로 보입니다. `Lupin`의 네 동작과
+`Player`의 Idle/Walk/Jump/Fall/Land/Climb/Hit를 Python에서 전환할 수 있습니다.
+게임 캐릭터의 실제 위치·점프·등반·피격 상태와 동작을 연결하는 일은 호출 코드의 역할입니다.
+바나나는 별도 모델이며 공격의 손 부착점에서 생성합니다.
+
+`assets/platformer/forest_assets_test.json`의 attack_interval, phase_offset,
+extend_duration, hold_duration, retract_duration, projectile_speed, knockback_direction,
+knockback_strength를 별도 조절할 수 있습니다. 공격 타이밍은 모델 내부에 고정하지 않았습니다.
+`SpearTrap`은 Up/Down/Left/Right 방향과 네 상태를 지원하며 완전히 숨겨지면 그리지 않습니다.
+이동 중 창의 들어간 부분은 충분히 두꺼운 불투명 발판/호스트 내부에 배치해야 합니다.
+보조 발사구나 자동 메시 클리핑은 제공하지 않습니다.
+
+별도 테스트 장면 실행 (`python/` 기준):
+
+```powershell
+.\.venv\Scripts\python.exe -m platformer.forest_asset_scene
+# 자동 검증 및 캡처
+.\.venv\Scripts\python.exe -m platformer.forest_asset_scene --hidden --frames 420
+.\.venv\Scripts\python.exe -m unittest platformer.test_forest_assets -v
+```
+
+실행 결과와 캡처는 `docs/forest-assets-validation/`에 있습니다. `generation.json`은 생성 결과,
+원본 메시 검사와 기존 파일의 SHA-256을, `runtime.json`은 실제 OpenGL 테스트 실행 결과를 기록합니다.
+74개 전체 테스트 통과 및 420프레임 실행, 바나나 2회 발사·2회 충돌을 확인했습니다.
+이 기록은 에셋 제작 당시의 별도 테스트 결과입니다. 현재 메인 게임 적용 상태는 아래 10절을 따릅니다.
+
+재사용 가능한 일괄 생성 스크립트는 `scripts/model_generators/forest_assets.py`입니다.
+Blender MCP의 `execute_blender_code`로 실행하며, 출력 경로나 이름이 이미 존재하면 덮어쓰지 않고 중단합니다.
+`finalize_forest_assets.py`, `repair_banana_export.py`, `pointify_hazards.py`는 이번 제작 중 수정 내역을
+재현하는 보조 스크립트이며, 현재 완성본에 다시 실행할 필요가 없습니다.
+
+## 10. 현재 메인 게임: 정밀 숲 점프맵
+
+이제 `python -m platformer`로 실행하는 실제 게임에 Player, Lupin, Banana, Rope_Segment,
+주기형 Spear/Fixed_Spike, Portal, Goal_Flowers와 배경 덩굴을 연결했습니다.
+모델 파일은 변경하지 않고 기존 로더·렌더러와 메시 캐시를 재사용합니다.
+발판은 기존 통나무 모델을 윗면 범위 안에 축소하고, 정확한 크기의 초록 사각 윗면을 추가합니다.
+보이는 윗면과 물리 AABB의 X/Z 범위가 같으며, 장식 돌출부를 보고 착지 범위를 오판하지 않습니다.
+Player의 대기 자세 가로 실루엣은 충돌 폭 0.64에 맞춰졌습니다.
+
+두 코스 모두 일반 발판 12개, 정상 발판, 하단 재도전 발판 3개, 최하단 바닥으로 구성됩니다.
+일반 발판 윗면은 캐릭터 발 충돌 폭·깊이의 1.1배인 0.704 × 0.704입니다.
+넓은 하단 발판에서는 일부 높이를 잃고 재도전하며, 다른 경로로 떨어지면 최하단까지 내려갑니다.
+하단 발판에서 정상 경로로 돌아갈 수 있는 위치는 `Stage.rejoin_indices`에 기록했습니다.
+이 값은 검증용 입력 파일럿이 사용하는 경로 정보이며 실제 플레이어 위치를 보정하지 않습니다.
+
+점프 높이 2.2, 최고점 0.5초, 수평 최대 속도 4.5, 중력 17.6을 유지했습니다.
+착지 높이에 따른 하강 시각은 `(jump_speed + sqrt(jump_speed**2 - 2*gravity*rise))/gravity`이며
+`stages.jump_metrics()`가 실제 발판 간 거리와 여유를 계산합니다.
+약 4.65m의 긴 점프는 끝에서 출발해야 하며, 가장 좁은 도달 여유는 약 0.22m입니다.
+짧은 점프는 방향키를 떼 공중에서 제동해야 합니다. 착지는 발 충돌 상자와 발판이 실제로 겹칠 때만
+발생하며, X/Z를 발판 중앙으로 옮기지 않습니다. 120Hz swept 축 충돌이 먼저 닿는 윗면을 선택합니다.
+
+2스테이지 원숭이는 5.2초·5.8초 주기로 바나나를 던지며 0.65초 전에 노란 표시와 준비 자세를 보입니다.
+발사 위치는 루팡의 던지는 손 관절에서 계산합니다. 가시/창은 4.8·5.2·5.0초 주기이고,
+예고 0.65초 → 돌출 0.2초 → 유지 0.55초 → 복귀 0.3초 → 안전 대기를 반복합니다.
+가시는 들어간 상태와 예고 중에 피해를 주지 않습니다. 피격 넉백은 3.5m/s로 0.18초,
+무적은 1초입니다. 이 동안 같은 장애물에 연속으로 밀리지 않습니다.
+
+카메라는 낙하를 따라갑니다. 얇은 공중 발판 때문에 갑자기 확대되지 않도록,
+실제 게임에서는 바닥과 큰 벽만 카메라 충돌 대상으로 사용합니다.
+WASD·Space·마우스·E·Esc·Tab·F3 조작과 상점·저장·보상·스테이지 전환은 그대로 사용합니다.
+
+```powershell
+cd C:\Users\jisoo\project\3DGraphics\python
+.\.venv\Scripts\python.exe -m platformer
+# 바로 시작 / 2스테이지부터 연습
+.\.venv\Scripts\python.exe -m platformer --play
+.\.venv\Scripts\python.exe -m platformer --play --stage 2
+# 실제 게임에서 WASD 누름·뗌 입력만으로 두 코스 자동 검증
+.\.venv\Scripts\python.exe -m platformer --autoplay --hidden --fps 240 --save ../docs/precision-validation/save.json --capture-dir ../docs/precision-validation/game
+.\.venv\Scripts\python.exe -m unittest discover -s platformer -t . -v
+```
+
+조정 위치:
+
+- `stages.py`: `PLATFORM_RATIO`, `ROUTE_1`, `ROUTE_2`, 하단 발판, 원숭이 간격·속도·위상, 가시 주기.
+- `controller.py`: `MovementSettings`의 점프·이동·공중 제동·넉백·무적.
+- `hazards.py`: `PulseSpike`의 예고·돌출·유지·복귀·위험 영역.
+- `camera.py`: 시야각·거리·피치, `game.py`: 카메라 충돌 대상 필터.
+- `resources.py`, `visuals.py`: 정확한 착지 윗면과 에셋 배치·동작 연결.
+
+`test_precision.py`는 가장자리 겹침/미스, 빠른 낙하의 첫 충돌, 같은 출발점에서 조종에 따른
+8.1m 발판·8.15m 재도전 발판·0m 바닥 착지, 피격 후 낙하, 바닥에서 재등반,
+하단 발판 6곳의 경로 합류, 두 스테이지 전환과 30·60·120fps 키보드 입력 클리어를 검증합니다.
+검증 캡처와 실행 결과는 `docs/precision-validation/`에 저장됩니다.

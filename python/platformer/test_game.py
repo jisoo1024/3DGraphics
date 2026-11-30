@@ -149,28 +149,14 @@ class WorldTests(unittest.TestCase):
     def test_complete_both_live_courses_using_movement_and_jump_inputs(self):
         for stage in STAGES:
             world = StageWorld(stage)
-            p = world.player
-            takeoff = np.array(stage.route[0])
-            for _ in range(600):
-                delta = takeoff[[0, 2]] - p.pos[[0, 2]]
-                world.update(1 / 120, delta * 3 / p.settings.move_speed)
-                if np.linalg.norm(delta) < 0.08 and p.grounded:
-                    break
-            for target in stage.route[1:]:
-                p.set_jump_held(False)
-                p.set_jump_held(True)
-                for _ in range(240):
-                    delta = np.array(target)[[0, 2]] - p.pos[[0, 2]]
-                    world.update(1 / 120, delta * 3 / p.settings.move_speed)
-                    if p.grounded or world.completed:
-                        break
-                self.assertAlmostEqual(p.pos[1], target[1], msg=f"{stage.name}: {target}, hits={p.hit_count}")
-            destination = (np.array(stage.goal.lo) + stage.goal.hi) / 2
-            for _ in range(300):
-                world.update(1 / 120, (destination[[0, 2]] - p.pos[[0, 2]]) * 3 / p.settings.move_speed)
+            pilot=CoursePilot()
+            for _ in range(12000):
+                world.update(1 / 120,pilot.controls(world))
                 if world.completed:
                     break
             self.assertTrue(world.completed, stage.name)
+            self.assertEqual(pilot.visited,list(range(1,len(stage.route)-1)))
+            self.assertEqual(world.player.respawn_count,0)
 
     def test_banana_hit_stun_immunity_and_recovery(self):
         world = StageWorld(empty_stage())
@@ -273,15 +259,18 @@ class WorldTests(unittest.TestCase):
     def test_both_course_routes_are_reachable_with_base_jump(self):
         for stage in STAGES:
             for start, target in zip(stage.route, stage.route[1:]):
-                p = PlatformerController(stage.boxes, start)
-                p.set_jump_held(True)
-                for _ in range(240):
-                    delta = np.array(target)[[0, 2]] - p.pos[[0, 2]]
-                    p.advance(1 / 120, delta * 3 / p.settings.move_speed)
-                    if p.grounded:
+                # Hard hops require walking to an edge before jumping and braking.
+                # Verify that input sequence rather than assuming a centre takeoff.
+                goal=StaticBox('test goal',(target[0]-.6,target[1],target[2]-.6),
+                               (target[0]+.6,target[1]+1,target[2]+.6))
+                world=StageWorld(replace(stage,spawn=start,route=(start,target),goal=goal,hazards=(),monkeys=()))
+                pilot=CoursePilot()
+                for _ in range(400):
+                    world.update(1/120,pilot.controls(world))
+                    if world.completed:
                         break
-                self.assertTrue(p.grounded, (stage.name, target))
-                self.assertAlmostEqual(p.pos[1], target[1], msg=f"{stage.name}: {target}")
+                self.assertTrue(world.completed,(stage.name,target))
+                self.assertAlmostEqual(world.player.pos[1],target[1])
 
     def test_stage_spawn_and_goal_are_safe(self):
         for stage in STAGES:

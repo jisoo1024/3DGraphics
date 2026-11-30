@@ -1,0 +1,185 @@
+{
+  "models_created": 8,
+  "failed_models": {},
+  "omitted": {
+    "Spear_Housing": "No distinct housing visible in supplied article screenshots; no invented decoration"
+  },
+  "all_triangle_budgets_met": true,
+  "unit_tests": {
+    "passed": 74,
+    "failed": 0
+  },
+  "runtime": {
+    "frames": 420,
+    "models_uploaded": 8,
+    "projectile_spawns": [
+      {
+        "frame": 169,
+        "position": [
+          -1.0860370006019446,
+          0.3886414413732938,
+          0.37103200171742506
+        ],
+        "state": "Attack_Throw"
+      },
+      {
+        "frame": 361,
+        "position": [
+          -1.0860370006019446,
+          0.3886414413732938,
+          0.37103200171742506
+        ],
+        "state": "Attack_Throw"
+      }
+    ],
+    "projectile_hits": 2,
+    "spear_states_exercised": [
+      "Extended",
+      "Extending",
+      "Retracted",
+      "Retracting"
+    ],
+    "player_states_rendered": [
+      "Idle",
+      "Walk",
+      "Jump",
+      "Fall",
+      "Land",
+      "Climb",
+      "Hit"
+    ],
+    "lupin_states_rendered": [
+      "Idle",
+      "Attack_Prepare",
+      "Attack_Throw",
+      "Attack_Recover"
+    ],
+    "runtime_settings": {
+      "attack_interval": 3.2,
+      "phase_offset": 0.0,
+      "extend_duration": 0.35,
+      "hold_duration": 0.5,
+      "retract_duration": 0.45,
+      "projectile_speed": 4.2,
+      "knockback_direction": [
+        1.0,
+        0.25,
+        0.0
+      ],
+      "knockback_strength": 3.5,
+      "projectile_gravity": 7.0,
+      "spear_directions": {
+        "Spear_Up": [
+          0,
+          1,
+          0
+        ],
+        "Spear_Down": [
+          0,
+          -1,
+          0
+        ],
+        "Spear_Left": [
+          -1,
+          0,
+          0
+        ],
+        "Spear_Right": [
+          1,
+          0,
+          0
+        ]
+      },
+      "note": "Standalone asset-test settings only. Main gameplay rules are unchanged."
+    },
+    "main_game_logic_changed": false,
+    "limitations": [
+      "No integrated gameplay damage, stage transition or flower quest was added.",
+      "Spears require opaque host geometry during retraction; no separate housing was visible in the reference.",
+      "GLB contains rigid node hierarchy; JSON animations are evaluated by ForestInstance, not embedded glTF clips."
+    ]
+  },
+  "protected_assets_unchanged": true,
+  "generated_model_files": [
+    "assets/blender/forest_gameplay_assets.blend",
+    "assets/models/characters/lupin.glb",
+    "assets/models/characters/lupin.json",
+    "assets/models/characters/lupin.mtl",
+    "assets/models/characters/lupin.obj",
+    "assets/models/characters/lupin_parts/lupin_arm_l.mtl",
+    "assets/models/characters/lupin_parts/lupin_arm_l.obj",
+    "assets/models/characters/lupin_parts/lupin_arm_r.mtl",
+    "assets/models/characters/lupin_parts/lupin_arm_r.obj",
+    "assets/models/characters/lupin_parts/lupin_body.mtl",
+    "assets/models/characters/lupin_parts/lupin_body.obj",
+    "assets/models/characters/lupin_parts/lupin_head.mtl",
+    "assets/models/characters/lupin_parts/lupin_head.obj",
+    "assets/models/characters/lupin_parts/lupin_leg_l.mtl",
+    "assets/models/characters/lupin_parts/lupin_leg_l.obj",
+    "assets/models/characters/lupin_parts/lupin_leg_r.mtl",
+    "assets/models/characters/lupin_parts/lupin_leg_r.obj",
+    "assets/models/characters/lupin_parts/lupin_tail.mtl",
+    "assets/models/characters/lupin_parts/lupin_tail.obj",
+    "assets/models/characters/player.glb",
+    "assets/models/characters/player.json",
+    "assets/models/characters/player.mtl",
+    "assets/models/characters/player.obj",
+    "assets/models/characters/player_parts/player_arm_l.mtl",
+    "assets/models/characters/player_parts/player_arm_l.obj",
+    "assets/models/characters/player_parts/player_arm_r.mtl",
+    "assets/models/characters/player_parts/player_arm_r.obj",
+    "assets/models/characters/player_parts/player_body.mtl",
+    "assets/models/characters/player_parts/player_body.obj",
+    "assets/models/characters/player_parts/player_head.mtl",
+    "assets/models/characters/player_parts/player_head.obj",
+    "assets/models/characters/player_parts/player_leg_l.mtl",
+    "assets/models/characters/player_parts/player_leg_l.obj",
+    "assets/models/characters/player_parts/player_leg_r.mtl",
+    "assets/models/characters/player_parts/player_leg_r.obj",
+    "assets/models/interactables/goal_flowers.glb",
+    "assets/models/interactables/goal_flowers.json",
+    "assets/models/interactables/goal_flowers.mtl",
+    "assets/models/interactables/goal_flowers.obj",
+    "assets/models/interactables/portal.glb",
+    "assets/models/interactables/portal.json",
+    "assets/models/interactables/portal.mtl",
+    "assets/models/interactables/portal.obj",
+    "assets/models/interactables/rope_segment.glb",
+    "assets/models/interactables/rope_segment.json",
+    "assets/models/interactables/rope_segment.mtl",
+    "assets/models/interactables/rope_segment.obj",
+    "assets/models/obstacles/banana.glb",
+    "assets/models/obstacles/banana.json",
+    "assets/models/obstacles/banana.mtl",
+    "assets/models/obstacles/banana.obj",
+    "assets/models/obstacles/fixed_spike.glb",
+    "assets/models/obstacles/fixed_spike.json",
+    "assets/models/obstacles/fixed_spike.mtl",
+    "assets/models/obstacles/fixed_spike.obj",
+    "assets/models/obstacles/spear.glb",
+    "assets/models/obstacles/spear.json",
+    "assets/models/obstacles/spear.mtl",
+    "assets/models/obstacles/spear.obj"
+  ],
+  "created_python_files": [
+    "python/platformer/forest_assets.py",
+    "python/platformer/forest_asset_scene.py",
+    "python/platformer/test_forest_assets.py"
+  ],
+  "generator_scripts": [
+    "scripts/model_generators/audit_forest_source.py",
+    "scripts/model_generators/finalize_forest_assets.py",
+    "scripts/model_generators/forest_assets.py",
+    "scripts/model_generators/pointify_hazards.py",
+    "scripts/model_generators/repair_banana_export.py"
+  ],
+  "modified_existing_files": [
+    "README.md"
+  ],
+  "test_settings": "assets/platformer/forest_assets_test.json",
+  "not_verified": [
+    "Integration with actual main-game stage transitions, damage and quest flow: intentionally not implemented.",
+    "Exact match to a separate attachment: no attached image was provided."
+  ],
+  "source_article": "https://www.inven.co.kr/webzine/news/?news=276012&site=maple"
+}

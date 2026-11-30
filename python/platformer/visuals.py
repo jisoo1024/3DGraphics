@@ -6,13 +6,19 @@ import numpy as np
 from camera import rotate_y
 from scene import srgb_hex_to_linear
 from .inventory import CATALOG
+from .hazards import PulseSpike
 
 
 class PlayerVisual:
     def __init__(self, resources, settings):
         self.resources = resources
         self.height = settings.height
-        self.body = resources.instance("character", (0.64, self.height, 0.64), "#ead59a")
+        self.native=resources.forest is not None
+        self.body = (resources.forest.instance('Player') if self.native else
+                     resources.instance("character", (0.64, self.height, 0.64), "#ead59a"))
+        if self.native:self.body.fit[0]=2*settings.half_width/.8
+        self.was_grounded=True
+        self.land_left=0.0
         self.face = resources.instance("face", (0.36, 0.13, 0.025), "#2b3d3c")
         self.hat = resources.instance("hat", (0.83, 0.16, 0.83), "#ffffff")
         self.hat_tops = [resources.instance("hat_tip", (0.18, 0.28, 0.18), "#ffffff") for _ in range(3)]
@@ -23,11 +29,20 @@ class PlayerVisual:
         speed = np.linalg.norm(player.velocity[[0, 2]])
         if speed > 0.1:
             self.heading = math.atan2(player.velocity[0], player.velocity[2])
-        self.body.pos[:] = player.pos + (0, self.height / 2, 0)
+        self.body.pos[:] = player.pos if self.native else player.pos + (0, self.height / 2, 0)
         self.body.heading = self.heading
         equipped = profile["equipped"]
         color = CATALOG[equipped["color"]].color if "color" in equipped else "#ffffff"
         self.body.tint = np.array([*srgb_hex_to_linear(color), 1])
+        if self.native:
+            if player.grounded and not self.was_grounded:self.land_left=.18
+            self.land_left=max(0,self.land_left-dt)
+            state=('Hit' if player.knockback_left>player.EPS else 'Climb' if player.rope else
+                   'Jump' if not player.grounded and player.velocity[1]>0 else
+                   'Fall' if not player.grounded else 'Land' if self.land_left>0 else
+                   'Walk' if speed>.1 else 'Idle')
+            self.body.play(state,restart=False);self.body.update(dt)
+            self.was_grounded=player.grounded
         model_animation = self.body.animator
         if model_animation is not None:
             clip = "jump" if not player.grounded else "walk" if speed > 0.1 else "idle"
@@ -39,7 +54,7 @@ class PlayerVisual:
         self.face.pos[:] = player.pos + rotation @ np.array((0, self.height * 0.78, 0.335))
         self.face.heading = self.heading
         drawn = [self.body]
-        if self.resources.models.get("character") is None:
+        if not self.native and self.resources.models.get("character") is None:
             drawn.append(self.face)
         if "hat" in equipped:
             item = CATALOG[equipped["hat"]]
@@ -65,15 +80,14 @@ class PlayerVisual:
         return drawn
 
 
-class StageVisual:
+class LegacyStageVisual:
     def __init__(self, resources, world):
         self.resources = resources
         self.world = world
         stage = world.stage
         self.static = []
         for box in stage.boxes:
-            lo, hi = np.array(box.lo), np.array(box.hi)
-            self.static.append(resources.instance("platform", hi - lo, box.color, (lo + hi) / 2))
+            self.static.append(resources.platform(box))
         self.movers = [resources.instance("obstacle", h.size, h.color) for h in stage.hazards]
         self.monkeys, self.warning_art = [], []
         for monkey in stage.monkeys:
@@ -126,4 +140,84 @@ class StageVisual:
             instance.heading = world.time * 10
             drawn.append(instance)
         drawn += self.player.sync(world.player, dt, profile)
+        return drawn
+
+
+class StageVisual(LegacyStageVisual):
+    """Actual precision stages: exported models, exact landing caps, timed art."""
+    def __init__(self,resources,world):
+        self.precision=world.stage.precision
+        if not self.precision:
+            super().__init__(resources,world);return
+        self.resources=resources;self.world=world;stage=world.stage
+        self.kit=resources.forest
+        self.static=[]
+        for box in stage.boxes:self.static.extend(resources.precision_platform(box))
+        self.monkeys=[];self.warning_art=[]
+        for monkey in stage.monkeys:
+            pos=np.array(monkey.pos)
+            art=(self.kit.instance('Lupin',pos-(0,.2,0)) if self.kit else
+                 resources.instance('monkey',(.8,1,.7),'#956a45',pos+(0,.35,0)))
+            self.monkeys.append(art)
+            self.static.append(resources.instance('perch',(1,.2,.7),'#795034',pos-(0,.3,0)))
+            self.warning_art.append(resources.instance('monkey_warning',(.13,.25,.13),'#ffcc52',pos+(0,1.15,0)))
+        self.movers=[];self.spike_warnings=[]
+        for hazard in stage.hazards:
+            if self.kit and isinstance(hazard,PulseSpike):
+                art=self.kit.instance(hazard.model_role,hazard.base)
+            else:art=resources.instance('obstacle',hazard.size,hazard.color)
+            self.movers.append(art)
+            pos=np.array(hazard.base) if isinstance(hazard,PulseSpike) else hazard.position(0)
+            self.spike_warnings.append(resources.instance('spike_warning',(.16,.09,.16),'#ffd24a',pos+(0,.85,0)))
+        for rope in stage.ropes:
+            length=rope.top-rope.bottom+1.4
+            if self.kit:
+                pieces=self.kit.rope((rope.x,rope.bottom,rope.z),int(math.ceil(length)))
+                pieces[-1].fit[1]=length-math.floor(length) if length%1 else 1
+                self.static.extend(pieces)
+            else:self.static.append(resources.instance('rope',(.1,length,.1),'#b18a51',
+                  (rope.x,rope.bottom+length/2,rope.z)))
+        goal=stage.goal;center=(np.array(goal.lo)+goal.hi)/2
+        if self.kit:
+            role='Portal' if stage.goal.name=='Portal' else 'Goal_Flowers'
+            self.static.append(self.kit.instance(role,(center[0],goal.lo[1],center[2])))
+        else:self.static.append(resources.instance('goal',(1,1.5,.15),'#a4e4e5',center))
+        if resources.background:
+            for x,z,scale in ((-7.8,-4.8,1.1),(7.8,-4.8,1.2),(-5.8,-8,1.05),(5.8,-8,1.15)):
+                self.static.extend(resources.background.assemble((x,-.8,z),mid_count=9,scale=scale))
+        self.bananas=[self.kit.instance('Banana') if self.kit else
+                      resources.instance('banana',(.4,.25,.1),'#f5cd42') for _ in range(world.settings.projectile_limit)]
+        self.player=PlayerVisual(resources,world.player.settings)
+
+    def sync(self,dt,profile):
+        if not self.precision:return super().sync(dt,profile)
+        world=self.world;drawn=list(self.static)
+        for i,(monkey,art) in enumerate(zip(world.stage.monkeys,self.monkeys)):
+            delta=world.player.pos-np.array(monkey.pos)
+            art.heading=math.atan2(delta[0],delta[2])
+            warning_active=i<len(world.warnings) and world.warnings[i]
+            if self.kit:
+                clock=world.monkey_clocks[i] if i<len(world.monkey_clocks) else world.time%monkey.interval
+                if clock<.08:state,t='Attack_Throw',.14+clock
+                elif clock<.38:state,t='Attack_Recover',clock-.08
+                elif warning_active:state,t='Attack_Prepare',min(.35,clock-(monkey.interval-world.settings.warning_seconds))
+                else:state,t='Idle',clock%1.2
+                art.play(state,restart=False);art.state_time=max(0,t)
+            drawn.append(art)
+            if warning_active:drawn.append(self.warning_art[i])
+        for hazard,art,warning in zip(world.stage.hazards,self.movers,self.spike_warnings):
+            if isinstance(hazard,PulseSpike):
+                state,exposure=hazard.state(world.time)
+                if state=='warning':drawn.append(warning)
+                if exposure>1e-5:
+                    if self.kit:
+                        size=np.asarray(art.metadata['dimensions'])
+                        art.fit=np.asarray(hazard.size)/size*np.array((1,exposure,1))
+                    else:art.pos[:]=hazard.position(world.time)
+                    drawn.append(art)
+            else:
+                art.pos[:]=hazard.position(world.time);drawn.append(art)
+        for banana,art in zip(world.projectiles,self.bananas):
+            art.pos[:]=banana.pos;art.heading=world.time*5;drawn.append(art)
+        drawn+=self.player.sync(world.player,dt,profile)
         return drawn

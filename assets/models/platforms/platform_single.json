@@ -1,0 +1,120 @@
+{
+  "name": "Platform_Single",
+  "model_path": "assets/models/platforms/platform_single.glb",
+  "obj_path": "assets/models/platforms/platform_single.obj",
+  "coordinate_system": "Y-up, right-handed",
+  "width": 1.600000023841858,
+  "height": 0.800000011920929,
+  "depth": 0.800000011920929,
+  "render_bounds": {
+    "min": [
+      -0.800000011920929,
+      -0.800000011920929,
+      -0.4000000059604645
+    ],
+    "max": [
+      0.800000011920929,
+      0.0,
+      0.4000000059604645
+    ]
+  },
+  "collision": {
+    "min": [
+      -0.5,
+      -0.3,
+      -0.2
+    ],
+    "max": [
+      0.5,
+      0,
+      0.2
+    ]
+  },
+  "landing_surface_height": 0.0,
+  "vertex_count": 188,
+  "triangle_count": 298,
+  "materials": [
+    {
+      "name": "Platform_Bark",
+      "base_color_linear": [
+        0.19120168685913086,
+        0.0802198201417923,
+        0.03433980792760849,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Bark_Shadow",
+      "base_color_linear": [
+        0.08228270709514618,
+        0.03560131415724754,
+        0.01599629409611225,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Bark_Light",
+      "base_color_linear": [
+        0.3277781009674072,
+        0.14126329123973846,
+        0.05126945674419403,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Wood",
+      "base_color_linear": [
+        0.5088813304901123,
+        0.28744083642959595,
+        0.09305896610021591,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Growth_Ring",
+      "base_color_linear": [
+        0.27049779891967773,
+        0.12213877588510513,
+        0.045186202973127365,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Moss",
+      "base_color_linear": [
+        0.08228270709514618,
+        0.22322796285152435,
+        0.039546236395835876,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Moss_Light",
+      "base_color_linear": [
+        0.19120168685913086,
+        0.38132601976394653,
+        0.06480326503515244,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Platform_Vine",
+      "base_color_linear": [
+        0.03688944876194,
+        0.10702310502529144,
+        0.03189603239297867,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "optimization": "Exposed voxel surfaces only; greedy coplanar material merging; welded vertices; flat triangulation",
+  "reference": "User text description; reference image was not attached"
+}

@@ -1,0 +1,79 @@
+{
+  "name": "Portal",
+  "model_path": "assets/models/interactables/portal.glb",
+  "obj_path": "assets/models/interactables/portal.obj",
+  "dimensions": [
+    1.1,
+    1.8,
+    0.4
+  ],
+  "render_bounds": {
+    "min": [
+      -0.5,
+      0.0,
+      -0.2
+    ],
+    "max": [
+      0.6,
+      1.8,
+      0.2
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 80,
+  "triangle_count": 132,
+  "collider_min": [
+    -0.7,
+    0,
+    -0.4
+  ],
+  "collider_max": [
+    0.8,
+    1.8,
+    0.4
+  ],
+  "collider_type": "trigger_AABB",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.1,
+  "triangle_budget": 200,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_white",
+      "base_color_linear": [
+        0.9130986332893372,
+        0.8962693810462952,
+        0.7083757519721985,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_blue",
+      "base_color_linear": [
+        0.23074005544185638,
+        0.7083757519721985,
+        0.7991027235984802,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_blue_light",
+      "base_color_linear": [
+        0.5647115111351013,
+        0.8796223998069763,
+        0.8549926280975342,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true
+}

@@ -74,7 +74,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.panel((18, 16, 570, 118))
             self.text(world.stage.name if self.korean else f"STAGE {progress.stage_index + 1}", (34, 25), 28)
             self.text(f"{format_time(progress.elapsed)}    {meso:,} " + self.t("메소", "meso"), (34, 69))
-            self.text(self.t("목표: 금빛 도착 구역까지 이동하세요", "Goal: reach the golden gate"), (34, 102), 18)
+            self.text(self.t("좁은 윗면에 착지 · 정상 포털/꽃까지 올라가세요", "Land on the green tops. Climb to the portal/flowers."), (34, 102), 18)
             self.panel((18, 650, 1000, 48))
             hint = self.t("WASD 이동 · Space 점프 · 마우스 시점 · Esc 메뉴", "WASD move / Space jump / Mouse look / Esc menu")
             if world.player.rope:
@@ -154,15 +154,15 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
                 ko = ("WASD: 이동 / Space: 점프 / 마우스: 시점 회전",
                       "Esc: 일시정지 / Tab: 커서 고정·해제 / F3: 디버그",
                       "E: 가까운 로프 잡기 / W·S: 로프 오르내리기",
-                      "로프에서 Space: 놓고 점프 / 금빛 구역: 다음 스테이지",
+                      "로프에서 Space: 놓고 점프 / 정상 포털·꽃: 다음 스테이지",
                       "바나나를 피하세요. 원숭이가 빛나면 곧 던집니다.",
-                      "가시는 높이 튕겨냅니다. 주 경로는 가시 없이도 통과할 수 있습니다.",
-                      "낙하 시 시작점 복귀 / 클리어 보상으로 상점에서 치장을 구매하세요.")
+                      "노란 예고 뒤 가시가 솟습니다. 들어간 틈에 점프하세요.",
+                      "떨어지면 하단 착지 위치에서 재도전합니다. 맵 밖에서만 하단 복귀.")
                 en = ("WASD: move / Space: jump / Mouse: look", "Esc: pause / Tab: cursor / F3: debug",
-                      "E: grab nearby rope / W,S: climb", "Space on rope: release / Golden gate: next stage",
+                      "E: grab nearby rope / W,S: climb", "Space: release rope / Summit portal or flowers: finish",
                       "Dodge bananas. A glowing monkey is about to throw.",
-                      "Spikes launch you upward. The main path needs no spikes.",
-                      "Falling returns to start. Earn meso to buy cosmetics.")
+                      "Yellow warning, then spikes rise. Jump during the safe pause.",
+                      "Falls continue where you land. Only leaving the map resets you.")
                 for i, line in enumerate(ko if self.korean else en):
                     self.text(line, (210, 195 + i * 45), 22)
                 self.button((210, 545, 850, 55), self.t("돌아가기", "Back"), "back")

@@ -1,0 +1,538 @@
+{
+  "name": "Player",
+  "model_path": "assets/models/characters/player.glb",
+  "obj_path": "assets/models/characters/player.obj",
+  "dimensions": [
+    0.8,
+    1.4,
+    0.5
+  ],
+  "render_bounds": {
+    "min": [
+      -0.4,
+      0.0,
+      -0.2
+    ],
+    "max": [
+      0.4,
+      1.4,
+      0.3
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 127,
+  "triangle_count": 188,
+  "collider_min": [
+    -0.32,
+    0,
+    -0.32
+  ],
+  "collider_max": [
+    0.32,
+    1.4,
+    0.32
+  ],
+  "collider_type": "AABB",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.1,
+  "triangle_budget": 1000,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_brown_dark",
+      "base_color_linear": [
+        0.08228270709514618,
+        0.03560131415724754,
+        0.01599629409611225,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_skin",
+      "base_color_linear": [
+        0.8069522380828857,
+        0.5840784311294556,
+        0.3324515223503113,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_black",
+      "base_color_linear": [
+        0.01850022003054619,
+        0.02955683507025242,
+        0.027320891618728638,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_shirt",
+      "base_color_linear": [
+        0.08650045841932297,
+        0.22322796285152435,
+        0.2541520893573761,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_pants",
+      "base_color_linear": [
+        0.06480326503515244,
+        0.09084171056747437,
+        0.15292614698410034,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_hair",
+      "base_color_linear": [
+        0.11697066575288773,
+        0.05951123684644699,
+        0.026241222396492958,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_hair_light",
+      "base_color_linear": [
+        0.2541520893573761,
+        0.11697066575288773,
+        0.040915198624134064,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_pink",
+      "base_color_linear": [
+        0.7304607629776001,
+        0.21952620148658752,
+        0.30946892499923706,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "joint_positions": {
+    "Player_Body": [
+      0,
+      0.55,
+      0
+    ],
+    "Player_Head": [
+      0,
+      0.85,
+      0
+    ],
+    "Player_Arm_L": [
+      -0.25,
+      0.75,
+      0.05
+    ],
+    "Player_Leg_L": [
+      -0.1,
+      0.3,
+      0
+    ],
+    "Player_Arm_R": [
+      0.25,
+      0.75,
+      0.05
+    ],
+    "Player_Leg_R": [
+      0.1,
+      0.3,
+      0
+    ]
+  },
+  "character_height": 1.4,
+  "animation_states": {
+    "Idle": {
+      "duration": 1.4,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {}
+        },
+        {
+          "time": 0.7,
+          "rotation": {
+            "Player_Head": [
+              0,
+              0.04,
+              0
+            ]
+          }
+        },
+        {
+          "time": 1.4,
+          "rotation": {}
+        }
+      ]
+    },
+    "Walk": {
+      "duration": 0.6,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {
+            "Player_Arm_L": [
+              0.45,
+              0,
+              0
+            ],
+            "Player_Arm_R": [
+              -0.45,
+              0,
+              0
+            ],
+            "Player_Leg_L": [
+              -0.55,
+              0,
+              0
+            ],
+            "Player_Leg_R": [
+              0.55,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.3,
+          "rotation": {
+            "Player_Arm_L": [
+              -0.45,
+              0,
+              0
+            ],
+            "Player_Arm_R": [
+              0.45,
+              0,
+              0
+            ],
+            "Player_Leg_L": [
+              0.55,
+              0,
+              0
+            ],
+            "Player_Leg_R": [
+              -0.55,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.6,
+          "rotation": {
+            "Player_Arm_L": [
+              0.45,
+              0,
+              0
+            ],
+            "Player_Arm_R": [
+              -0.45,
+              0,
+              0
+            ],
+            "Player_Leg_L": [
+              -0.55,
+              0,
+              0
+            ],
+            "Player_Leg_R": [
+              0.55,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "Jump": {
+      "duration": 0.35,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {}
+        },
+        {
+          "time": 0.35,
+          "rotation": {
+            "Player_Arm_L": [
+              -1,
+              0,
+              -0.25
+            ],
+            "Player_Arm_R": [
+              -1,
+              0,
+              0.25
+            ],
+            "Player_Leg_L": [
+              -0.35,
+              0,
+              0
+            ],
+            "Player_Leg_R": [
+              0.2,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "Fall": {
+      "duration": 0.5,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {
+            "Player_Arm_L": [
+              0,
+              0,
+              -0.65
+            ],
+            "Player_Arm_R": [
+              0,
+              0,
+              0.65
+            ],
+            "Player_Leg_L": [
+              0.1,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.5,
+          "rotation": {
+            "Player_Arm_L": [
+              0,
+              0,
+              -0.8
+            ],
+            "Player_Arm_R": [
+              0,
+              0,
+              0.8
+            ],
+            "Player_Leg_L": [
+              -0.1,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "Land": {
+      "duration": 0.2,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {
+            "Player_Body": [
+              0.15,
+              0,
+              0
+            ],
+            "Player_Leg_L": [
+              -0.25,
+              0,
+              0
+            ],
+            "Player_Leg_R": [
+              -0.25,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.2,
+          "rotation": {}
+        }
+      ]
+    },
+    "Climb": {
+      "duration": 0.8,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {
+            "Player_Arm_L": [
+              -2.6,
+              0,
+              0
+            ],
+            "Player_Arm_R": [
+              -1.8,
+              0,
+              0
+            ],
+            "Player_Leg_L": [
+              -0.35,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.4,
+          "rotation": {
+            "Player_Arm_L": [
+              -1.8,
+              0,
+              0
+            ],
+            "Player_Arm_R": [
+              -2.6,
+              0,
+              0
+            ],
+            "Player_Leg_R": [
+              -0.35,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.8,
+          "rotation": {
+            "Player_Arm_L": [
+              -2.6,
+              0,
+              0
+            ],
+            "Player_Arm_R": [
+              -1.8,
+              0,
+              0
+            ],
+            "Player_Leg_L": [
+              -0.35,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "Hit": {
+      "duration": 0.4,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0.0,
+          "rotation": {
+            "Player_Body": [
+              -0.3,
+              0,
+              0
+            ],
+            "Player_Head": [
+              -0.2,
+              0,
+              0
+            ],
+            "Player_Arm_L": [
+              0,
+              0,
+              -0.8
+            ],
+            "Player_Arm_R": [
+              0,
+              0,
+              0.8
+            ]
+          }
+        },
+        {
+          "time": 0.4,
+          "rotation": {}
+        }
+      ]
+    }
+  },
+  "animation_source": "JSON rigid part rotations in radians; evaluated by Python node_world",
+  "parts": {
+    "Player_Body": {
+      "obj_path": "assets/models/characters/player_parts/player_body.obj",
+      "pivot": [
+        0,
+        0.55,
+        0
+      ],
+      "parent": "Player"
+    },
+    "Player_Head": {
+      "obj_path": "assets/models/characters/player_parts/player_head.obj",
+      "pivot": [
+        0,
+        0.85,
+        0
+      ],
+      "parent": "Player"
+    },
+    "Player_Arm_L": {
+      "obj_path": "assets/models/characters/player_parts/player_arm_l.obj",
+      "pivot": [
+        -0.25,
+        0.75,
+        0.05
+      ],
+      "parent": "Player"
+    },
+    "Player_Leg_L": {
+      "obj_path": "assets/models/characters/player_parts/player_leg_l.obj",
+      "pivot": [
+        -0.1,
+        0.3,
+        0
+      ],
+      "parent": "Player"
+    },
+    "Player_Arm_R": {
+      "obj_path": "assets/models/characters/player_parts/player_arm_r.obj",
+      "pivot": [
+        0.25,
+        0.75,
+        0.05
+      ],
+      "parent": "Player"
+    },
+    "Player_Leg_R": {
+      "obj_path": "assets/models/characters/player_parts/player_leg_r.obj",
+      "pivot": [
+        0.1,
+        0.3,
+        0
+      ],
+      "parent": "Player"
+    }
+  }
+}

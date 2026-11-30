@@ -1,0 +1,80 @@
+{
+  "name": "Fixed_Spike",
+  "model_path": "assets/models/obstacles/fixed_spike.glb",
+  "obj_path": "assets/models/obstacles/fixed_spike.obj",
+  "dimensions": [
+    0.6,
+    0.5,
+    0.4
+  ],
+  "render_bounds": {
+    "min": [
+      -0.3,
+      0.0,
+      -0.2
+    ],
+    "max": [
+      0.3,
+      0.5,
+      0.2
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 29,
+  "triangle_count": 42,
+  "collider_min": [
+    -0.3,
+    0.0,
+    -0.2
+  ],
+  "collider_max": [
+    0.3,
+    0.5,
+    0.2
+  ],
+  "collider_type": "AABB",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.1,
+  "triangle_budget": 100,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_white",
+      "base_color_linear": [
+        0.9130986332893372,
+        0.8962693810462952,
+        0.7083757519721985,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_metal",
+      "base_color_linear": [
+        0.5457244515419006,
+        0.6653872728347778,
+        0.6653872728347778,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_metal_dark",
+      "base_color_linear": [
+        0.15292614698410034,
+        0.28744083642959595,
+        0.3277781009674072,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "origin_description": "bottom centre"
+}

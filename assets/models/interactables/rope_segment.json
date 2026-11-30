@@ -1,0 +1,89 @@
+{
+  "name": "Rope_Segment",
+  "model_path": "assets/models/interactables/rope_segment.glb",
+  "obj_path": "assets/models/interactables/rope_segment.obj",
+  "dimensions": [
+    0.1,
+    1.0,
+    0.1
+  ],
+  "render_bounds": {
+    "min": [
+      -0.05,
+      0.0,
+      -0.05
+    ],
+    "max": [
+      0.05,
+      1.0,
+      0.05
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 86,
+  "triangle_count": 122,
+  "collider_min": [
+    -0.28,
+    0.0,
+    -0.28
+  ],
+  "collider_max": [
+    0.28,
+    1.0,
+    0.28
+  ],
+  "collider_type": "climb_AABB",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.05,
+  "triangle_budget": 150,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_rope",
+      "base_color_linear": [
+        0.43965718150138855,
+        0.2541520893573761,
+        0.08228270709514618,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_rope_light",
+      "base_color_linear": [
+        0.6514056324958801,
+        0.4564110338687897,
+        0.1946178376674652,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "segment_height": 1.0,
+  "repeat_offset": [
+    0,
+    1.0,
+    0
+  ],
+  "climb_bounds": {
+    "min": [
+      -0.28,
+      0.0,
+      -0.28
+    ],
+    "max": [
+      0.28,
+      1.0,
+      0.28
+    ]
+  },
+  "open_connectors": true,
+  "origin_description": "bottom centre"
+}

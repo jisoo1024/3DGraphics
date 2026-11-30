@@ -1,0 +1,90 @@
+{
+  "frames": 420,
+  "models_uploaded": 8,
+  "projectile_spawns": [
+    {
+      "frame": 169,
+      "position": [
+        -1.0860370006019446,
+        0.3886414413732938,
+        0.37103200171742506
+      ],
+      "state": "Attack_Throw"
+    },
+    {
+      "frame": 361,
+      "position": [
+        -1.0860370006019446,
+        0.3886414413732938,
+        0.37103200171742506
+      ],
+      "state": "Attack_Throw"
+    }
+  ],
+  "projectile_hits": 2,
+  "spear_states_exercised": [
+    "Extended",
+    "Extending",
+    "Retracted",
+    "Retracting"
+  ],
+  "player_states_rendered": [
+    "Idle",
+    "Walk",
+    "Jump",
+    "Fall",
+    "Land",
+    "Climb",
+    "Hit"
+  ],
+  "lupin_states_rendered": [
+    "Idle",
+    "Attack_Prepare",
+    "Attack_Throw",
+    "Attack_Recover"
+  ],
+  "runtime_settings": {
+    "attack_interval": 3.2,
+    "phase_offset": 0.0,
+    "extend_duration": 0.35,
+    "hold_duration": 0.5,
+    "retract_duration": 0.45,
+    "projectile_speed": 4.2,
+    "knockback_direction": [
+      1.0,
+      0.25,
+      0.0
+    ],
+    "knockback_strength": 3.5,
+    "projectile_gravity": 7.0,
+    "spear_directions": {
+      "Spear_Up": [
+        0,
+        1,
+        0
+      ],
+      "Spear_Down": [
+        0,
+        -1,
+        0
+      ],
+      "Spear_Left": [
+        -1,
+        0,
+        0
+      ],
+      "Spear_Right": [
+        1,
+        0,
+        0
+      ]
+    },
+    "note": "Standalone asset-test settings only. Main gameplay rules are unchanged."
+  },
+  "main_game_logic_changed": false,
+  "limitations": [
+    "No integrated gameplay damage, stage transition or flower quest was added.",
+    "Spears require opaque host geometry during retraction; no separate housing was visible in the reference.",
+    "GLB contains rigid node hierarchy; JSON animations are evaluated by ForestInstance, not embedded glTF clips."
+  ]
+}

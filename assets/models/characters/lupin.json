@@ -1,0 +1,340 @@
+{
+  "name": "Lupin",
+  "model_path": "assets/models/characters/lupin.glb",
+  "obj_path": "assets/models/characters/lupin.obj",
+  "dimensions": [
+    0.8,
+    1.1,
+    0.8
+  ],
+  "render_bounds": {
+    "min": [
+      -0.4,
+      0.0,
+      -0.5
+    ],
+    "max": [
+      0.4,
+      1.1,
+      0.3
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 221,
+  "triangle_count": 348,
+  "collider_min": [
+    -0.4,
+    0.0,
+    -0.5
+  ],
+  "collider_max": [
+    0.4,
+    1.1,
+    0.3
+  ],
+  "collider_type": "AABB",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {
+    "banana_hand": {
+      "node": "Lupin_Arm_L",
+      "local_position": [
+        -0.05,
+        -0.35,
+        0.2
+      ]
+    }
+  },
+  "voxel_size": 0.1,
+  "triangle_budget": 1000,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_brown",
+      "base_color_linear": [
+        0.19120168685913086,
+        0.0802198201417923,
+        0.03433980792760849,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_brown_dark",
+      "base_color_linear": [
+        0.08228270709514618,
+        0.03560131415724754,
+        0.01599629409611225,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_brown_light",
+      "base_color_linear": [
+        0.3277781009674072,
+        0.14126329123973846,
+        0.05126945674419403,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_skin",
+      "base_color_linear": [
+        0.8069522380828857,
+        0.5840784311294556,
+        0.3324515223503113,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_skin_light",
+      "base_color_linear": [
+        0.8962693810462952,
+        0.7379103899002075,
+        0.4910208582878113,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_black",
+      "base_color_linear": [
+        0.01850022003054619,
+        0.02955683507025242,
+        0.027320891618728638,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "joint_positions": {
+    "Lupin_Body": [
+      0,
+      0.35,
+      0
+    ],
+    "Lupin_Head": [
+      0,
+      0.65,
+      0
+    ],
+    "Lupin_Arm_L": [
+      -0.25,
+      0.55,
+      0
+    ],
+    "Lupin_Leg_L": [
+      -0.1,
+      0.22,
+      0
+    ],
+    "Lupin_Arm_R": [
+      0.25,
+      0.55,
+      0
+    ],
+    "Lupin_Leg_R": [
+      0.1,
+      0.22,
+      0
+    ],
+    "Lupin_Tail": [
+      0,
+      0.35,
+      -0.15
+    ]
+  },
+  "banana_spawn_point": [
+    -0.3,
+    0.2,
+    0.2
+  ],
+  "animation_states": {
+    "Idle": {
+      "duration": 1.2,
+      "loop": true,
+      "keys": [
+        {
+          "time": 0,
+          "rotation": {}
+        },
+        {
+          "time": 0.6,
+          "rotation": {
+            "Lupin_Head": [
+              0,
+              0.06,
+              0
+            ]
+          }
+        },
+        {
+          "time": 1.2,
+          "rotation": {}
+        }
+      ]
+    },
+    "Attack_Prepare": {
+      "duration": 0.35,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "rotation": {}
+        },
+        {
+          "time": 0.35,
+          "rotation": {
+            "Lupin_Arm_L": [
+              -2.2,
+              0,
+              -0.2
+            ],
+            "Lupin_Head": [
+              -0.12,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "Attack_Throw": {
+      "duration": 0.22,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "rotation": {
+            "Lupin_Arm_L": [
+              -2.2,
+              0,
+              -0.2
+            ]
+          }
+        },
+        {
+          "time": 0.14,
+          "rotation": {
+            "Lupin_Arm_L": [
+              -0.7,
+              0,
+              0.1
+            ]
+          }
+        },
+        {
+          "time": 0.22,
+          "rotation": {
+            "Lupin_Arm_L": [
+              -0.3,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "time": 0.14,
+          "name": "spawn_banana",
+          "attachment": "banana_hand"
+        }
+      ]
+    },
+    "Attack_Recover": {
+      "duration": 0.3,
+      "loop": false,
+      "keys": [
+        {
+          "time": 0,
+          "rotation": {
+            "Lupin_Arm_L": [
+              -0.3,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "time": 0.3,
+          "rotation": {}
+        }
+      ]
+    }
+  },
+  "animation_source": "JSON rigid part rotations in radians; evaluated by Python node_world",
+  "parts": {
+    "Lupin_Body": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_body.obj",
+      "pivot": [
+        0,
+        0.35,
+        0
+      ],
+      "parent": "Lupin"
+    },
+    "Lupin_Head": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_head.obj",
+      "pivot": [
+        0,
+        0.65,
+        0
+      ],
+      "parent": "Lupin"
+    },
+    "Lupin_Arm_L": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_arm_l.obj",
+      "pivot": [
+        -0.25,
+        0.55,
+        0
+      ],
+      "parent": "Lupin"
+    },
+    "Lupin_Leg_L": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_leg_l.obj",
+      "pivot": [
+        -0.1,
+        0.22,
+        0
+      ],
+      "parent": "Lupin"
+    },
+    "Lupin_Arm_R": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_arm_r.obj",
+      "pivot": [
+        0.25,
+        0.55,
+        0
+      ],
+      "parent": "Lupin"
+    },
+    "Lupin_Leg_R": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_leg_r.obj",
+      "pivot": [
+        0.1,
+        0.22,
+        0
+      ],
+      "parent": "Lupin"
+    },
+    "Lupin_Tail": {
+      "obj_path": "assets/models/characters/lupin_parts/lupin_tail.obj",
+      "pivot": [
+        0,
+        0.35,
+        -0.15
+      ],
+      "parent": "Lupin"
+    }
+  }
+}

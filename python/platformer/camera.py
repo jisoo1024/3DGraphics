@@ -7,7 +7,8 @@ from .world import sweep_fraction
 
 class GameCamera(FollowCamera):
     def __init__(self):
-        super().__init__(yaw=0, pitch=0.53, dist=10)
+        super().__init__(yaw=0, pitch=0.50, dist=7.6)
+        self.fovy=55
         self.sensitivity = 1
         self.boxes = ()
 

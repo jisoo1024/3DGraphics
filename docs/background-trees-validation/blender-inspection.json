@@ -1,0 +1,102 @@
+{
+  "blender_file": "C:\\Users\\jisoo\\project\\3DGraphics\\assets\\blender\\background_trees.blend",
+  "modules": {
+    "Tree_Trunk_Mid": {
+      "object_type": "MESH",
+      "vertices": 303,
+      "triangles": 438,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "flat_shaded": true,
+      "all_triangles": true,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "Tree_Base": {
+      "object_type": "MESH",
+      "vertices": 346,
+      "triangles": 516,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "flat_shaded": true,
+      "all_triangles": true,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "Tree_Top": {
+      "object_type": "MESH",
+      "vertices": 230,
+      "triangles": 364,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "flat_shaded": true,
+      "all_triangles": true,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "Tree_Branch_Attach": {
+      "object_type": "MESH",
+      "vertices": 70,
+      "triangles": 114,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "flat_shaded": true,
+      "all_triangles": true,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "Tree_Vine_Attach": {
+      "object_type": "MESH",
+      "vertices": 100,
+      "triangles": 180,
+      "duplicate_vertices": 0,
+      "duplicate_faces": 0,
+      "flat_shaded": true,
+      "all_triangles": true,
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "preexisting_objects_preserved": true,
+  "preview_mid_mesh_shared": true
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "meso": 1566,
+  "owned": [],
+  "equipped": {},
+  "best_time": 27.574999999999626,
+  "options": {
+    "bgm": 0.35,
+    "sfx": 0.65,
+    "sensitivity": 1.0,
+    "shadows": true
+  }
+}

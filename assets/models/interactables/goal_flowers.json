@@ -1,0 +1,89 @@
+{
+  "name": "Goal_Flowers",
+  "model_path": "assets/models/interactables/goal_flowers.glb",
+  "obj_path": "assets/models/interactables/goal_flowers.obj",
+  "dimensions": [
+    0.9,
+    0.7,
+    0.4
+  ],
+  "render_bounds": {
+    "min": [
+      -0.4,
+      0.0,
+      -0.2
+    ],
+    "max": [
+      0.5,
+      0.7,
+      0.2
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 96,
+  "triangle_count": 162,
+  "collider_min": [
+    -0.6000000000000001,
+    0,
+    -0.4
+  ],
+  "collider_max": [
+    0.7,
+    1,
+    0.4
+  ],
+  "collider_type": "trigger_AABB",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.1,
+  "triangle_budget": 300,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_yellow",
+      "base_color_linear": [
+        0.9130986332893372,
+        0.6104955673217773,
+        0.05448027700185776,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_green",
+      "base_color_linear": [
+        0.08228270709514618,
+        0.22322796285152435,
+        0.039546236395835876,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_pink",
+      "base_color_linear": [
+        0.7304607629776001,
+        0.21952620148658752,
+        0.30946892499923706,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_pink_light",
+      "base_color_linear": [
+        0.8879231214523315,
+        0.44520118832588196,
+        0.5088813304901123,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true
+}

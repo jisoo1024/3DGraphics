@@ -1,0 +1,117 @@
+{
+  "name": "Spear",
+  "model_path": "assets/models/obstacles/spear.glb",
+  "obj_path": "assets/models/obstacles/spear.obj",
+  "dimensions": [
+    0.6,
+    2.0,
+    0.2
+  ],
+  "render_bounds": {
+    "min": [
+      -0.3,
+      0.0,
+      -0.1
+    ],
+    "max": [
+      0.3,
+      2.0,
+      0.1
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 41,
+  "triangle_count": 62,
+  "collider_min": [
+    -0.3,
+    0.0,
+    -0.1
+  ],
+  "collider_max": [
+    0.3,
+    2.0,
+    0.1
+  ],
+  "collider_type": "AABB",
+  "forward_axis": "+Y",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.1,
+  "triangle_budget": 100,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_brown",
+      "base_color_linear": [
+        0.19120168685913086,
+        0.0802198201417923,
+        0.03433980792760849,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_white",
+      "base_color_linear": [
+        0.9130986332893372,
+        0.8962693810462952,
+        0.7083757519721985,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_metal",
+      "base_color_linear": [
+        0.5457244515419006,
+        0.6653872728347778,
+        0.6653872728347778,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_metal_dark",
+      "base_color_linear": [
+        0.15292614698410034,
+        0.28744083642959595,
+        0.3277781009674072,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "extend_direction": [
+    0,
+    1,
+    0
+  ],
+  "max_extension": 2.0,
+  "length": 2.0,
+  "hitbox": {
+    "min": [
+      -0.3,
+      0.0,
+      -0.1
+    ],
+    "max": [
+      0.3,
+      2.0,
+      0.1
+    ]
+  },
+  "movement_states": [
+    "Retracted",
+    "Extending",
+    "Extended",
+    "Retracting"
+  ],
+  "origin_description": "shaft bottom centre",
+  "housing_status": "omitted: no distinct housing visible in reference",
+  "retracted_visibility": "hide instance when fully retracted; use clipping or host occlusion during travel"
+}

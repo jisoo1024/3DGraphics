@@ -1,0 +1,382 @@
+{
+  "test_suite": {
+    "passed": 88,
+    "failed": 0
+  },
+  "actual_game_run": {
+    "frames": 828,
+    "screen": "results",
+    "autoplay_input_only": true,
+    "input_mode": "WASD_press_release",
+    "elapsed": 27.574999999999626,
+    "stages": [
+      {
+        "name": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+        "completed": true,
+        "time": 13.641666666666532,
+        "hits": 0,
+        "out_of_bounds_resets": 0,
+        "highest_y": 13.850000000000003,
+        "final_position": [
+          -1.8354347356643403,
+          12.4,
+          1.8008640459842766
+        ]
+      },
+      {
+        "name": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+        "completed": true,
+        "time": 13.933333333333183,
+        "hits": 0,
+        "out_of_bounds_resets": 0,
+        "highest_y": 14.400000000000002,
+        "final_position": [
+          1.869643452114404,
+          13.05,
+          1.8145519909951182
+        ]
+      }
+    ]
+  },
+  "regular_platform_top": [
+    0.7040000000000001,
+    0.7040000000000001
+  ],
+  "footprint": [
+    0.64,
+    0.64
+  ],
+  "movement": {
+    "speed": 4.5,
+    "jump_height": 2.2,
+    "apex_seconds": 0.5,
+    "gravity": 17.6,
+    "physics_hz": 120,
+    "knockback_speed": 3.5,
+    "knockback_seconds": 0.18,
+    "invulnerability_seconds": 1
+  },
+  "jump_metrics": {
+    "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232": [
+      {
+        "rise": 0.65,
+        "flight_time": 0.9196860298322588,
+        "reach": 4.138587134245165,
+        "distance": 1.2,
+        "edge_to_overlap_margin": 3.910587134245165
+      },
+      {
+        "rise": 0.7000000000000001,
+        "flight_time": 0.9128614119223852,
+        "reach": 4.107876353650734,
+        "distance": 1.7492855684535902,
+        "edge_to_overlap_margin": 3.3305907851971437
+      },
+      {
+        "rise": 1.0,
+        "flight_time": 0.8692744729379983,
+        "reach": 3.9117351282209922,
+        "distance": 3.1894356867634124,
+        "edge_to_overlap_margin": 1.6942994414575803
+      },
+      {
+        "rise": 0.7999999999999998,
+        "flight_time": 0.8988620176087329,
+        "reach": 4.044879079239298,
+        "distance": 3.5902646142032486,
+        "edge_to_overlap_margin": 1.4266144650360495
+      },
+      {
+        "rise": 1.3000000000000003,
+        "flight_time": 0.8198010745334157,
+        "reach": 3.6891048354003706,
+        "distance": 3.6496575181789317,
+        "edge_to_overlap_margin": 1.0114473172214393
+      },
+      {
+        "rise": 0.6499999999999995,
+        "flight_time": 0.919686029832259,
+        "reach": 4.1385871342451654,
+        "distance": 2.0615528128088307,
+        "edge_to_overlap_margin": 3.049034321436335
+      },
+      {
+        "rise": 1.25,
+        "flight_time": 0.8285643703363854,
+        "reach": 3.7285396665137345,
+        "distance": 2.92745623366089,
+        "edge_to_overlap_margin": 1.7730834328528449
+      },
+      {
+        "rise": 0.9000000000000004,
+        "flight_time": 0.8843530573929036,
+        "reach": 3.9795887582680662,
+        "distance": 4.652956049652737,
+        "edge_to_overlap_margin": 0.2986327086153304
+      },
+      {
+        "rise": 0.8499999999999996,
+        "flight_time": 0.8916747259003203,
+        "reach": 4.012536266551441,
+        "distance": 2.0303940504246953,
+        "edge_to_overlap_margin": 2.9541422161267463
+      },
+      {
+        "rise": 1.25,
+        "flight_time": 0.8285643703363854,
+        "reach": 3.7285396665137345,
+        "distance": 4.4838599442890725,
+        "edge_to_overlap_margin": 0.21667972222466236
+      },
+      {
+        "rise": 0.9000000000000004,
+        "flight_time": 0.8843530573929036,
+        "reach": 3.9795887582680662,
+        "distance": 4.07982842776507,
+        "edge_to_overlap_margin": 0.8717603305029975
+      },
+      {
+        "rise": 1.4000000000000004,
+        "flight_time": 0.8015113445777636,
+        "reach": 3.606801050599936,
+        "distance": 2.2203603311174516,
+        "edge_to_overlap_margin": 2.3584407194824846
+      },
+      {
+        "rise": 0.75,
+        "flight_time": 0.9059220704429944,
+        "reach": 4.076649316993475,
+        "distance": 2.302172886644268,
+        "edge_to_overlap_margin": 2.7464764303492073
+      }
+    ],
+    "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232": [
+      {
+        "rise": 0.8,
+        "flight_time": 0.8988620176087329,
+        "reach": 4.044879079239298,
+        "distance": 1.2,
+        "edge_to_overlap_margin": 3.816879079239298
+      },
+      {
+        "rise": 0.8499999999999999,
+        "flight_time": 0.8916747259003202,
+        "reach": 4.01253626655144,
+        "distance": 1.8027756377319946,
+        "edge_to_overlap_margin": 3.181760628819446
+      },
+      {
+        "rise": 1.15,
+        "flight_time": 0.8454246398538787,
+        "reach": 3.8044108793424543,
+        "distance": 3.1780497164141406,
+        "edge_to_overlap_margin": 1.5983611629283145
+      },
+      {
+        "rise": 0.8500000000000001,
+        "flight_time": 0.8916747259003202,
+        "reach": 4.01253626655144,
+        "distance": 3.6623080154459973,
+        "edge_to_overlap_margin": 1.3222282511054435
+      },
+      {
+        "rise": 1.3000000000000003,
+        "flight_time": 0.8198010745334157,
+        "reach": 3.6891048354003706,
+        "distance": 3.790118731649445,
+        "edge_to_overlap_margin": 0.8709861037509259
+      },
+      {
+        "rise": 0.75,
+        "flight_time": 0.9059220704429944,
+        "reach": 4.076649316993475,
+        "distance": 2.1920310216782974,
+        "edge_to_overlap_margin": 2.8566182953151777
+      },
+      {
+        "rise": 1.25,
+        "flight_time": 0.8285643703363854,
+        "reach": 3.7285396665137345,
+        "distance": 2.8861739379323623,
+        "edge_to_overlap_margin": 1.8143657285813726
+      },
+      {
+        "rise": 0.8999999999999995,
+        "flight_time": 0.8843530573929038,
+        "reach": 3.979588758268067,
+        "distance": 4.645696933722646,
+        "edge_to_overlap_margin": 0.3058918245454221
+      },
+      {
+        "rise": 0.8499999999999996,
+        "flight_time": 0.8916747259003203,
+        "reach": 4.012536266551441,
+        "distance": 2.0500000000000003,
+        "edge_to_overlap_margin": 2.9345362665514414
+      },
+      {
+        "rise": 1.25,
+        "flight_time": 0.8285643703363854,
+        "reach": 3.7285396665137345,
+        "distance": 4.47800178651148,
+        "edge_to_overlap_margin": 0.22253788000225505
+      },
+      {
+        "rise": 0.9000000000000004,
+        "flight_time": 0.8843530573929036,
+        "reach": 3.9795887582680662,
+        "distance": 4.067247226319049,
+        "edge_to_overlap_margin": 0.8843415319490182
+      },
+      {
+        "rise": 1.3499999999999996,
+        "flight_time": 0.8107907802540306,
+        "reach": 3.648558511143138,
+        "distance": 2.343608329051593,
+        "edge_to_overlap_margin": 2.276950182091545
+      },
+      {
+        "rise": 0.8500000000000014,
+        "flight_time": 0.8916747259003199,
+        "reach": 4.0125362665514395,
+        "distance": 2.080865204668481,
+        "edge_to_overlap_margin": 2.903671061882959
+      }
+    ]
+  },
+  "same_origin_fall_outcomes": [
+    {
+      "same_start": [
+        0,
+        15,
+        -1
+      ],
+      "steering_target_xz": [
+        2.5,
+        -2.7
+      ],
+      "landed_position": [
+        2.5016036042140564,
+        8.1,
+        -2.701090450865559
+      ],
+      "resets": 0
+    },
+    {
+      "same_start": [
+        0,
+        15,
+        -1
+      ],
+      "steering_target_xz": [
+        -3.6,
+        -0.4
+      ],
+      "landed_position": [
+        -3.495773114612723,
+        8.15,
+        -0.4173711475645462
+      ],
+      "resets": 0
+    },
+    {
+      "same_start": [
+        0,
+        15,
+        -1
+      ],
+      "steering_target_xz": [
+        0,
+        4
+      ],
+      "landed_position": [
+        0.0,
+        0.0,
+        3.9965657599486137
+      ],
+      "resets": 0
+    }
+  ],
+  "recovery_ledge_live_clears": [
+    {
+      "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+      "ledge": "Recovery 1",
+      "completed": true,
+      "frames_60fps": 598,
+      "hits": 0,
+      "resets": 0
+    },
+    {
+      "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+      "ledge": "Recovery 2",
+      "completed": true,
+      "frames_60fps": 562,
+      "hits": 0,
+      "resets": 0
+    },
+    {
+      "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+      "ledge": "Recovery 3",
+      "completed": true,
+      "frames_60fps": 223,
+      "hits": 0,
+      "resets": 0
+    },
+    {
+      "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+      "ledge": "Recovery 1",
+      "completed": true,
+      "frames_60fps": 749,
+      "hits": 1,
+      "resets": 0
+    },
+    {
+      "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+      "ledge": "Recovery 2",
+      "completed": true,
+      "frames_60fps": 550,
+      "hits": 0,
+      "resets": 0
+    },
+    {
+      "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+      "ledge": "Recovery 3",
+      "completed": true,
+      "frames_60fps": 214,
+      "hits": 0,
+      "resets": 0
+    }
+  ],
+  "verified": [
+    "visible top matches collision XZ",
+    "edge overlap without XZ snapping",
+    "no overlap means falling",
+    "fast fall selects highest crossed surface independent of box ordering",
+    "hit causes real fall and floor landing",
+    "spike warning has no damage",
+    "current stage persists during a normal fall",
+    "bottom floor to summit retry",
+    "stage 1 to stage 2 to results",
+    "keyboard press/release clears at 30,60,120 fps"
+  ],
+  "protected_platform_and_background_files_unchanged": true,
+  "modified_files": [
+    "README.md",
+    "python/platformer/stages.py",
+    "python/platformer/hazards.py",
+    "python/platformer/world.py",
+    "python/platformer/autoplay.py",
+    "python/platformer/camera.py",
+    "python/platformer/game.py",
+    "python/platformer/resources.py",
+    "python/platformer/visuals.py",
+    "python/platformer/ui.py",
+    "python/platformer/forest_assets.py",
+    "python/platformer/test_game.py",
+    "python/platformer/test_platform_asset.py",
+    "python/platformer/test_precision.py"
+  ],
+  "limitations": [
+    "Difficulty was validated with input-only automated play and rendered captures; human playtesting has not been performed."
+  ]
+}

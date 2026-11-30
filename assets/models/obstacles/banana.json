@@ -1,0 +1,72 @@
+{
+  "name": "Banana",
+  "model_path": "assets/models/obstacles/banana.glb",
+  "obj_path": "assets/models/obstacles/banana.obj",
+  "dimensions": [
+    0.4,
+    0.25,
+    0.1
+  ],
+  "render_bounds": {
+    "min": [
+      -0.20000000298023224,
+      -0.125,
+      -0.05000000074505806
+    ],
+    "max": [
+      0.20000000298023224,
+      0.125,
+      0.05000000074505806
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "vertex_count": 56,
+  "triangle_count": 88,
+  "collider_min": [
+    -0.20000000298023224,
+    -0.125,
+    -0.05000000074505806
+  ],
+  "collider_max": [
+    0.20000000298023224,
+    0.125,
+    0.05000000074505806
+  ],
+  "collider_type": "sphere",
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "voxel_size": 0.05,
+  "triangle_budget": 100,
+  "budget_met": true,
+  "materials": [
+    {
+      "name": "Forest_brown_dark",
+      "base_color_linear": [
+        0.08228270709514618,
+        0.03560131415724754,
+        0.01599629409611225,
+        1.0
+      ],
+      "texture": null
+    },
+    {
+      "name": "Forest_yellow",
+      "base_color_linear": [
+        0.9130986332893372,
+        0.6104955673217773,
+        0.05448027700185776,
+        1.0
+      ],
+      "texture": null
+    }
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "collider_radius": 0.24109127165162722,
+  "rotation_speed": 5.0,
+  "origin_description": "centre of full render bounds"
+}
