@@ -2,6 +2,50 @@
 import pygame
 
 
+class MovementInput:
+    """Modifier edges are sampled before Space; rope handling wins in physics."""
+    CTRL = (pygame.K_LCTRL, pygame.K_RCTRL)
+    SHIFT = (pygame.K_LSHIFT, pygame.K_RSHIFT)
+
+    def __init__(self):
+        self.held = set()
+        self.interact_down = False
+
+    @property
+    def climb(self):
+        return int(bool(self.held.intersection(self.SHIFT)))-int(bool(self.held.intersection(self.CTRL)))
+
+    def apply(self, player):
+        player.set_crouch_held(bool(self.held.intersection(self.CTRL)))
+
+    def clear(self, player=None):
+        self.held.clear()
+        self.interact_down = False
+        if player is not None:
+            self.apply(player)
+            player.set_jump_held(False)
+            player._jump_pending = player._drop_pending = False
+            player.climb_input = 0
+
+    def handle(self, event, world, interact=None):
+        if event.type not in (pygame.KEYDOWN, pygame.KEYUP):
+            return
+        if event.key in self.CTRL+self.SHIFT:
+            if event.type == pygame.KEYDOWN:
+                self.held.add(event.key)
+            else:
+                self.held.discard(event.key)
+        self.apply(world.player)
+        if event.key == pygame.K_SPACE:
+            world.player.set_jump_held(event.type == pygame.KEYDOWN)
+        elif event.key == pygame.K_e:
+            if event.type == pygame.KEYUP:
+                self.interact_down = False
+            elif not self.interact_down and not getattr(event, 'repeat', False):
+                self.interact_down = True
+                (interact or world.grab_rope)()
+
+
 class MouseLook:
     def __init__(self, camera, capture=True):
         self.camera = camera

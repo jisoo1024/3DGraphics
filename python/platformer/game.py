@@ -12,11 +12,14 @@ from renderer import Renderer
 from .audio import Audio
 from .autoplay import KeyboardPilot
 from .camera import GameCamera
-from .input import MouseLook
+from .input import MouseLook, MovementInput
 from .progress import Screen
 from .resources import Resources
 from .save import SaveStore
 from .session import Session
+from .session import WORLD_SCREENS, MODALS
+from .village import CREATION_STAGE
+from .village_visual import VillageVisual
 from .stages import STAGES
 from .ui import UI
 from .visuals import StageVisual
@@ -24,16 +27,20 @@ from .world import StageWorld
 
 
 def run(args):
-    width, height = 1280, 720
+    width, height = getattr(args, 'size', (1280, 720))
+    width, height = max(480, width), max(360, height)
     pygame.display.init()
     pygame.font.init()
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MAJOR_VERSION, 3)
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_MINOR_VERSION, 3)
     pygame.display.gl_set_attribute(pygame.GL_CONTEXT_PROFILE_MASK, pygame.GL_CONTEXT_PROFILE_CORE)
-    flags = pygame.OPENGL | pygame.DOUBLEBUF | (pygame.HIDDEN if args.hidden else 0)
+    flags = pygame.OPENGL | pygame.DOUBLEBUF | pygame.RESIZABLE | (pygame.HIDDEN if args.hidden else 0)
     pygame.display.set_mode((width, height), flags)
+    window = pygame.Window.from_display_module()
+    window.minimum_size = (480, 360)
     pygame.display.set_caption("3D 인내의 숲")
     pygame.key.set_repeat()
+    pygame.key.stop_text_input()  # SDL IME is enabled only by nickname forms.
     renderer = Renderer(width, height)
     renderer.materials_enabled = True
     renderer.fog = np.array((0.53, 0.72, 0.66))
@@ -41,19 +48,21 @@ def run(args):
     session = Session(SaveStore(args.save))
     camera = GameCamera()
     mouse = MouseLook(camera, capture=False)
+    movement_input = MovementInput()
     ui = UI(renderer, width, height)
     audio = Audio(Path(args.resources) / "audio/platformer" if args.resources else None)
-    preview = StageWorld(STAGES[0])
+    preview = StageWorld(CREATION_STAGE)
     view_world = preview
-    visual = StageVisual(resources, preview)
+    visual = VillageVisual(resources, preview)
     camera.target[:] = preview.player.pos + (0, 0.9, 0)
     clock = pygame.time.Clock()
     running, debug = True, args.debug
     frames, scene_key, previous_screen = 0, None, None
+    creation_camera = False
     pilot = KeyboardPilot() if args.autoplay else None
     if args.play or pilot:
-        session.start()
-        if args.stage==2:
+        started = session.start()
+        if started and args.stage==2:
             session.progress.stage_index=1
             session.load_stage()
     elif args.screen == "paused":
@@ -71,57 +80,56 @@ def run(args):
                 dt = 1 / 30  # reproducible simulation, independent of GPU speed
             for event in pygame.event.get():
                 screen = session.progress.screen
+                if ui.handle_text(event, session):
+                    continue
+                consumed, action = ui.handle_pointer(event)
+                if consumed:
+                    if action == "quit":
+                        running = False
+                    elif action:
+                        old_meso = session.profile["meso"]
+                        ui.activate(session, action)
+                        if session.profile["meso"] < old_meso:
+                            audio.play("purchase")
+                    continue
                 if event.type == pygame.QUIT:
                     running = False
+                elif event.type in (pygame.VIDEORESIZE, pygame.WINDOWSIZECHANGED):
+                    width, height = pygame.display.get_window_size()
+                    renderer.width, renderer.height = width, height
+                    ui.resize(width, height)
                 elif event.type == pygame.WINDOWFOCUSLOST:
+                    ui.pressed = None
                     mouse.handle(event)
                     session.progress.pause()
                     if session.world:
-                        session.world.player.set_jump_held(False)
-                        session.world.player._jump_pending = False
+                        movement_input.clear(session.world.player)
                 elif event.type == pygame.WINDOWFOCUSGAINED:
                     mouse.handle(event)
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-                    if screen == Screen.PLAYING:
+                    if screen in WORLD_SCREENS:
                         session.progress.pause()
                     elif screen == Screen.PAUSED:
                         session.progress.resume()
-                    elif screen in (Screen.SETTINGS, Screen.SHOP, Screen.HELP):
+                    elif screen in MODALS or screen == Screen.RENAME_CONFIRM:
                         session.action("back")
                     elif screen == Screen.RESULTS:
                         session.lobby()
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
                     debug = not debug
-                elif screen == Screen.PLAYING:
+                elif screen in WORLD_SCREENS:
                     mouse.handle(event)
-                    player = session.world.player
-                    if event.type == pygame.KEYDOWN:
-                        if event.key == pygame.K_SPACE:
-                            player.set_jump_held(True)
-                        elif event.key == pygame.K_e:
-                            session.world.grab_rope()
-                    elif event.type == pygame.KEYUP and event.key == pygame.K_SPACE:
-                        player.set_jump_held(False)
-                elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                    action = ui.click(event.pos)
-                    if action == "quit":
-                        running = False
-                    elif action:
-                        old_meso = session.profile["meso"]
-                        session.action(action)
-                        if session.profile["meso"] < old_meso:
-                            audio.play("purchase")
+                    movement_input.handle(event, session.world, session.interact)
             if not running:
                 break
             screen = session.progress.screen
             if screen != previous_screen:
-                if screen == Screen.PLAYING:
+                if screen in WORLD_SCREENS:
                     mouse.set_capture(not args.hidden)
                 else:
                     mouse.set_capture(False)
                 if session.world:
-                    session.world.player.set_jump_held(False)
-                    session.world.player._jump_pending = False
+                    movement_input.clear(session.world.player)
                 previous_screen = screen
             options = session.profile["options"]
             camera.sensitivity = options["sensitivity"]
@@ -138,7 +146,9 @@ def run(args):
             movement = forward * (int(keys[pygame.K_w]) - int(keys[pygame.K_s]))
             movement += right * (int(keys[pygame.K_d]) - int(keys[pygame.K_a]))
             move = pilot.controls(session.world) if pilot and screen == Screen.PLAYING else movement[[0, 2]]
-            session.update(dt, move, int(keys[pygame.K_w]) - int(keys[pygame.K_s]))
+            if session.world:
+                movement_input.apply(session.world.player)
+            session.update(dt, move, movement_input.climb)
             screen = session.progress.screen
             next_music = f"stage{session.progress.stage_index + 1}" if session.progress.active else "lobby"
             if next_music != scene_key:
@@ -148,9 +158,12 @@ def run(args):
             if desired_world is not view_world:
                 view_world = desired_world
                 if view_world is not preview:run_worlds.append(view_world)
-                visual = StageVisual(resources, view_world)
+                visual = VillageVisual(resources, view_world) if view_world.stage.kind == 'town' else StageVisual(resources, view_world)
                 camera.target[:] = view_world.player.pos + (0, 0.9, 0)
                 camera.yaw = 0
+                if creation_camera:
+                    camera.dist = 7.6
+                    creation_camera = False
             if screen == Screen.RESULTS and previous_screen != Screen.RESULTS:
                 audio.play("clear")
             for name in view_world.events:
@@ -159,9 +172,13 @@ def run(args):
             # Thin floating steps must not collapse the orbit arm during a jump.
             # Floors and tall solid walls still block the camera.
             camera.boxes = tuple(b for b in view_world.stage.boxes if b.hi[1]-b.lo[1]>.6)
-            if screen == Screen.PLAYING:
+            if screen in WORLD_SCREENS:
                 camera.follow(view_world.player.pos, dt, height=0.9)
-            drawn = visual.sync(dt if screen == Screen.PLAYING else 0, session.profile)
+            elif screen == Screen.CREATE:
+                camera.dist = 3.8
+                creation_camera = True
+                camera.target[:] = view_world.player.pos+(0, .8, 0)
+            drawn = visual.sync(dt if screen in WORLD_SCREENS or screen == Screen.CREATE else 0, ui.preview_profile(session))
             view, proj = camera.view(), camera.proj(width / height)
             p = view_world.player
             selected = visual.player.body if p.invulnerability_left > 0 else None
@@ -172,6 +189,7 @@ def run(args):
             if debug:
                 renderer.draw_boxes([(np.array(b.lo), np.array(b.hi)) for b in view_world.stage.boxes]
                                     + [p.bounds()], view, proj)
+            ui.projection = (view, proj)
             ui.draw(session, view_world, clock.get_fps(), debug)
             frames += 1
             if captures and (frames%120==1 or screen==Screen.RESULTS):
@@ -204,6 +222,8 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fps", type=int, default=60)
+    parser.add_argument("--size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"), default=(1280, 720),
+                        help="Initial resizable window size (minimum 480 x 360)")
     parser.add_argument("--frames", type=int, default=0)
     parser.add_argument("--hidden", action="store_true")
     parser.add_argument("--screenshot")

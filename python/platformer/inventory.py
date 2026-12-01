@@ -1,5 +1,6 @@
 """Cosmetic catalogue and validated transactions; no graphics dependencies."""
 from dataclasses import dataclass
+from .economy import debit
 
 
 @dataclass(frozen=True)
@@ -10,6 +11,7 @@ class Item:
     price: int
     color: str
     shape: str
+    model: str | None = None
 
 
 ITEMS = (
@@ -19,6 +21,8 @@ ITEMS = (
     Item("color_rose", "장미색", "color", 80, "#ee8cad", "color"),
     Item("color_mint", "민트색", "color", 80, "#7ed6b3", "color"),
     Item("back_wings", "숲의 날개", "back", 180, "#bedfa1", "wings"),
+    Item("cape_mist", "안개빛 망토", "cape", 360, "#9db9da", "pending"),
+    Item("hair_ribbon", "새벽 리본", "hair", 220, "#dba6c9", "pending"),
 )
 CATALOG = {item.id: item for item in ITEMS}
 
@@ -29,9 +33,9 @@ def purchase(profile, item_id):
         return False, "없는 아이템입니다."
     if item_id in profile["owned"]:
         return False, "이미 보유하고 있습니다."
-    if profile["meso"] < item.price:
-        return False, "메소가 부족합니다."
-    profile["meso"] -= item.price
+    success, message = debit(profile, item.price)
+    if not success:
+        return False, message
     profile["owned"].append(item_id)
     return True, f"{item.name} 구매 완료!"
 

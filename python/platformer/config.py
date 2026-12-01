@@ -12,7 +12,6 @@ class GameSettings:
     projectile_lifetime: float = 5
     projectile_limit: int = 24
     warning_seconds: float = 0.65
-    spike_impulse: float = 12
     rope_speed: float = 2.8
     rope_reach: float = 0.85
 

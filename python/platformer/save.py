@@ -8,9 +8,10 @@ import time
 
 from .config import DEFAULT_OPTIONS
 from .inventory import CATALOG
+from .character import make_character
 
 
-VERSION = 1
+VERSION = 2
 
 
 def default_path():
@@ -20,7 +21,7 @@ def default_path():
 
 def defaults():
     return {"version": VERSION, "meso": 0, "owned": [], "equipped": {},
-            "best_time": None, "options": dict(DEFAULT_OPTIONS)}
+            "best_time": None, "options": dict(DEFAULT_OPTIONS), "character": None}
 
 
 def number(value, fallback, low, high):
@@ -31,9 +32,15 @@ def number(value, fallback, low, high):
 
 def validate(data):
     out = defaults()
-    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != VERSION:
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] not in (1, VERSION):
         raise ValueError("지원하지 않는 저장 데이터 버전")
     out["meso"] = int(number(data.get("meso"), 0, 0, 1_000_000_000))
+    character = data.get('character')
+    if isinstance(character, dict):
+        try:
+            out['character'] = make_character(character.get('nickname'), character.get('appearance'))
+        except ValueError:
+            pass  # Preserve legacy money/items even when character data needs re-entry.
     owned = data.get("owned", [])
     if isinstance(owned, list):
         out["owned"] = list(dict.fromkeys(x for x in owned if isinstance(x, str) and x in CATALOG))
@@ -61,6 +68,7 @@ class SaveStore:
         self.notice = ""
 
     def load(self):
+        self.notice = ''
         if not self.path.exists():
             return defaults()
         try:
@@ -86,6 +94,7 @@ class SaveStore:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self.path)
+            self.notice = ''
             return True
         except (OSError, ValueError, TypeError):
             self.notice = "저장하지 못했습니다. 저장 경로의 권한을 확인해 주세요."

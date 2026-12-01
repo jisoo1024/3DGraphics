@@ -35,6 +35,7 @@ class ForestInstance(Instance):
         self.state=None
         self.state_time=0.0
         self.fit=np.ones(3)
+        self._animated_bounds=None
         if metadata.get('animation_states'):self.play('Idle')
 
     def matrix(self):
@@ -63,6 +64,8 @@ class ForestInstance(Instance):
 
     def node_world(self):
         if self.state is None:return self._static_world
+        cache_key=(self.state,self.state_time)
+        if cache_key==getattr(self,'_pose_cache_key',None):return self._pose_cache
         clip=self.metadata['animation_states'][self.state]
         t=self.state_time%clip['duration'] if clip['loop'] else min(self.state_time,clip['duration'])
         keys=clip['keys'];a,b=keys[0],keys[-1]
@@ -76,7 +79,35 @@ class ForestInstance(Instance):
             ra=np.asarray(a['rotation'].get(name,[0,0,0]))
             rb=np.asarray(b['rotation'].get(name,[0,0,0]))
             if name in self.metadata.get('joint_positions',{}):pose[i][1]=quat_xyz(ra+(rb-ra)*f)
-        return self.model.world_matrices(pose)
+            ta=np.asarray(a.get('translation',{}).get(name,[0,0,0]))
+            tb=np.asarray(b.get('translation',{}).get(name,[0,0,0]))
+            pose[i][0]+=ta+(tb-ta)*f
+        world=self.model.world_matrices(pose)
+        self._animated_bounds=None
+        if clip.get('grounded'):
+            low,high=self._bounds_for_pose(world)
+            # Rotating the rigid feet can dip their soles below the origin.
+            # Anchor the actual mesh to Y=0 without moving the controller feet.
+            for matrix in world:matrix[1,3]-=low[1]
+            high[1]-=low[1];low[1]=0
+            self._animated_bounds=(low,high)
+        self._pose_cache_key=cache_key;self._pose_cache=world
+        return world
+
+    def _bounds_for_pose(self,world):
+        points=[]
+        for i,node in enumerate(self.model.nodes):
+            if node.get('mesh') is None:continue
+            for primitive in self.model.meshes[node['mesh']]:
+                vertices=primitive.position
+                points.append(vertices@world[i][:3,:3].T+world[i][:3,3])
+        points=np.concatenate(points)
+        return points.min(0),points.max(0)
+
+    def animated_bounds(self):
+        world=self.node_world()
+        if self._animated_bounds is None:self._animated_bounds=self._bounds_for_pose(world)
+        return self._animated_bounds
 
     def attachment(self,name):
         attachment=self.metadata['attachment_points'][name]

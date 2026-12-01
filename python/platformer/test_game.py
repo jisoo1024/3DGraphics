@@ -11,7 +11,7 @@ import numpy as np
 from .camera import GameCamera
 from .autoplay import CoursePilot
 from .config import DEFAULTS
-from .controller import PlatformerController, StaticBox
+from .controller import MovementSettings, PlatformerController, StaticBox
 from .inventory import ITEMS, purchase, toggle_equip
 from .progress import Progress, Screen, reward_for
 from .save import SaveStore, defaults, validate
@@ -101,7 +101,7 @@ class EconomyTests(unittest.TestCase):
     def test_buy_insufficient_duplicate_and_equipment_slots(self):
         profile = defaults()
         self.assertFalse(purchase(profile, "hat_leaf")[0])
-        profile["meso"] = 1000
+        profile["meso"] = sum(item.price for item in ITEMS)
         for item in ITEMS:
             self.assertTrue(purchase(profile, item.id)[0])
         balance = profile["meso"]
@@ -167,6 +167,7 @@ class WorldTests(unittest.TestCase):
         self.assertEqual(p.state, "stunned")
         self.assertEqual(len(world.projectiles), 0)
         self.assertGreater(p.velocity[0], 0)
+        self.assertEqual(p.velocity[1], 0)  # bananas must not launch upward
         world.update(1.2)
         self.assertEqual(p.state, "grounded")
         self.assertEqual(p.invulnerability_left, 0)
@@ -182,6 +183,16 @@ class WorldTests(unittest.TestCase):
         world.update(1 / 120)
         self.assertFalse(world.projectiles)
 
+    def test_airborne_banana_preserves_falling_velocity(self):
+        world = StageWorld(empty_stage(spawn=(0, 2, 0)))
+        p = world.player
+        p.velocity[1] = -5
+        world.projectiles = [Banana(np.array((-2., 2.7, 0)), np.array((500., 0, 0)))]
+        world.update(p.settings.fixed_dt)
+        self.assertEqual(p.hit_count, 1)
+        self.assertAlmostEqual(p.velocity[1], -5-p.settings.gravity*p.settings.fixed_dt)
+        self.assertAlmostEqual(np.linalg.norm(p.velocity[[0, 2]]), p.settings.knockback_speed)
+
     def test_monkey_warning_aim_and_projectile_limit(self):
         stage = empty_stage(monkeys=(Monkey((3, 2, 0), interval=1),))
         world = StageWorld(stage, settings=replace(DEFAULTS, projectile_limit=1))
@@ -196,10 +207,12 @@ class WorldTests(unittest.TestCase):
 
     def test_spike_boost_not_accumulated_during_immunity(self):
         spike = StaticBox("spike", (-0.5, 0, -0.5), (0.5, 0.3, 0.5))
-        world = StageWorld(empty_stage(spikes=(spike,)))
+        movement = MovementSettings(spike_horizontal_speed=8, spike_vertical_speed=13)
+        world = StageWorld(empty_stage(spikes=(spike,)), movement=movement)
         world.update(1 / 120)
         p = world.player
-        self.assertEqual(p.velocity[1], DEFAULTS.spike_impulse)
+        self.assertEqual(p.velocity[1], p.settings.spike_vertical_speed)
+        self.assertAlmostEqual(np.linalg.norm(p.velocity[[0, 2]]), movement.spike_horizontal_speed)
         self.assertEqual(p.hit_count, 1)
         world.update(0.25)
         self.assertEqual(p.hit_count, 1)
@@ -285,9 +298,15 @@ class WorldTests(unittest.TestCase):
 
 
 class SessionTests(unittest.TestCase):
+    def session(self, store):
+        session = Session(store)
+        if not session.profile.get('character'):
+            session.create_character('Tester01')
+        return session
+
     def test_falling_keeps_clock_and_returns_safely(self):
         with tempfile.TemporaryDirectory() as directory:
-            game = Session(SaveStore(Path(directory) / "save.json"))
+            game = self.session(SaveStore(Path(directory) / "save.json"))
             game.start()
             p = game.world.player
             p.pos[1] = -20
@@ -302,7 +321,7 @@ class SessionTests(unittest.TestCase):
 
     def test_full_challenge_with_live_obstacles_at_30fps(self):
         with tempfile.TemporaryDirectory() as directory:
-            game = Session(SaveStore(Path(directory) / "save.json"))
+            game = self.session(SaveStore(Path(directory) / "save.json"))
             game.start()
             pilot = CoursePilot()
             for _ in range(1500):
@@ -317,7 +336,7 @@ class SessionTests(unittest.TestCase):
     def test_stage_transition_results_shop_save_and_restore(self):
         with tempfile.TemporaryDirectory() as directory:
             store = SaveStore(Path(directory) / "save.json")
-            game = Session(store)
+            game = self.session(store)
             game.start()
             old = game.world
             old.projectiles.append(Banana(np.array((4., 10, 0)), np.zeros(3)))
@@ -336,13 +355,13 @@ class SessionTests(unittest.TestCase):
             game.action("shop")
             game.action("buy:hat_leaf")
             game.action("equip:hat_leaf")
-            restored = Session(store)
+            restored = self.session(store)
             self.assertEqual(restored.profile["meso"], balance - 100)
             self.assertEqual(restored.profile["equipped"], {"hat": "hat_leaf"})
 
     def test_pause_freezes_world_and_clock_and_restarts_are_clean(self):
         with tempfile.TemporaryDirectory() as directory:
-            game = Session(SaveStore(Path(directory) / "save.json"))
+            game = self.session(SaveStore(Path(directory) / "save.json"))
             for _ in range(5):
                 game.start()
                 game.update(0.25)
@@ -363,7 +382,8 @@ class SessionTests(unittest.TestCase):
                 self.assertAlmostEqual(game.progress.elapsed, clock + 0.25)
                 old = game.world
                 game.lobby()
-                self.assertIsNone(game.world)
+                self.assertEqual(game.world.stage.kind, 'town')
+                self.assertEqual(game.progress.screen, Screen.TOWN)
                 self.assertFalse(old.projectiles)
                 self.assertFalse(old.monkey_clocks)
                 self.assertEqual(game.profile["meso"], 0)

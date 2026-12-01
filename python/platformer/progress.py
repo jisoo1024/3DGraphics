@@ -5,13 +5,19 @@ from .config import DEFAULTS
 
 
 class Screen(str, Enum):
-    LOBBY = "lobby"
+    CREATE = 'create'
+    TOWN = 'town'
+    LOBBY = 'town'  # compatibility name; the lobby is now the playable village
     PLAYING = "playing"
     PAUSED = "paused"
     RESULTS = "results"
     SHOP = "shop"
     SETTINGS = "settings"
     HELP = "help"
+    RANKING = 'ranking'
+    RENAME = 'rename'
+    RENAME_CONFIRM = 'rename_confirm'
+    DIALOGUE = 'dialogue'
 
 
 def reward_for(seconds, settings=DEFAULTS):
@@ -22,13 +28,14 @@ def reward_for(seconds, settings=DEFAULTS):
 class Progress:
     def __init__(self, profile):
         self.profile = profile
-        self.screen = Screen.LOBBY
+        self.screen = Screen.TOWN if profile.get('character') else Screen.CREATE
         self.stage_index = 0
         self.elapsed = 0.0
         self.reward = 0
         self.reward_paid = False
         self.active = False
-        self.return_screen = Screen.LOBBY
+        self.return_screen = self.screen
+        self.pause_origin = Screen.PLAYING
 
     def start(self):
         self.stage_index, self.elapsed, self.reward = 0, 0.0, 0
@@ -41,16 +48,17 @@ class Progress:
             self.elapsed += dt
 
     def pause(self):
-        if self.screen == Screen.PLAYING:
+        if self.screen in (Screen.PLAYING, Screen.TOWN):
+            self.pause_origin = self.screen
             self.screen = Screen.PAUSED
 
     def resume(self):
         if self.screen == Screen.PAUSED:
-            self.screen = Screen.PLAYING
+            self.screen = self.pause_origin
 
     def abandon(self):
         self.active = False
-        self.screen = Screen.LOBBY
+        self.screen = Screen.TOWN if self.profile.get('character') else Screen.CREATE
 
     def finish_stage(self):
         if not self.active or self.screen != Screen.PLAYING:

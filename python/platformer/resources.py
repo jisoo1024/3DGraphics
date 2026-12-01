@@ -9,7 +9,7 @@ import gltf
 from camera import rotate_y, translate
 from scene import Instance, ROOT
 from .geometry import BoxModel
-from .platform_asset import load_platform, placement
+from .platform_asset import load_platform, placement, tiled_placements
 from .forest_assets import ForestAssets
 from .background_trees import BackgroundTrees
 
@@ -36,12 +36,55 @@ class LandingInstance(Instance):
         return translate(*self.pos) @ rotate_y(self.heading) @ np.diag([*self.fit, 1])
 
 
+class TiledFloorBatch(gltf.Model):
+    """Static draw batch of the ORIGINAL triangles/materials, not a proxy mesh.
+
+    Forty identical tiles still have forty copies of their geometry; only the
+    draw calls are grouped by material. No collider or authored asset changes.
+    """
+    def __init__(self, tiles):
+        source = tiles[0].model
+        self.name, self.path = 'tiled-original-platforms', source.path
+        self.source_model, self.tile_count = source, len(tiles)
+        self.materials = source.materials
+        self.nodes = [dict(name=self.name, children=[], mesh=0, skin=None, parent=None,
+                           t=np.zeros(3), r=np.array((0., 0, 0, 1)), s=np.ones(3))]
+        self.roots, self.order, self.skins, self.clips = [0], [0], [], {}
+        groups = {}
+        for tile in tiles:
+            assert tile.model is source
+            for index, node in enumerate(source.nodes):
+                if node['mesh'] is None:continue
+                matrix = tile.matrix() @ tile.node_world()[index]
+                for primitive in source.meshes[node['mesh']]:
+                    positions, normals, uvs, indices, offset = groups.setdefault(primitive.material, [[], [], [], [], 0])
+                    positions.append(primitive.position @ matrix[:3, :3].T + matrix[:3, 3])
+                    normal = primitive.normal @ np.linalg.inv(matrix[:3, :3])
+                    normals.append(normal/np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-12))
+                    uvs.append(primitive.uv)
+                    indices.append(primitive.indices+offset)
+                    groups[primitive.material][4] += len(primitive.position)
+        primitives = []
+        for material, (positions, normals, uvs, indices, _) in groups.items():
+            primitive = gltf.Primitive()
+            primitive.position = np.concatenate(positions).astype(np.float32)
+            primitive.normal = np.concatenate(normals).astype(np.float32)
+            primitive.uv = np.concatenate(uvs).astype(np.float32)
+            primitive.indices = np.concatenate(indices).astype(np.uint32)
+            primitive.material = material
+            primitives.append(primitive)
+        self.meshes = [primitives]
+        vertices = np.concatenate([p.position for p in primitives])
+        self.bounds = vertices.min(0), vertices.max(0)
+
+
 class Resources:
     def __init__(self, renderer, root=None):
         self.renderer = renderer
         self.root = Path(root) if root else Path(ROOT) / "assets"
         self.models = {}
         self.primitives = {}
+        self.floor_batches = {}
         self.manifest = {}
         self.forest = (ForestAssets(renderer,self.root)
                        if (self.root/'models/characters/player.glb').exists() else None)
@@ -67,8 +110,6 @@ class Resources:
         size=hi-lo;center=(lo+hi)/2
         cap=self.instance('landing_cap',(size[0],.04,size[2]),box.color,
                           (center[0],hi[1]-.02,center[2]))
-        if box.name=='Forest floor':
-            return [self.instance('forest_floor',size,box.color,center)]
         path=self.root/'models/platforms/platform_single.glb'
         if not path.exists():
             return [self.instance('landing_body',size,'#795034',center),cap]
@@ -76,8 +117,14 @@ class Resources:
         if role not in self.models:
             model=gltf.Model(str(path));self.renderer.upload(model);self.models[role]=model
         model=self.models[role];low,high=model.bounds
+        if box.name=='Forest floor':
+            # Identical shared mesh/materials to aerial platforms, but the
+            # physical floor stays a continuous non-droppable AABB. The same
+            # existing landing cap closes the model's decorative edge cutouts.
+            return [LandingInstance(model,fit,origin)
+                    for fit,origin in tiled_placements(box,model.bounds)]+[cap]
         fit=size/np.maximum(high-low,.001)
-        origin=np.array((center[0],hi[1]-.04,center[2]))
+        origin=lo-np.asarray(low)*fit-(0,.04,0)
         # Scale the entire original silhouette inside the visible landing square.
         art=LandingInstance(model,fit,origin)
         return [art,cap]
@@ -94,6 +141,15 @@ class Resources:
             self.models[role] = model
         scale, origin = placement(box, data)
         return LandingInstance(self.models[role], scale, origin)
+
+    def batch_floor(self, pieces):
+        if len(pieces) <= 2:return pieces  # existing missing-resource fallback
+        key = tuple((tuple(p.pos), tuple(p.fit)) for p in pieces[:-1])
+        if key not in self.floor_batches:
+            model = TiledFloorBatch(pieces[:-1])
+            self.renderer.upload(model)
+            self.floor_batches[key] = model
+        return [Instance(self.floor_batches[key]), pieces[-1]]
 
     def instance(self, role, size, color, pos=(0, 0, 0)):
         path = self.manifest.get(role)

@@ -7,6 +7,7 @@ from camera import rotate_y
 from scene import srgb_hex_to_linear
 from .inventory import CATALOG
 from .hazards import PulseSpike
+from .character import appearance_bindings
 
 
 class PlayerVisual:
@@ -26,23 +27,45 @@ class PlayerVisual:
         self.heading = 0.0
 
     def sync(self, player, dt, profile):
+        height=player.body_height
         speed = np.linalg.norm(player.velocity[[0, 2]])
         if speed > 0.1:
             self.heading = math.atan2(player.velocity[0], player.velocity[2])
-        self.body.pos[:] = player.pos if self.native else player.pos + (0, self.height / 2, 0)
+        self.body.pos[:] = player.pos if self.native else player.pos + (0, height / 2, 0)
         self.body.heading = self.heading
         equipped = profile["equipped"]
         color = CATALOG[equipped["color"]].color if "color" in equipped else "#ffffff"
         self.body.tint = np.array([*srgb_hex_to_linear(color), 1])
         if self.native:
+            bindings=appearance_bindings(profile)
+            if bindings!=getattr(self,'_appearance_key',None):
+                self._appearance_key=bindings
+                self.body.material_tints={}
+                for material_name,hex_color,node_prefix in bindings:
+                    for index,material in enumerate(self.body.model.materials):
+                        if material['name']!=material_name:continue
+                        tint=np.r_[np.asarray(srgb_hex_to_linear(hex_color))/np.maximum(material['color'][:3],1e-6),1.]
+                        if node_prefix:
+                            for node in self.body.model.nodes:
+                                if node['name'].startswith(node_prefix):self.body.material_tints[(node['name'],index)]=tint
+                        else:self.body.material_tints[index]=tint
+        if self.native:
             if player.grounded and not self.was_grounded:self.land_left=.18
             self.land_left=max(0,self.land_left-dt)
-            state=('Hit' if player.knockback_left>player.EPS else 'Climb' if player.rope else
+            state=('Crouch' if player.crouching and not player.rope else
+                   'Hit' if player.knockback_left>player.EPS else 'Climb' if player.rope else
                    'Jump' if not player.grounded and player.velocity[1]>0 else
                    'Fall' if not player.grounded else 'Land' if self.land_left>0 else
                    'Walk' if speed>.1 else 'Idle')
-            self.body.play(state,restart=False);self.body.update(dt)
+            self.body.play(state,restart=False)
+            self.body.fit[1]=1
+            if state=='Crouch':
+                self.body.state_time=player.crouch_fraction*self.body.metadata['animation_states']['Crouch']['duration']
+                low,high=self.body.animated_bounds()
+                self.body.fit[1]=height/max(1e-6,high[1]-low[1])
+            else:self.body.update(0 if player.rope and not player.climb_input else dt)
             self.was_grounded=player.grounded
+        else:self.body.scale=height/self.height
         model_animation = self.body.animator
         if model_animation is not None:
             clip = "jump" if not player.grounded else "walk" if speed > 0.1 else "idle"
@@ -51,7 +74,7 @@ class PlayerVisual:
             model_animation.play(clip)
             model_animation.update(dt)
         rotation = rotate_y(self.heading)[:3, :3]
-        self.face.pos[:] = player.pos + rotation @ np.array((0, self.height * 0.78, 0.335))
+        self.face.pos[:] = player.pos + rotation @ np.array((0, height * 0.78, 0.335))
         self.face.heading = self.heading
         drawn = [self.body]
         if not self.native and self.resources.models.get("character") is None:
@@ -59,21 +82,21 @@ class PlayerVisual:
         if "hat" in equipped:
             item = CATALOG[equipped["hat"]]
             tint = np.array([*srgb_hex_to_linear(item.color), 1])
-            self.hat.pos[:] = player.pos + (0, self.height + 0.08, 0)
+            self.hat.pos[:] = player.pos + (0, height + 0.08, 0)
             self.hat.heading = self.heading
             self.hat.tint = tint
             drawn.append(self.hat)
             count = 3 if item.shape == "crown" else 1
             for i, tip in enumerate(self.hat_tops[:count]):
                 tip.pos[:] = player.pos + rotation @ np.array(((i - (count - 1) / 2) * 0.28,
-                                                               self.height + 0.28, 0))
+                                                               height + 0.28, 0))
                 tip.tint = tint
                 drawn.append(tip)
         if "back" in equipped:
             tint = np.array([*srgb_hex_to_linear(CATALOG[equipped["back"]].color), 1])
             for i, wing in enumerate(self.wings):
                 wing.pos[:] = player.pos + rotation @ np.array(((-1 if i == 0 else 1) * 0.43,
-                                                                self.height * 0.6, -0.4))
+                                                                height * 0.6, -0.4))
                 wing.heading = self.heading
                 wing.tint = tint
                 drawn.append(wing)
@@ -152,7 +175,9 @@ class StageVisual(LegacyStageVisual):
         self.resources=resources;self.world=world;stage=world.stage
         self.kit=resources.forest
         self.static=[]
-        for box in stage.boxes:self.static.extend(resources.precision_platform(box))
+        for box in stage.boxes:
+            pieces=resources.precision_platform(box)
+            self.static.extend(resources.batch_floor(pieces) if box.name=='Forest floor' else pieces)
         self.monkeys=[];self.warning_art=[]
         for monkey in stage.monkeys:
             pos=np.array(monkey.pos)

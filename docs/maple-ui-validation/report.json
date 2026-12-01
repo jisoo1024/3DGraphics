@@ -1,0 +1,68 @@
+{
+  "checks": [
+    "SDL composition cannot submit; valid character saves then enters town for free",
+    "insufficient purchase leaves zero; E and held movement blocked in modal",
+    "ranking empty",
+    "invalid rename and insufficient funds never change nickname or meso",
+    "relaunch skips creation and preserves nickname/appearance",
+    "purchase/duplicate prevention/equip/placeholder use actual saved item data",
+    "only actual profile best; clearly labelled local record",
+    "final confirmation consumes 1500 once despite two clicks; live labels updated",
+    "final relaunch preserves renamed character, appearance, balance, owned/equipped cosmetics"
+  ],
+  "screenshots": [
+    "creation-1280.png",
+    "creation-ready.png",
+    "town-1280.png",
+    "shop-entrance-0.png",
+    "shop-zero.png",
+    "ranking-empty.png",
+    "ranking-640.png",
+    "town-640.png",
+    "rename-invalid.png",
+    "rename-poor.png",
+    "relaunch-town.png",
+    "shop-entrance-1.png",
+    "shop-funded.png",
+    "shop-equipped.png",
+    "ranking-local-record.png",
+    "rename-entrance.png",
+    "rename-invalid.png",
+    "rename-confirm.png",
+    "renamed-town.png"
+  ],
+  "test_fixture_only": {
+    "pass_two_meso": 2000,
+    "pass_two_best_time": 42.25
+  },
+  "production_starter_meso": 0,
+  "final_profile": {
+    "version": 2,
+    "meso": 40,
+    "owned": [
+      "hat_leaf",
+      "cape_mist"
+    ],
+    "equipped": {
+      "hat": "hat_leaf",
+      "cape": "cape_mist"
+    },
+    "best_time": 42.25,
+    "options": {
+      "bgm": 0.35,
+      "sfx": 0.65,
+      "sensitivity": 1.0,
+      "shadows": true
+    },
+    "character": {
+      "nickname": "달빛나무02",
+      "appearance": {
+        "face": "clear",
+        "hair": "silver",
+        "top": "sky",
+        "bottom": "navy",
+        "shoes": "brown"
+      }
+    }
+  }
+}

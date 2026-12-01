@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "Ctrl crouch/release stand; joint pose and collider share feet anchor",
+    "release Ctrl under low ceiling keeps crouch",
+    "moving out of headroom obstruction restores standing",
+    "Shift up / Ctrl down / both and neither stop on live rope",
+    "Ctrl+Space on rope jumps off; no crouch/drop",
+    "held Ctrl+Space drops exactly one layer and restores source collision",
+    "fresh press drops next layer; floor blocks further drops",
+    "walk across repeated model boundaries on one continuous floor collider"
+  ],
+  "screenshots": [
+    "standing.png",
+    "crouching.png",
+    "standing-again.png",
+    "low-ceiling.png",
+    "rope-up.png",
+    "rope-both-stop.png",
+    "rope-down.png",
+    "rope-jump.png",
+    "dropping.png",
+    "one-layer.png",
+    "solid-floor.png",
+    "tiled-floor-seams.png"
+  ],
+  "frames": 450,
+  "fixture_coordinates_only_in_verifier": true,
+  "crouch_height": 0.4,
+  "stance_seconds": 0.12,
+  "floor_shared_mesh_tiles": 40,
+  "floor_colliders": 1
+}

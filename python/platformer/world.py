@@ -85,6 +85,7 @@ class StageWorld:
         self.events.clear()
         self.player.events.clear()
         self.player.rope = None
+        self.player.drop_platform = None
 
     def near_rope(self):
         p = self.player
@@ -97,19 +98,22 @@ class StageWorld:
     def grab_rope(self):
         p = self.player
         rope = self.near_rope()
-        if rope is None or p.knockback_left > p.EPS or p.rope is not None:
+        if (rope is None or p.knockback_left > p.EPS or p.rope is not None
+                or p.drop_platform is not None or not p.can_stand()):
             return False
         # Sweep sideways into alignment so a nearby wall cannot be crossed.
         old = p.pos.copy()
         p._move_axis(0, rope.x - p.pos[0])
         p._move_axis(2, rope.z - p.pos[2])
-        if np.hypot(p.pos[0] - rope.x, p.pos[2] - rope.z) > 0.01:
+        if np.hypot(p.pos[0] - rope.x, p.pos[2] - rope.z) > 0.01 or not p.can_stand():
             p.pos[:] = old
             return False
         p.rope = rope
+        p.body_height = p.settings.height
         p.velocity[:] = 0
         p.grounded = False
         p._jump_pending = False
+        p._drop_pending = False
         return True
 
     def update(self, dt, move=(0, 0), climb=0):
@@ -141,14 +145,15 @@ class StageWorld:
         self._monkeys(dt)
         self._bananas(dt, old)
         for spike in self.stage.spikes:
-            size = np.array((p.settings.half_width, p.settings.height / 2, p.settings.half_width))
+            size = np.array((p.settings.half_width, p.body_height / 2, p.settings.half_width))
             center0 = old + (0, size[1], 0)
             center1 = p.pos + (0, size[1], 0)
             if sweep_fraction(center0, center1, np.array(spike.lo) - size,
                               np.array(spike.hi) + size) is not None:
                 origin = (np.array(spike.lo) + spike.hi) / 2
-                p.damage(origin, "가시", self.settings.spike_impulse)
-        if p.grounded and overlap(p.bounds(), (self.stage.goal.lo, self.stage.goal.hi)):
+                p.damage(origin, "가시", spike=True)
+        if (self.stage.kind == 'challenge' and p.grounded
+                and overlap(p.bounds(), (self.stage.goal.lo, self.stage.goal.hi))):
             self.completed = True
         self.events.extend(p.events)
         p.events.clear()
@@ -157,14 +162,14 @@ class StageWorld:
         for i, monkey in enumerate(self.stage.monkeys):
             self.monkey_clocks[i] += dt
             clock = self.monkey_clocks[i]
-            delta = self.player.pos + (0, 0.7, 0) - np.array(monkey.pos)
+            delta = self.player.pos + (0, self.player.body_height/2, 0) - np.array(monkey.pos)
             in_range = np.linalg.norm(delta) <= monkey.range
             self.warnings[i] = in_range and clock >= monkey.interval - self.settings.warning_seconds
             if clock >= monkey.interval:
                 self.monkey_clocks[i] %= monkey.interval
                 if in_range and len(self.projectiles) < self.settings.projectile_limit:
                     source=monkey_hand(monkey,self.player.pos) if self.stage.precision else np.array(monkey.pos,float)
-                    delta=self.player.pos+(0,.7,0)-source
+                    delta=self.player.pos+(0,self.player.body_height/2,0)-source
                     if monkey.direction is not None:
                         direction = np.array(monkey.direction, float)
                         direction /= max(np.linalg.norm(direction), 1e-9)
@@ -182,7 +187,7 @@ class StageWorld:
     def _bananas(self, dt, player_before):
         p = self.player
         alive = []
-        half = np.array((p.settings.half_width, p.settings.height / 2, p.settings.half_width))
+        half = np.array((p.settings.half_width, p.body_height / 2, p.settings.half_width))
         offset = np.array((0, half[1], 0))
         for banana in self.projectiles:
             before = banana.pos.copy()

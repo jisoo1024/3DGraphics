@@ -1,0 +1,36 @@
+{
+  "checks": [
+    "independent fold/unfold via game event loop",
+    "mute/restore existing audio options",
+    "settings/help/menu and return to gameplay",
+    "HUD background click/motion blocked before MouseLook",
+    "live SDL resize to 640x480 with GL texture reallocation",
+    "live resize to minimum 480x360",
+    "current/best height responds to real jump physics",
+    "GL state preserved for 74 successive frames"
+  ],
+  "screenshots": [
+    "game-1280.png",
+    "folded-1280.png",
+    "settings-1280.png",
+    "help-1280.png",
+    "menu-1280.png",
+    "game-640.png",
+    "folded-640.png",
+    "settings-640.png",
+    "help-640.png",
+    "game-480.png",
+    "menu-480.png",
+    "jump-1280.png",
+    "height-1280.png"
+  ],
+  "fonts": "C:\\Users\\djsjd\\project\\3DGraphics\\assets\\font\\Maplestory Light.ttf",
+  "text_cache": 119,
+  "panel_cache": 42,
+  "status_preview": {
+    "level": 1,
+    "hp": 100,
+    "mp": 100,
+    "connected": false
+  }
+}

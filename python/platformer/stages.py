@@ -45,22 +45,38 @@ class Stage:
     precision: bool = False
     recoveries: tuple = ()
     rejoin_indices: tuple = ()
+    kind: str = 'challenge'
 
 
 def platform(name,pos,width=PLATFORM_WIDTH,depth=PLATFORM_DEPTH,color='#638b42'):
     x,y,z=pos
     return StaticBox(name,(x-width/2,y-PLATFORM_THICKNESS,z-depth/2),
-                     (x+width/2,y,z+depth/2),color)
+                     (x+width/2,y,z+depth/2),color,drop_through=True)
 
 
-def jump_metrics(start,target,settings=None):
+def jump_metrics(start,target,settings=None,*,initial_speed=0.0,takeoff_distance=.30):
+    """Unobstructed normal jump, full input along the target direction.
+
+    Speeds are m/s, takeoff_distance is metres walked toward the edge. Default
+    reach starts at rest; pass move_speed for a running takeoff. This estimate
+    excludes walls/ceilings and must be backed by controller route tests.
+    """
     s=settings or MovementSettings();rise=target[1]-start[1]
     disc=s.jump_speed*s.jump_speed-2*s.gravity*rise
-    if disc<0:return {'rise':rise,'flight_time':0,'reach':0,'distance':math.inf}
-    flight=(s.jump_speed+math.sqrt(disc))/s.gravity
     distance=math.hypot(target[0]-start[0],target[2]-start[2])
-    return {'rise':rise,'flight_time':flight,'reach':s.move_speed*flight,'distance':distance,
-            'edge_to_overlap_margin':s.move_speed*flight+.30+PLATFORM_WIDTH/2+s.half_width-distance}
+    if disc<0:
+        return {'rise':rise,'flight_time':0,'reach':0,'distance':distance,
+                'edge_to_overlap_margin':-math.inf}
+    flight=(s.jump_speed+math.sqrt(disc))/s.gravity
+    speed=initial_speed;elapsed=reach=0.0
+    while elapsed<flight-1e-12:
+        dt=min(s.fixed_dt,flight-elapsed)
+        acceleration=s.ground_acceleration if elapsed==0 else s.air_acceleration
+        delta=s.move_speed-speed
+        speed+=max(-acceleration*s.fixed_dt,min(acceleration*s.fixed_dt,delta))
+        reach+=speed*dt;elapsed+=dt
+    return {'rise':rise,'flight_time':flight,'reach':reach,'distance':distance,
+            'edge_to_overlap_margin':reach+takeoff_distance+PLATFORM_WIDTH/2+s.half_width-distance}
 
 
 ROUTE_1=((0,0,1.2),(0,.65,0),(-1.5,1.35,-.9),(1.65,2.35,-1.4),

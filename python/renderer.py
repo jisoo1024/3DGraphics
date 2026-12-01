@@ -301,7 +301,9 @@ class Renderer:
                     g = pr.gpu
                     if prog is self.main:
                         glBindTexture(GL_TEXTURE_2D, g["tex"])
-                        prog.vec4("u_color", g["color"] * getattr(inst, "tint", np.ones(4)))
+                        palette = getattr(inst, 'material_tints', {})
+                        tint = palette.get((node['name'], pr.material), palette.get(pr.material, np.ones(4)))
+                        prog.vec4("u_color", g["color"] * getattr(inst, "tint", np.ones(4)) * tint)
                         prog.f("u_metallic", g.get("metallic", 0) if self.materials_enabled else 0)
                         prog.f("u_roughness", g.get("roughness", 0.45) if self.materials_enabled else 80 / 124)
                     glBindVertexArray(g["vao"])

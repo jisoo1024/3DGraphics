@@ -45,20 +45,29 @@ class CoursePilot:
             target=(np.array(world.stage.goal.lo)+world.stage.goal.hi)/2
             return (target[[0,2]]-p.pos[[0,2]])*5/p.settings.move_speed
         if self.index==0:
-            delta=np.array(route[0])[[0,2]]-p.pos[[0,2]]
+            approach=np.array(route[0])[[0,2]]
+            if p.grounded and route[0][1]==0 and p.pos[2]<.8:
+                approach=np.array((1.1,1.2)) if p.pos[0]>.85 else np.array((1.1,p.pos[2]))
+            delta=approach-p.pos[[0,2]]
             if np.linalg.norm(delta)<max(.04,self.ground_tolerance) and p.grounded:self.index=1
             else:return delta*5/p.settings.move_speed
         target=np.array(route[self.index])
-        if not p.grounded:return self.air_controls(p,target)
+        if not p.grounded:
+            # A spike can launch us while waiting, without a jump button press.
+            self.jumping=True
+            return self.air_controls(p,target)
         if p.knockback_left>p.EPS:return np.zeros(2)
         box=self.support(world)
         if box is None:return np.zeros(2)
+        if box.name=='Forest floor' and route[0][1]==0 and self.index>1:
+            self.index=0
+            return np.zeros(2)
         center=(np.array(box.lo)+box.hi)/2
         direction=target[[0,2]]-center[[0,2]];length=np.linalg.norm(direction)
         takeoff=center[[0,2]].copy()
-        if length>2.7 and box.name!='Forest floor':
+        if (length>2.7 or box.name.startswith('Recovery')) and box.name!='Forest floor':
             direction/=length;half=(np.array(box.hi)-box.lo)[[0,2]]/2
-            takeoff+=direction*min((half-.055)/np.maximum(abs(direction),1e-6))
+            takeoff+=direction*min((half+p.settings.half_width-.10)/np.maximum(abs(direction),1e-6))
         elif box.name=='Forest floor':
             takeoff=np.array(route[0])[[0,2]]
             # Return around the first solid step after a floor landing.
@@ -79,8 +88,8 @@ class CoursePilot:
 class KeyboardPilot(CoursePilot):
     """WASD press/release verification: every returned component is -1, 0 or 1.
 
-    Pulse-density tapping approximates the requested slower ground/air movement;
-    the real controller still performs all acceleration and diagonal normalization.
+    Pulse-density tapping approximates slower movement. The controller still
+    performs all acceleration, momentum retention and diagonal normalization.
     """
     ground_tolerance=.08
 

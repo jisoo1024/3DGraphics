@@ -18,7 +18,9 @@ class MovementTests(unittest.TestCase):
         a, b = self.player(), self.player()
         a.advance(1, (1, 0))
         b.advance(1, (1, 1))
-        self.assertAlmostEqual(np.linalg.norm(a.pos[[0, 2]]), 4.5)
+        self.assertGreater(a.pos[0], 4.0)
+        self.assertLess(a.pos[0], 4.5)  # accelerating from rest takes time
+        self.assertAlmostEqual(a.velocity[0], 4.5)
         self.assertAlmostEqual(np.linalg.norm(a.pos[[0, 2]]), np.linalg.norm(b.pos[[0, 2]]))
 
     def test_jump_height_and_apex_time(self):
@@ -65,8 +67,8 @@ class MovementTests(unittest.TestCase):
         self.assertGreater(p.velocity[1], 0)
 
     def test_air_control_can_be_disabled_or_enabled(self):
-        for control in (0, 0.65, 1):
-            p = self.player(air_control=control)
+        for control in (0, 12, 24):
+            p = self.player(air_acceleration=control, air_deceleration=0)
             p.set_jump_held(True)
             p.advance(0.25, (1, 0))
             before = p.pos[0]
@@ -146,6 +148,7 @@ class MovementTests(unittest.TestCase):
         self.assertTrue(p.grounded)
         wall = StaticBox("thin wall", (1, 0, -1), (1.001, 3, 1))
         p = self.player((FLOOR, wall), move_speed=10000)
+        p.velocity[0] = 10000  # test collision at speed, not instant acceleration
         p.advance(1 / 120, (1, 0))
         self.assertAlmostEqual(p.pos[0], 0.68)
 
@@ -176,11 +179,26 @@ class MovementTests(unittest.TestCase):
         for target in BOXES[1:6]:
             p = self.player(BOXES, tuple(start))
             destination = (np.array(target.lo) + np.array(target.hi)) / 2
+            support = next(b for b in BOXES if abs(b.hi[1]-start[1]) < 1e-8
+                           and b.lo[0]-.32 < start[0] < b.hi[0]+.32
+                           and b.lo[2]-.32 < start[2] < b.hi[2]+.32)
+            centre = (np.array(support.lo)+support.hi)/2
+            direction = destination[[0, 2]]-centre[[0, 2]]
+            direction /= np.linalg.norm(direction)
+            half = (np.array(support.hi)-support.lo)[[0, 2]]/2
+            takeoff = centre[[0, 2]]+direction*min((half-.12)/np.maximum(abs(direction), 1e-6))
+            for _ in range(300):
+                delta = takeoff-p.pos[[0, 2]]
+                if np.linalg.norm(delta)<.04:
+                    break
+                p.advance(1/120, delta*6/p.settings.move_speed)
             p.set_jump_held(True)
             for _ in range(240):
                 delta = destination[[0, 2]] - p.pos[[0, 2]]
                 # Proportional braking avoids overshooting the destination.
-                p.advance(1 / 120, delta * 3 / p.settings.move_speed)
+                # Brake actively before arrival; releasing preserves momentum.
+                p.advance(1 / 120, (delta * 6 - p.velocity[[0, 2]] * .5)
+                          / p.settings.move_speed)
                 if p.grounded:
                     break
             self.assertTrue(p.grounded, target.name)

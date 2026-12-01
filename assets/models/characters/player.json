@@ -160,6 +160,31 @@
   },
   "character_height": 1.4,
   "animation_states": {
+    "Crouch": {
+      "duration": 0.12,
+      "loop": false,
+      "grounded": true,
+      "keys": [
+        {"time": 0.0, "rotation": {}, "translation": {}},
+        {
+          "time": 0.12,
+          "rotation": {
+            "Player_Body": [1.5707963268, 0, 0],
+            "Player_Head": [1.5707963268, 0, 0],
+            "Player_Arm_L": [-1.5707963268, 0, 0],
+            "Player_Arm_R": [-1.5707963268, 0, 0],
+            "Player_Leg_L": [1.5707963268, 0, 0],
+            "Player_Leg_R": [1.5707963268, 0, 0]
+          },
+          "translation": {
+            "Player_Body": [0, -0.30, 0],
+            "Player_Head": [0, -0.40, -0.23],
+            "Player_Arm_L": [0, -0.55, -0.10],
+            "Player_Arm_R": [0, -0.55, -0.10]
+          }
+        }
+      ]
+    },
     "Idle": {
       "duration": 1.4,
       "loop": true,
@@ -478,7 +503,7 @@
       ]
     }
   },
-  "animation_source": "JSON rigid part rotations in radians; evaluated by Python node_world",
+  "animation_source": "JSON rigid part rotations in radians and local translation offsets; evaluated by Python node_world",
   "parts": {
     "Player_Body": {
       "obj_path": "assets/models/characters/player_parts/player_body.obj",

@@ -1,7 +1,7 @@
 """Renderer-independent, Y-up kinematic AABB platform controller.
 
-Positions refer to the centre of the feet. Static boxes must not overlap the
-spawn. Fixed steps plus swept axis clipping prevent tunnelling through boxes;
+Positions refer to the centre of the feet. Solid boxes must not overlap the
+spawn; one-way platforms may overlap the head. Fixed steps plus swept axis clipping prevent tunnelling through boxes;
 there is deliberately no step-up, slope handling or moving-platform support.
 """
 from dataclasses import dataclass
@@ -15,26 +15,36 @@ class MovementSettings:
     move_speed: float = 4.5
     jump_height: float = 2.2
     time_to_apex: float = 0.5
-    air_control: float = 0.65  # 0 retains takeoff velocity; 1 gives ground response
+    ground_acceleration: float = 60.0  # m/s², also brakes direction changes
+    ground_deceleration: float = 80.0  # m/s², released-input friction
+    air_acceleration: float = 24.0  # m/s², bounded steering toward input speed
+    air_deceleration: float = 0.35  # m/s², released-input drag
     fall_reset_y: float = -12.0
     half_width: float = 0.32
     height: float = 1.4
     fixed_dt: float = 1 / 120
     hit_invulnerability: float = 1.0
     knockback_speed: float = 3.5  # m/s, horizontal impulse away from the hazard
-    knockback_duration: float = 0.18  # seconds, about 0.63m on unobstructed ground
+    knockback_duration: float = 0.18  # seconds of input/jump lockout
+    spike_horizontal_speed: float = 7.0  # m/s, separate from banana knockback
+    spike_vertical_speed: float = 12.0  # m/s, replaces even falling velocity
+    crouch_height: float = 0.4  # m, fits the lowest step's 0.41m floor clearance
+    stance_duration: float = 0.12  # seconds for a full crouch/stand transition
 
     def __post_init__(self):
         if min(self.jump_height, self.time_to_apex, self.half_width,
                self.height, self.fixed_dt) <= 0 or self.move_speed < 0:
             raise ValueError("Dimensions, jump and fixed_dt must be positive; speed nonnegative")
-        if not 0 <= self.air_control <= 1:
-            raise ValueError("air_control must be between 0 and 1")
-        if self.hit_invulnerability < 0:
-            raise ValueError("hit_invulnerability must be nonnegative")
         if any(not math.isfinite(x) or x < 0 for x in
-               (self.knockback_speed, self.knockback_duration)):
-            raise ValueError("Knockback speed and duration must be finite and nonnegative")
+               (self.ground_acceleration, self.ground_deceleration,
+                self.air_acceleration, self.air_deceleration,
+                self.knockback_speed, self.knockback_duration,
+                self.hit_invulnerability, self.spike_horizontal_speed,
+                self.spike_vertical_speed)):
+            raise ValueError("Movement and hit settings must be finite and nonnegative")
+        if (not math.isfinite(self.crouch_height) or not 0 < self.crouch_height < self.height
+                or not math.isfinite(self.stance_duration) or self.stance_duration <= 0):
+            raise ValueError("Crouch height must be below standing height; stance duration positive")
 
     @property
     def gravity(self):
@@ -51,6 +61,7 @@ class StaticBox:
     lo: tuple[float, float, float]
     hi: tuple[float, float, float]
     color: str = "#7cb85a"
+    drop_through: bool = False  # one-way top; floors/walls remain solid by default
 
 
 class PlatformerController:
@@ -75,22 +86,59 @@ class PlatformerController:
         self.knockback_left = 0.0
         self.rope = None
         self.climb_input = 0.0
+        self.crouch_held = False
+        self.body_height = self.settings.height
+        self._drop_pending = False
+        self.drop_platform = None
         self.events = []
         self.grounded = self._supported()
 
     def bounds(self):
         s = self.settings
         return (self.pos + (-s.half_width, 0, -s.half_width),
-                self.pos + (s.half_width, s.height, s.half_width))
+                self.pos + (s.half_width, self.body_height, s.half_width))
+
+    @property
+    def crouching(self):
+        return self.body_height < self.settings.height - self.EPS
+
+    @property
+    def crouch_fraction(self):
+        s = self.settings
+        return (s.height-self.body_height)/(s.height-s.crouch_height)
+
+    def set_crouch_held(self, held):
+        self.crouch_held = bool(held)
+
+    def can_stand(self):
+        """Only solid ceilings constrain posture; one-way tops allow heads through."""
+        s = self.settings
+        lo = self.pos + (-s.half_width, 0, -s.half_width)
+        hi = self.pos + (s.half_width, s.height, s.half_width)
+        return not any(not b.drop_through and self._overlaps(lo, hi, b, (0, 1, 2)) for b in self.boxes)
+
+    def _update_posture(self, dt):
+        s = self.settings
+        wants_crouch = (self.drop_platform is not None
+                        or (self._drop_pending and self._jump_pending and self.grounded)
+                        or (self.crouch_held and (self.grounded or self.crouching)))
+        if self.crouching and not self.can_stand():
+            wants_crouch = True
+        target = s.crouch_height if wants_crouch else s.height
+        amount = (s.height-s.crouch_height)*dt/s.stance_duration
+        self.body_height += max(-amount, min(amount, target-self.body_height))
 
     def _overlaps(self, lo, hi, box, axes):
         return all(hi[a] > box.lo[a] + self.EPS and
                    lo[a] < box.hi[a] - self.EPS for a in axes)
 
-    def _supported(self):
+    def supports(self):
         lo, hi = self.bounds()
-        return any(abs(lo[1] - b.hi[1]) <= self.EPS and
-                   self._overlaps(lo, hi, b, (0, 2)) for b in self.boxes)
+        return tuple(b for b in self.boxes if b is not self.drop_platform
+                     and abs(lo[1]-b.hi[1]) <= self.EPS and self._overlaps(lo, hi, b, (0, 2)))
+
+    def _supported(self):
+        return bool(self.supports())
 
     def set_jump_held(self, held):
         """Sample button transitions, including frames with no physics step.
@@ -98,8 +146,11 @@ class PlatformerController:
         Airborne presses are discarded, never buffered until landing. A held
         button stays latched across respawn until released.
         """
-        if held and not self._jump_down and (self.grounded or self.rope is not None):
+        if (held and not self._jump_down and self.knockback_left <= self.EPS
+                and (self.grounded or self.rope is not None)):
             self._jump_pending = True
+            # Sample Ctrl at the new press, including frames without a tick.
+            self._drop_pending = self.crouch_held and self.rope is None
         self._jump_down = bool(held)
 
     def respawn(self):
@@ -113,6 +164,10 @@ class PlatformerController:
         self.last_hit = None
         self.rope = None
         self.climb_input = 0.0
+        self.crouch_held = False
+        self.body_height = self.settings.height
+        self._drop_pending = False
+        self.drop_platform = None
         self.events.append("respawn")
         self.respawn_count += 1
 
@@ -122,9 +177,11 @@ class PlatformerController:
             return "rope"
         if self.knockback_left > self.EPS:
             return "stunned"
+        if self.crouching:
+            return "crouching"
         return "grounded" if self.grounded else "airborne"
 
-    def damage(self, origin, name="장애물", upward=0.0):
+    def damage(self, origin, name="장애물", *, spike=False):
         if self.invulnerability_left > self.EPS:
             return False
         away = (self.pos - np.asarray(origin))[[0, 2]]
@@ -132,22 +189,23 @@ class PlatformerController:
             away = -self.velocity[[0, 2]]
         if np.linalg.norm(away) <= self.EPS:
             away = np.array((0.0, 1.0))
-        self._apply_hit(away, name, upward)
+        self._apply_hit(away, name, spike=spike)
         return True
 
-    def _apply_hit(self, away, name, upward=0.0):
+    def _apply_hit(self, away, name, *, spike=False):
         s = self.settings
         self.hit_count += 1
         self.last_hit = name
         self.invulnerability_left = s.hit_invulnerability
         self.knockback_left = s.knockback_duration
         self.rope = None
-        if s.knockback_duration > 0:
-            self.velocity[[0, 2]] = away / np.linalg.norm(away) * s.knockback_speed
-        if upward > 0:
-            self.velocity[1] = upward
+        speed = s.spike_horizontal_speed if spike else s.knockback_speed
+        self.velocity[[0, 2]] = away / np.linalg.norm(away) * speed
+        if spike:
+            self.velocity[1] = s.spike_vertical_speed
             self.grounded = False
         self._jump_pending = False
+        self._drop_pending = False
         self.events.append("hit")
 
     def _take_hit(self, hazard, before, start_time):
@@ -161,9 +219,9 @@ class PlatformerController:
             away = -self.velocity[[0, 2]]
         if np.linalg.norm(away) <= self.EPS:
             away = np.array((0.0, 1.0))
-        self._apply_hit(away, hazard.name)
-        # Keep position, vertical velocity and support: being hit never teleports
-        # or grants another jump. The next steps resolve knockback against walls.
+        from .hazards import PulseSpike
+        self._apply_hit(away, hazard.name, spike=isinstance(hazard, PulseSpike))
+        # The next fixed steps resolve both impulse axes against terrain.
 
     def _move_axis(self, axis, distance):
         if distance == 0:
@@ -173,6 +231,14 @@ class PlatformerController:
         allowed = distance
         hit = False
         for box in self.boxes:
+            if box is self.drop_platform:
+                continue
+            if box.drop_through:
+                # One-way surfaces only catch feet crossing their top from
+                # above. Rising, side entry and falling back from an incomplete
+                # jump must never hit the underside or snap onto the top.
+                if axis != 1 or distance >= 0 or lo[1] < box.hi[1]-self.EPS:
+                    continue
             if not self._overlaps(lo, hi, box, other):
                 continue
             if distance > 0 and hi[axis] <= box.lo[axis] + self.EPS:
@@ -208,7 +274,7 @@ class PlatformerController:
             s = self.settings
             if self.invulnerability_left <= self.EPS:
                 for hazard in self.hazards:
-                    if hazard.hits(before, self.pos, (2 * s.half_width, s.height,
+                    if hazard.hits(before, self.pos, (2 * s.half_width, self.body_height,
                                                      2 * s.half_width),
                                    start_time, self.simulation_time):
                         self._take_hit(hazard, before, start_time)
@@ -225,6 +291,7 @@ class PlatformerController:
                 self.rope = None
                 self.velocity[1] = s.jump_speed
                 self._jump_pending = False
+                self._drop_pending = False
                 rope_jump = True
                 self.events.append("jump")
             else:
@@ -237,6 +304,7 @@ class PlatformerController:
                 return
         was_grounded = self.grounded
         self.grounded = self.velocity[1] <= 0 and self._supported()
+        self._update_posture(dt)
         knocked_back = self.knockback_left > self.EPS
         if knocked_back:
             # Briefly retain the hit impulse; normal input must not immediately
@@ -244,13 +312,31 @@ class PlatformerController:
             self.knockback_left = max(0, self.knockback_left - dt)
         else:
             target = direction * s.move_speed
-            blend = 1 if self.grounded else 1 - math.exp(-30 * s.air_control * dt)
-            self.velocity[[0, 2]] += (target - self.velocity[[0, 2]]) * blend
+            active = np.linalg.norm(direction) > self.EPS
+            rate = ((s.ground_acceleration if active else s.ground_deceleration)
+                    if self.grounded else
+                    (s.air_acceleration if active else s.air_deceleration))
+            delta = target - self.velocity[[0, 2]]
+            length = float(np.linalg.norm(delta))
+            if length > 0:
+                self.velocity[[0, 2]] += delta * min(1, rate * dt / length)
         if self._jump_pending and self.grounded and not knocked_back:
-            self.velocity[1] = s.jump_speed
-            self.grounded = False
-            self.events.append("jump")
+            if self._drop_pending:
+                supports = self.supports()
+                # A solid co-support (e.g. the floor) always wins. Only one
+                # actual supporting collider is ignored, never all platforms.
+                if len(supports) == 1 and supports[0].drop_through and self.drop_platform is None:
+                    self.drop_platform = supports[0]
+                    self.velocity[1] = 0
+                    self.grounded = False
+                    self.events.append("drop")
+            elif self.can_stand():
+                self.body_height = s.height
+                self.velocity[1] = s.jump_speed
+                self.grounded = False
+                self.events.append("jump")
         self._jump_pending = False
+        self._drop_pending = False
 
         self._move_axis(0, self.velocity[0] * dt)
         self._move_axis(2, self.velocity[2] * dt)
@@ -259,6 +345,11 @@ class PlatformerController:
         self.velocity[1] -= s.gravity * dt
         hit = self._move_axis(1, dy)
         self.grounded = bool(hit and dy < 0)
+        if self.drop_platform is not None:
+            lo, hi = self.bounds()
+            if (hi[1] < self.drop_platform.lo[1]-self.EPS
+                    or not self._overlaps(lo, hi, self.drop_platform, (0, 2))):
+                self.drop_platform = None
         if self.grounded and not was_grounded and not rope_jump:
             self.events.append("land")
         # Side and ceiling hits never mark the character as grounded.
