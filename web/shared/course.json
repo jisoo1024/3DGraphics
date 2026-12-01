@@ -1,0 +1,1569 @@
+{
+  "stages": [
+    {
+      "name": "1 · 이슬 발끝 숲",
+      "spawn": [
+        0,
+        0,
+        2
+      ],
+      "boxes": [
+        {
+          "name": "Forest floor",
+          "lo": [
+            -7,
+            -1,
+            -7
+          ],
+          "hi": [
+            7,
+            0,
+            5
+          ],
+          "color": "#3e684c",
+          "drop_through": false
+        },
+        {
+          "name": "1",
+          "lo": [
+            -0.35200000000000004,
+            0.41000000000000003,
+            -0.35200000000000004
+          ],
+          "hi": [
+            0.35200000000000004,
+            0.65,
+            0.35200000000000004
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "2",
+          "lo": [
+            -1.852,
+            1.11,
+            -1.252
+          ],
+          "hi": [
+            -1.148,
+            1.35,
+            -0.548
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "3",
+          "lo": [
+            1.2979999999999998,
+            2.1100000000000003,
+            -1.752
+          ],
+          "hi": [
+            2.002,
+            2.35,
+            -1.0479999999999998
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "4",
+          "lo": [
+            -2.202,
+            2.91,
+            -2.552
+          ],
+          "hi": [
+            -1.498,
+            3.15,
+            -1.848
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "5",
+          "lo": [
+            1.398,
+            4.21,
+            -3.1519999999999997
+          ],
+          "hi": [
+            2.102,
+            4.45,
+            -2.448
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "6",
+          "lo": [
+            0.09799999999999998,
+            4.859999999999999,
+            -4.752000000000001
+          ],
+          "hi": [
+            0.802,
+            5.1,
+            -4.048
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "7",
+          "lo": [
+            -2.802,
+            6.109999999999999,
+            -4.352
+          ],
+          "hi": [
+            -2.0980000000000003,
+            6.35,
+            -3.648
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "8",
+          "lo": [
+            1.7979999999999998,
+            7.01,
+            -5.0520000000000005
+          ],
+          "hi": [
+            2.502,
+            7.25,
+            -4.348
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "9",
+          "lo": [
+            2.148,
+            7.859999999999999,
+            -3.052
+          ],
+          "hi": [
+            2.852,
+            8.1,
+            -2.3480000000000003
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "10",
+          "lo": [
+            -2.302,
+            9.11,
+            -2.502
+          ],
+          "hi": [
+            -1.5979999999999999,
+            9.35,
+            -1.7979999999999998
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "11",
+          "lo": [
+            1.5479999999999998,
+            10.01,
+            -1.1520000000000001
+          ],
+          "hi": [
+            2.252,
+            10.25,
+            -0.448
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "12",
+          "lo": [
+            -0.252,
+            11.41,
+            0.14799999999999996
+          ],
+          "hi": [
+            0.45200000000000007,
+            11.65,
+            0.8520000000000001
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "Summit",
+          "lo": [
+            -2.6,
+            12.16,
+            1.15
+          ],
+          "hi": [
+            -1.0,
+            12.4,
+            2.45
+          ],
+          "color": "#8eae59",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 1",
+          "lo": [
+            -3.9749999999999996,
+            2.41,
+            -0.675
+          ],
+          "hi": [
+            -2.825,
+            2.65,
+            0.27499999999999997
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 2",
+          "lo": [
+            3.125,
+            5.21,
+            -2.475
+          ],
+          "hi": [
+            4.275,
+            5.45,
+            -1.525
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 3",
+          "lo": [
+            -4.175,
+            7.91,
+            -0.875
+          ],
+          "hi": [
+            -3.0250000000000004,
+            8.15,
+            0.07499999999999996
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        }
+      ],
+      "goal": {
+        "name": "Portal",
+        "lo": [
+          -2.35,
+          12.4,
+          1.35
+        ],
+        "hi": [
+          -1.25,
+          13.9,
+          2.25
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      },
+      "route": [
+        [
+          0,
+          0,
+          1.2
+        ],
+        [
+          0,
+          0.65,
+          0
+        ],
+        [
+          -1.5,
+          1.35,
+          -0.9
+        ],
+        [
+          1.65,
+          2.35,
+          -1.4
+        ],
+        [
+          -1.85,
+          3.15,
+          -2.2
+        ],
+        [
+          1.75,
+          4.45,
+          -2.8
+        ],
+        [
+          0.45,
+          5.1,
+          -4.4
+        ],
+        [
+          -2.45,
+          6.35,
+          -4.0
+        ],
+        [
+          2.15,
+          7.25,
+          -4.7
+        ],
+        [
+          2.5,
+          8.1,
+          -2.7
+        ],
+        [
+          -1.95,
+          9.35,
+          -2.15
+        ],
+        [
+          1.9,
+          10.25,
+          -0.8
+        ],
+        [
+          0.1,
+          11.65,
+          0.5
+        ],
+        [
+          -1.8,
+          12.4,
+          1.8
+        ]
+      ],
+      "hazards": [],
+      "monkeys": [],
+      "spikes": [],
+      "ropes": [],
+      "precision": true,
+      "recoveries": [
+        {
+          "name": "Recovery 1",
+          "lo": [
+            -3.9749999999999996,
+            2.41,
+            -0.675
+          ],
+          "hi": [
+            -2.825,
+            2.65,
+            0.27499999999999997
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 2",
+          "lo": [
+            3.125,
+            5.21,
+            -2.475
+          ],
+          "hi": [
+            4.275,
+            5.45,
+            -1.525
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 3",
+          "lo": [
+            -4.175,
+            7.91,
+            -0.875
+          ],
+          "hi": [
+            -3.0250000000000004,
+            8.15,
+            0.07499999999999996
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        }
+      ],
+      "rejoin_indices": [
+        4,
+        5,
+        10
+      ],
+      "kind": "challenge"
+    },
+    {
+      "name": "2 · 가시 박자 숲",
+      "spawn": [
+        0,
+        0,
+        2
+      ],
+      "boxes": [
+        {
+          "name": "Forest floor",
+          "lo": [
+            -7,
+            -1,
+            -7
+          ],
+          "hi": [
+            7,
+            0,
+            5
+          ],
+          "color": "#3e684c",
+          "drop_through": false
+        },
+        {
+          "name": "1",
+          "lo": [
+            -0.35200000000000004,
+            0.56,
+            -0.35200000000000004
+          ],
+          "hi": [
+            0.35200000000000004,
+            0.8,
+            0.35200000000000004
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "2",
+          "lo": [
+            1.148,
+            1.41,
+            -1.352
+          ],
+          "hi": [
+            1.852,
+            1.65,
+            -0.6479999999999999
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "3",
+          "lo": [
+            -1.9520000000000002,
+            2.5599999999999996,
+            -2.052
+          ],
+          "hi": [
+            -1.248,
+            2.8,
+            -1.3479999999999999
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "4",
+          "lo": [
+            1.5979999999999999,
+            3.41,
+            -2.952
+          ],
+          "hi": [
+            2.302,
+            3.65,
+            -2.248
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "5",
+          "lo": [
+            -2.152,
+            4.71,
+            -3.502
+          ],
+          "hi": [
+            -1.448,
+            4.95,
+            -2.798
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "6",
+          "lo": [
+            -0.6020000000000001,
+            5.46,
+            -5.0520000000000005
+          ],
+          "hi": [
+            0.10200000000000004,
+            5.7,
+            -4.348
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "7",
+          "lo": [
+            2.198,
+            6.71,
+            -4.352
+          ],
+          "hi": [
+            2.9019999999999997,
+            6.95,
+            -3.648
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "8",
+          "lo": [
+            -2.4019999999999997,
+            7.609999999999999,
+            -5.002000000000001
+          ],
+          "hi": [
+            -1.6979999999999997,
+            7.85,
+            -4.298
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "9",
+          "lo": [
+            -2.852,
+            8.459999999999999,
+            -3.002
+          ],
+          "hi": [
+            -2.148,
+            8.7,
+            -2.298
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "10",
+          "lo": [
+            1.5979999999999999,
+            9.709999999999999,
+            -2.502
+          ],
+          "hi": [
+            2.302,
+            9.95,
+            -1.7979999999999998
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "11",
+          "lo": [
+            -2.202,
+            10.61,
+            -1.052
+          ],
+          "hi": [
+            -1.498,
+            10.85,
+            -0.3479999999999999
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "12",
+          "lo": [
+            -0.252,
+            11.959999999999999,
+            0.24799999999999994
+          ],
+          "hi": [
+            0.45200000000000007,
+            12.2,
+            0.952
+          ],
+          "color": "#638b42",
+          "drop_through": true
+        },
+        {
+          "name": "Summit",
+          "lo": [
+            1.0,
+            12.81,
+            1.15
+          ],
+          "hi": [
+            2.6,
+            13.05,
+            2.45
+          ],
+          "color": "#8eae59",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 1",
+          "lo": [
+            3.0250000000000004,
+            2.66,
+            -0.675
+          ],
+          "hi": [
+            4.175,
+            2.9,
+            0.27499999999999997
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 2",
+          "lo": [
+            -4.275,
+            5.41,
+            -2.475
+          ],
+          "hi": [
+            -3.125,
+            5.65,
+            -1.525
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 3",
+          "lo": [
+            3.0250000000000004,
+            8.209999999999999,
+            -0.875
+          ],
+          "hi": [
+            4.175,
+            8.45,
+            0.07499999999999996
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        }
+      ],
+      "goal": {
+        "name": "Flowers",
+        "lo": [
+          1.25,
+          13.05,
+          1.35
+        ],
+        "hi": [
+          2.35,
+          14.55,
+          2.25
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      },
+      "route": [
+        [
+          0,
+          0,
+          1.2
+        ],
+        [
+          0,
+          0.8,
+          0
+        ],
+        [
+          1.5,
+          1.65,
+          -1.0
+        ],
+        [
+          -1.6,
+          2.8,
+          -1.7
+        ],
+        [
+          1.95,
+          3.65,
+          -2.6
+        ],
+        [
+          -1.8,
+          4.95,
+          -3.15
+        ],
+        [
+          -0.25,
+          5.7,
+          -4.7
+        ],
+        [
+          2.55,
+          6.95,
+          -4.0
+        ],
+        [
+          -2.05,
+          7.85,
+          -4.65
+        ],
+        [
+          -2.5,
+          8.7,
+          -2.65
+        ],
+        [
+          1.95,
+          9.95,
+          -2.15
+        ],
+        [
+          -1.85,
+          10.85,
+          -0.7
+        ],
+        [
+          0.1,
+          12.2,
+          0.6
+        ],
+        [
+          1.8,
+          13.05,
+          1.8
+        ]
+      ],
+      "hazards": [
+        {
+          "name": "예고 가시 4",
+          "base": [
+            1.95,
+            3.65,
+            -2.6
+          ],
+          "period": 4.8,
+          "phase": 1.8,
+          "warning": 0.65,
+          "extending": 0.2,
+          "holding": 0.55,
+          "retracting": 0.3,
+          "size": [
+            0.22,
+            0.7,
+            0.22
+          ],
+          "color": "#b9dbd5",
+          "model_role": "Fixed_Spike"
+        },
+        {
+          "name": "예고 가시 7",
+          "base": [
+            2.55,
+            6.95,
+            -4.0
+          ],
+          "period": 5.2,
+          "phase": 0.7,
+          "warning": 0.65,
+          "extending": 0.2,
+          "holding": 0.55,
+          "retracting": 0.3,
+          "size": [
+            0.22,
+            0.7,
+            0.22
+          ],
+          "color": "#b9dbd5",
+          "model_role": "Spear"
+        },
+        {
+          "name": "예고 가시 10",
+          "base": [
+            1.95,
+            9.95,
+            -2.15
+          ],
+          "period": 5.0,
+          "phase": 2.9,
+          "warning": 0.65,
+          "extending": 0.2,
+          "holding": 0.55,
+          "retracting": 0.3,
+          "size": [
+            0.22,
+            0.7,
+            0.22
+          ],
+          "color": "#b9dbd5",
+          "model_role": "Fixed_Spike"
+        }
+      ],
+      "monkeys": [
+        {
+          "pos": [
+            -4.6,
+            5.9,
+            -1.9
+          ],
+          "interval": 5.2,
+          "speed": 3.7,
+          "range": 5.8,
+          "direction": null,
+          "phase": 1.1
+        },
+        {
+          "pos": [
+            4.8,
+            10.3,
+            -2.3
+          ],
+          "interval": 5.8,
+          "speed": 4,
+          "range": 5.8,
+          "direction": null,
+          "phase": 2.4
+        }
+      ],
+      "spikes": [],
+      "ropes": [
+        {
+          "x": -4.2,
+          "z": -3.2,
+          "bottom": 0,
+          "top": 3.0
+        }
+      ],
+      "precision": true,
+      "recoveries": [
+        {
+          "name": "Recovery 1",
+          "lo": [
+            3.0250000000000004,
+            2.66,
+            -0.675
+          ],
+          "hi": [
+            4.175,
+            2.9,
+            0.27499999999999997
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 2",
+          "lo": [
+            -4.275,
+            5.41,
+            -2.475
+          ],
+          "hi": [
+            -3.125,
+            5.65,
+            -1.525
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        },
+        {
+          "name": "Recovery 3",
+          "lo": [
+            3.0250000000000004,
+            8.209999999999999,
+            -0.875
+          ],
+          "hi": [
+            4.175,
+            8.45,
+            0.07499999999999996
+          ],
+          "color": "#82a65b",
+          "drop_through": true
+        }
+      ],
+      "rejoin_indices": [
+        4,
+        5,
+        10
+      ],
+      "kind": "challenge"
+    }
+  ],
+  "village": {
+    "name": "별빛나무 마을",
+    "spawn": [
+      0,
+      0,
+      6.5
+    ],
+    "boxes": [
+      {
+        "name": "Forest floor",
+        "lo": [
+          -18,
+          -1,
+          -14
+        ],
+        "hi": [
+          18,
+          0,
+          14
+        ],
+        "color": "#597a52",
+        "drop_through": false
+      },
+      {
+        "name": "Lower branch",
+        "lo": [
+          -11.75,
+          0.96,
+          -1.4
+        ],
+        "hi": [
+          -8.25,
+          1.2,
+          1.4
+        ],
+        "color": "#638b42",
+        "drop_through": true
+      },
+      {
+        "name": "Middle branch",
+        "lo": [
+          -11.75,
+          2.16,
+          -4.199999999999999
+        ],
+        "hi": [
+          -8.25,
+          2.4,
+          -1.4
+        ],
+        "color": "#638b42",
+        "drop_through": true
+      },
+      {
+        "name": "Bridge",
+        "lo": [
+          -10.5,
+          3.3600000000000003,
+          -4.6
+        ],
+        "hi": [
+          6.5,
+          3.6,
+          -3.0
+        ],
+        "color": "#638b42",
+        "drop_through": true
+      },
+      {
+        "name": "Left treehouse deck",
+        "lo": [
+          -9.75,
+          3.3600000000000003,
+          -7.800000000000001
+        ],
+        "hi": [
+          -4.25,
+          3.6,
+          -4.6
+        ],
+        "color": "#638b42",
+        "drop_through": true
+      },
+      {
+        "name": "Right treehouse deck",
+        "lo": [
+          4.25,
+          3.3600000000000003,
+          -7.800000000000001
+        ],
+        "hi": [
+          8.75,
+          3.6,
+          -4.6
+        ],
+        "color": "#638b42",
+        "drop_through": true
+      },
+      {
+        "name": "collision:great_tree",
+        "lo": [
+          -2.1,
+          0,
+          -11
+        ],
+        "hi": [
+          2.1,
+          15,
+          -6.6
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      },
+      {
+        "name": "collision:house:shop",
+        "lo": [
+          -8.85,
+          0,
+          0.8
+        ],
+        "hi": [
+          -6.15,
+          3.08,
+          2.8
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      },
+      {
+        "name": "collision:house:rename",
+        "lo": [
+          6.15,
+          0,
+          0.8
+        ],
+        "hi": [
+          8.85,
+          3.08,
+          2.8
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      },
+      {
+        "name": "collision:house:upper_left",
+        "lo": [
+          -8.35,
+          3.6,
+          -7
+        ],
+        "hi": [
+          -5.65,
+          6.68,
+          -5
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      },
+      {
+        "name": "collision:house:upper_right",
+        "lo": [
+          5.15,
+          3.6,
+          -7
+        ],
+        "hi": [
+          7.85,
+          6.68,
+          -5
+        ],
+        "color": "#7cb85a",
+        "drop_through": false
+      }
+    ],
+    "goal": {
+      "name": "Portal",
+      "lo": [
+        -0.6,
+        0,
+        -4
+      ],
+      "hi": [
+        0.6,
+        1.5,
+        -3
+      ],
+      "color": "#7cb85a",
+      "drop_through": false
+    },
+    "route": [],
+    "hazards": [],
+    "monkeys": [],
+    "spikes": [],
+    "ropes": [
+      {
+        "x": -12.2,
+        "z": -3.8,
+        "bottom": 0,
+        "top": 3.6
+      },
+      {
+        "x": 6,
+        "z": -2.5,
+        "bottom": 0,
+        "top": 3.6
+      }
+    ],
+    "precision": true,
+    "recoveries": [],
+    "rejoin_indices": [],
+    "kind": "town"
+  },
+  "facilities": [
+    {
+      "id": "shop",
+      "name": "이끼바늘 상점",
+      "prompt": "상점 입장",
+      "action": "shop",
+      "pos": [
+        -5,
+        0,
+        4
+      ],
+      "color": "#e6ba76",
+      "radius": 2.1,
+      "npc_role": "Player",
+      "dialogue": ""
+    },
+    {
+      "id": "ranking",
+      "name": "숲의 기록판",
+      "prompt": "랭킹 확인",
+      "action": "ranking",
+      "pos": [
+        0,
+        0,
+        1
+      ],
+      "color": "#83c7e2",
+      "radius": 2.1,
+      "npc_role": "Player",
+      "dialogue": ""
+    },
+    {
+      "id": "rename",
+      "name": "이름의 샘",
+      "prompt": "닉네임 변경",
+      "action": "rename",
+      "pos": [
+        5,
+        0,
+        4
+      ],
+      "color": "#c2a0df",
+      "radius": 2.1,
+      "npc_role": "Player",
+      "dialogue": ""
+    },
+    {
+      "id": "challenge",
+      "name": "인내의 숲 입구",
+      "prompt": "기존 도전 시작",
+      "action": "start",
+      "pos": [
+        0,
+        0,
+        -3.5
+      ],
+      "color": "#a4dfa4",
+      "radius": 2.1,
+      "npc_role": "Player",
+      "dialogue": ""
+    },
+    {
+      "id": "resident",
+      "name": "가지 위 요정",
+      "prompt": "대화",
+      "action": "dialogue",
+      "pos": [
+        4.8,
+        3.6,
+        -3.8
+      ],
+      "color": "#c9e6b5",
+      "radius": 2.1,
+      "npc_role": "Player",
+      "dialogue": "별빛나무 마을에 온 걸 환영해요. 숲의 입구에서 인내의 숲 도전을 시작할 수 있어요. 상점과 기록판, 이름지기는 아래 광장에 있답니다."
+    }
+  ],
+  "houses": [
+    {
+      "id": "shop",
+      "pos": [
+        -7.5,
+        0,
+        1.8
+      ],
+      "color": "#83a862",
+      "model_role": null
+    },
+    {
+      "id": "rename",
+      "pos": [
+        7.5,
+        0,
+        1.8
+      ],
+      "color": "#9e85bc",
+      "model_role": null
+    },
+    {
+      "id": "upper_left",
+      "pos": [
+        -7,
+        3.6,
+        -6
+      ],
+      "color": "#8bac70",
+      "model_role": null
+    },
+    {
+      "id": "upper_right",
+      "pos": [
+        6.5,
+        3.6,
+        -6
+      ],
+      "color": "#83a7af",
+      "model_role": null
+    }
+  ],
+  "trees": [
+    [
+      0,
+      -0.5,
+      -9,
+      2.8,
+      6
+    ],
+    [
+      -19,
+      -0.8,
+      -13,
+      3.2,
+      5
+    ],
+    [
+      19,
+      -0.8,
+      -16,
+      3.8,
+      5
+    ],
+    [
+      -12,
+      -0.8,
+      -22,
+      4.1,
+      5
+    ],
+    [
+      10,
+      -0.8,
+      -26,
+      4.6,
+      5
+    ],
+    [
+      -19,
+      -0.8,
+      6,
+      2.6,
+      5
+    ],
+    [
+      20,
+      -0.8,
+      5,
+      2.9,
+      5
+    ]
+  ],
+  "movement": {
+    "move_speed": 4.5,
+    "jump_height": 2.2,
+    "time_to_apex": 0.5,
+    "ground_acceleration": 60.0,
+    "ground_deceleration": 80.0,
+    "air_acceleration": 24.0,
+    "air_deceleration": 0.35,
+    "fall_reset_y": -12.0,
+    "half_width": 0.32,
+    "height": 1.4,
+    "fixed_dt": 0.008333333333333333,
+    "hit_invulnerability": 1.0,
+    "knockback_speed": 3.5,
+    "knockback_duration": 0.18,
+    "spike_horizontal_speed": 7.0,
+    "spike_vertical_speed": 12.0,
+    "crouch_height": 0.4,
+    "stance_duration": 0.12
+  },
+  "settings": {
+    "base_reward": 100,
+    "maximum_reward": 600,
+    "bonus_seconds": 240,
+    "bonus_per_second": 2,
+    "projectile_gravity": 7,
+    "projectile_lifetime": 5,
+    "projectile_limit": 24,
+    "warning_seconds": 0.65,
+    "rope_speed": 2.8,
+    "rope_reach": 0.85
+  },
+  "appearance": {
+    "face": [
+      {
+        "id": "clear",
+        "name": "맑은 얼굴",
+        "bindings": [],
+        "model": null
+      },
+      {
+        "id": "gentle",
+        "name": "온화한 얼굴 · 준비중",
+        "bindings": [],
+        "model": null
+      }
+    ],
+    "hair": [
+      {
+        "id": "brown",
+        "name": "밤색 숲 머리",
+        "bindings": [
+          [
+            "Forest_hair",
+            "#60432e",
+            null
+          ],
+          [
+            "Forest_hair_light",
+            "#886544",
+            null
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "silver",
+        "name": "은빛 숲 머리",
+        "bindings": [
+          [
+            "Forest_hair",
+            "#a1b6bf",
+            null
+          ],
+          [
+            "Forest_hair_light",
+            "#d2dce0",
+            null
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "wave",
+        "name": "물결 머리 · 준비중",
+        "bindings": [],
+        "model": null
+      }
+    ],
+    "top": [
+      {
+        "id": "forest",
+        "name": "숲빛 셔츠",
+        "bindings": [
+          [
+            "Forest_shirt",
+            "#53818a",
+            null
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "sky",
+        "name": "하늘빛 셔츠",
+        "bindings": [
+          [
+            "Forest_shirt",
+            "#82c7ec",
+            null
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "rose",
+        "name": "장미빛 셔츠",
+        "bindings": [
+          [
+            "Forest_shirt",
+            "#df95ac",
+            null
+          ]
+        ],
+        "model": null
+      }
+    ],
+    "bottom": [
+      {
+        "id": "navy",
+        "name": "남색 바지",
+        "bindings": [
+          [
+            "Forest_pants",
+            "#485870",
+            null
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "sand",
+        "name": "모래색 바지",
+        "bindings": [
+          [
+            "Forest_pants",
+            "#b99f75",
+            null
+          ]
+        ],
+        "model": null
+      }
+    ],
+    "shoes": [
+      {
+        "id": "brown",
+        "name": "밤색 신발",
+        "bindings": [
+          [
+            "Forest_brown_dark",
+            "#62432c",
+            "Player_Leg"
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "blue",
+        "name": "푸른 신발",
+        "bindings": [
+          [
+            "Forest_brown_dark",
+            "#405e88",
+            "Player_Leg"
+          ]
+        ],
+        "model": null
+      },
+      {
+        "id": "boots",
+        "name": "요정 장화 · 준비중",
+        "bindings": [],
+        "model": null
+      }
+    ]
+  },
+  "categories": {
+    "face": "얼굴",
+    "hair": "헤어스타일",
+    "top": "상의",
+    "bottom": "하의",
+    "shoes": "신발"
+  },
+  "items": [
+    {
+      "id": "hat_leaf",
+      "name": "새싹 모자",
+      "slot": "hat",
+      "price": 100,
+      "color": "#6acc74",
+      "shape": "leaf",
+      "model": null
+    },
+    {
+      "id": "hat_crown",
+      "name": "황금 왕관",
+      "slot": "hat",
+      "price": 240,
+      "color": "#ffcc52",
+      "shape": "crown",
+      "model": null
+    },
+    {
+      "id": "color_sky",
+      "name": "하늘색",
+      "slot": "color",
+      "price": 80,
+      "color": "#79c9ed",
+      "shape": "color",
+      "model": null
+    },
+    {
+      "id": "color_rose",
+      "name": "장미색",
+      "slot": "color",
+      "price": 80,
+      "color": "#ee8cad",
+      "shape": "color",
+      "model": null
+    },
+    {
+      "id": "color_mint",
+      "name": "민트색",
+      "slot": "color",
+      "price": 80,
+      "color": "#7ed6b3",
+      "shape": "color",
+      "model": null
+    },
+    {
+      "id": "back_wings",
+      "name": "숲의 날개",
+      "slot": "back",
+      "price": 180,
+      "color": "#bedfa1",
+      "shape": "wings",
+      "model": null
+    },
+    {
+      "id": "cape_mist",
+      "name": "안개빛 망토",
+      "slot": "cape",
+      "price": 360,
+      "color": "#9db9da",
+      "shape": "pending",
+      "model": null
+    },
+    {
+      "id": "hair_ribbon",
+      "name": "새벽 리본",
+      "slot": "hair",
+      "price": 220,
+      "color": "#dba6c9",
+      "shape": "pending",
+      "model": null
+    }
+  ]
+}

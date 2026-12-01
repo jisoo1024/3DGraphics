@@ -1,0 +1,15 @@
+// Input-only counterpart of Python CoursePilot. Never changes simulation state.
+import {S} from '../shared/physics.js';
+import {spikeState} from '../shared/physics.js';
+const norm=v=>Math.hypot(...v),xz=v=>[v[0],v[2]],sub=(a,b)=>a.map((v,i)=>v-b[i]);
+export class Pilot{
+ constructor(){this.world=null;this.index=0;this.jumping=false;this.release=false;this.visited=[];}
+ support(world,p){return p.supports().sort((a,b)=>norm(sub(xz(a.lo.map((v,i)=>(v+a.hi[i])/2)),xz(p.pos)))-norm(sub(xz(b.lo.map((v,i)=>(v+b.hi[i])/2)),xz(p.pos))))[0];}
+ air(p,target){const disc=Math.max(0,p.velocity[1]**2+2*S.gravity*(p.pos[1]-target[1])),remaining=Math.max(.04,(p.velocity[1]+Math.sqrt(disc))/S.gravity),delta=sub(xz(target),xz(p.pos));return delta.map(v=>v*(norm(delta)<.07?6:1/Math.max(.07,remaining-.035))/S.move_speed);}
+ controls(world,p){if(this.world!==world){this.world=world;this.index=0;this.jumping=false;this.visited=[];}const route=world.stage.route,out={move:[0,0],jump:false};if(this.jumping){if(p.grounded){this.jumping=false;if(Math.abs(p.pos[1]-route[this.index][1])<.05){this.visited.push(this.index);this.index++;}else this.index=Math.max(1,route.findIndex(t=>t[1]>p.pos[1]+.15));}else return {...out,move:this.air(p,route[this.index])};}
+  if(p.grounded){const support=this.support(world,p);const i=world.stage.recoveries.findIndex(r=>r.name===support?.name);if(i>=0)this.index=world.stage.rejoin_indices[i];}
+  if(this.index>=route.length)return {...out,move:sub(xz(world.stage.goal.lo.map((v,i)=>(v+world.stage.goal.hi[i])/2)),xz(p.pos)).map(v=>v*5/S.move_speed)};
+  if(this.index===0){let approach=xz(route[0]);if(p.grounded&&route[0][1]===0&&p.pos[2]<.8)approach=p.pos[0]>.85?[1.1,1.2]:[1.1,p.pos[2]];const delta=sub(approach,xz(p.pos));if(norm(delta)<.035&&p.grounded)this.index=1;else return {...out,move:delta.map(v=>v*5/S.move_speed)};}
+  const target=route[this.index];if(!p.grounded){this.jumping=true;return {...out,move:this.air(p,target)};}if(p.knockback_left>1e-9)return out;const box=this.support(world,p);if(!box)return out;if(box.name==='Forest floor'&&this.index>1){this.index=0;return out;}const center=xz(box.lo.map((v,i)=>(v+box.hi[i])/2)),direction=sub(xz(target),center),length=norm(direction);let takeoff=[...center];if((length>2.7||box.name.startsWith('Recovery'))&&box.name!=='Forest floor'){const d=direction.map(v=>v/length),half=xz(box.hi.map((v,i)=>(v-box.lo[i])/2)),distance=Math.min(...d.map((v,i)=>(half[i]+S.half_width-.10)/Math.max(Math.abs(v),1e-6)));takeoff=takeoff.map((v,i)=>v+d[i]*distance);}else if(box.name==='Forest floor'){takeoff=xz(route[0]);if(p.pos[2]<.8)takeoff=p.pos[0]>.85?[1.1,1.2]:[1.1,p.pos[2]];}const delta=sub(takeoff,xz(p.pos));if(norm(delta)>.035)return {...out,move:delta.map(v=>v*7/S.move_speed)};const disc=S.jump_speed**2-2*S.gravity*(target[1]-p.pos[1]);if(disc<0)return out;const flight=(S.jump_speed+Math.sqrt(disc))/S.gravity;for(const h of world.stage.hazards)if(norm(sub(xz(h.base),xz(target)))<.8&&[-.1,0,.25].some(dt=>spikeState(h,world.time+flight+dt)[0]!=='safe'))return out;this.jumping=true;return {move:this.air(p,target),jump:true};
+ }
+}
