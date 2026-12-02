@@ -114,7 +114,9 @@ class PrecisionTests(unittest.TestCase):
         self.assertTrue(drawn)
         np.testing.assert_allclose(visual.player.body.pos,world.player.pos)
         lo,hi=visual.player.body.aabb();self.assertAlmostEqual(hi[0]-lo[0],.64,places=6)
-        self.assertTrue({'Player','Lupin','Banana','Spear','Fixed_Spike','Goal_Flowers','Rope_Segment'}<=resources.forest.models.keys())
+        self.assertTrue({'Lupin','Banana','Spear','Fixed_Spike','Goal_Flowers','Rope_Segment'}<=resources.forest.models.keys())
+        self.assertTrue(visual.player.modular)
+        self.assertIs(visual.player.body.model, resources._player_base.model)
         self.assertEqual(len(resources.background.models),5)
         world.player.grounded=False;world.player.velocity[1]=-2
         visual.sync(1/60,defaults());self.assertEqual(visual.player.body.state,'Fall')

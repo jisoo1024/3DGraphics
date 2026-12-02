@@ -1,0 +1,68 @@
+[
+  {
+    "appearance": {
+      "face": "clear",
+      "hair": "brown",
+      "top": "forest",
+      "bottom": "navy",
+      "shoes": "brown"
+    },
+    "drawables": 5,
+    "collider": [
+      [
+        -0.32,
+        0.0,
+        -0.32
+      ],
+      [
+        0.32,
+        1.4,
+        0.32
+      ]
+    ]
+  },
+  {
+    "appearance": {
+      "face": "gentle",
+      "hair": "silver",
+      "top": "sky",
+      "bottom": "sand",
+      "shoes": "blue"
+    },
+    "drawables": 5,
+    "collider": [
+      [
+        -0.32,
+        0.0,
+        -0.32
+      ],
+      [
+        0.32,
+        1.4,
+        0.32
+      ]
+    ]
+  },
+  {
+    "appearance": {
+      "face": "clear",
+      "hair": "wave",
+      "top": "rose",
+      "bottom": "navy",
+      "shoes": "boots"
+    },
+    "drawables": 5,
+    "collider": [
+      [
+        -0.32,
+        0.0,
+        -0.32
+      ],
+      [
+        0.32,
+        1.4,
+        0.32
+      ]
+    ]
+  }
+]

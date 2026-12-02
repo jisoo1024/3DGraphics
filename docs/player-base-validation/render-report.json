@@ -1,0 +1,41 @@
+{
+  "texture_filters": [
+    [
+      9728,
+      9728
+    ],
+    [
+      9728,
+      9728
+    ],
+    [
+      9728,
+      9728
+    ],
+    [
+      9728,
+      9728
+    ],
+    [
+      9728,
+      9728
+    ],
+    [
+      9728,
+      9728
+    ]
+  ],
+  "captures": [
+    "Front.png",
+    "Three-quarter.png",
+    "Side.png",
+    "Back.png",
+    "Rig.png",
+    "Idle.png",
+    "Walk.png",
+    "Jump.png",
+    "Fall.png",
+    "Land.png"
+  ],
+  "collision_matches_controller": true
+}

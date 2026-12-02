@@ -12,6 +12,7 @@ from .geometry import BoxModel
 from .platform_asset import load_platform, placement, tiled_placements
 from .forest_assets import ForestAssets
 from .background_trees import BackgroundTrees
+from .player_base import PlayerBaseAssets
 
 
 class FittedInstance(Instance):
@@ -79,6 +80,11 @@ class TiledFloorBatch(gltf.Model):
 
 
 class Resources:
+    def base_player(self, settings):
+        if not hasattr(self, '_player_base'):
+            self._player_base = PlayerBaseAssets(self.renderer, self.root)
+        return self._player_base.instance(settings=settings)
+
     def __init__(self, renderer, root=None):
         self.renderer = renderer
         self.root = Path(root) if root else Path(ROOT) / "assets"

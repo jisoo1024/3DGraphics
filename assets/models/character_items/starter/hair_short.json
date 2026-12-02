@@ -1,0 +1,15 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "HairCrown": "HeadJoint",
+    "HairTop": "HeadJoint",
+    "HairSide-1": "HeadJoint",
+    "HairSide1": "HeadJoint",
+    "HairBack": "HeadJoint",
+    "Fringe0": "HeadJoint",
+    "Fringe1": "HeadJoint",
+    "Fringe2": "HeadJoint",
+    "Fringe3": "HeadJoint"
+  },
+  "triangles": 256
+}

@@ -314,7 +314,7 @@ class VillageTests(unittest.TestCase):
         w.update(.5)
         self.assertAlmostEqual(w.player.pos[1], 3.08)
 
-    def test_selected_colors_bind_to_existing_model_without_changing_collision(self):
+    def test_base_model_preserves_saved_choices_without_changing_collision(self):
         session = self.character_session()
         session.profile['character']['appearance']['top'] = 'sky'
         resources = Resources(Mock())
@@ -322,11 +322,10 @@ class VillageTests(unittest.TestCase):
         p = session.world.player
         before = p.bounds()
         visual.sync(0, session.profile)
-        self.assertTrue(visual.player.body.material_tints)
-        from scene import srgb_hex_to_linear
-        for i, material in enumerate(visual.player.body.model.materials):
-            if material['name'] == 'Forest_shirt':
-                np.testing.assert_allclose(material['color'][:3]*visual.player.body.material_tints[i][:3], srgb_hex_to_linear('#82c7ec'))
+        self.assertTrue(visual.player.modular)
+        self.assertEqual(visual.player.body.model.materials[0]['name'], 'PlayerBase_SkinAtlas')
+        self.assertEqual(session.profile['character']['appearance']['top'], 'sky')
+        self.assertEqual(len(visual.player.sync(p, 0, session.profile)), 5)
         np.testing.assert_array_equal(p.bounds(), before)
 
 

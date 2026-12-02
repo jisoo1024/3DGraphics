@@ -15,10 +15,10 @@ class AppearanceOption:
 
 CATEGORY_NAMES = {'face': '얼굴', 'hair': '헤어스타일', 'top': '상의', 'bottom': '하의', 'shoes': '신발'}
 APPEARANCE = {
-    'face': (AppearanceOption('clear', '맑은 얼굴'), AppearanceOption('gentle', '온화한 얼굴 · 준비중')),
+    'face': (AppearanceOption('clear', '맑은 얼굴'), AppearanceOption('gentle', '온화한 얼굴')),
     'hair': (AppearanceOption('brown', '밤색 숲 머리', (('Forest_hair', '#60432e', None), ('Forest_hair_light', '#886544', None))),
              AppearanceOption('silver', '은빛 숲 머리', (('Forest_hair', '#a1b6bf', None), ('Forest_hair_light', '#d2dce0', None))),
-             AppearanceOption('wave', '물결 머리 · 준비중')),
+             AppearanceOption('wave', '물결 머리')),
     'top': (AppearanceOption('forest', '숲빛 셔츠', (('Forest_shirt', '#53818a', None),)),
             AppearanceOption('sky', '하늘빛 셔츠', (('Forest_shirt', '#82c7ec', None),)),
             AppearanceOption('rose', '장미빛 셔츠', (('Forest_shirt', '#df95ac', None),))),
@@ -26,7 +26,7 @@ APPEARANCE = {
                AppearanceOption('sand', '모래색 바지', (('Forest_pants', '#b99f75', None),))),
     'shoes': (AppearanceOption('brown', '밤색 신발', (('Forest_brown_dark', '#62432c', 'Player_Leg'),)),
               AppearanceOption('blue', '푸른 신발', (('Forest_brown_dark', '#405e88', 'Player_Leg'),)),
-              AppearanceOption('boots', '요정 장화 · 준비중')),
+              AppearanceOption('boots', '요정 장화')),
 }
 
 

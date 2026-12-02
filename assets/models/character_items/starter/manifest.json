@@ -1,0 +1,56 @@
+{
+  "rig_standard": "player_base_v1",
+  "directory": "assets/models/character_items/starter",
+  "models": [
+    "hair_short",
+    "hair_wave",
+    "top",
+    "bottom",
+    "shoes",
+    "boots"
+  ],
+  "hair": {
+    "brown": {
+      "model": "hair_short",
+      "color": "#68422f",
+      "light": "#9a6846"
+    },
+    "silver": {
+      "model": "hair_short",
+      "color": "#9eafc2",
+      "light": "#d8e1ed"
+    },
+    "wave": {
+      "model": "hair_wave",
+      "color": "#795034",
+      "light": "#ac774e"
+    }
+  },
+  "top": {
+    "forest": "#53818a",
+    "sky": "#82c7ec",
+    "rose": "#df95ac"
+  },
+  "bottom": {
+    "navy": "#485870",
+    "sand": "#b99f75"
+  },
+  "shoes": {
+    "brown": {
+      "model": "shoes",
+      "color": "#62432c"
+    },
+    "blue": {
+      "model": "shoes",
+      "color": "#405e88"
+    },
+    "boots": {
+      "model": "boots",
+      "color": "#64816b"
+    }
+  },
+  "faces": {
+    "clear": "face_clear.png",
+    "gentle": "face_gentle.png"
+  }
+}

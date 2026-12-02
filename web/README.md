@@ -13,7 +13,7 @@ npm run dev
 # http://localhost:5173
 ```
 
-처음에 닉네임과 외형을 선택한 뒤 **싱글플레이 시작**을 누릅니다. 저장된 캐릭터는 생성 화면을 건너뜁니다. 에셋은 `/assets/` URL에서 원본 `../assets/`를 직접 제공합니다. 다운로드/CDN 의존성은 없고 GLB·JSON·폰트·음원을 복제하지 않습니다.
+처음에 책 모양 생성 화면에서 외형과 닉네임을 정한 뒤 **캐릭터 생성**을 누르면 마을로 바로 진입합니다. 저장된 캐릭터는 생성 화면을 건너뛰고 싱글·멀티 선택 화면으로 이동합니다. 에셋은 `/assets/` URL에서 원본 `../assets/`를 직접 제공합니다. 다운로드/CDN 의존성은 없고 GLB·JSON·폰트·음원을 복제하지 않습니다.
 
 멀티플레이 서버는 별도 터미널에서 실행합니다.
 
@@ -115,3 +115,5 @@ npm run test:browser
 반복 발판·바닥·나무·건물 도형은 geometry/material별 InstancedMesh로 묶고, 관절 캐릭터는 인스턴싱하지 않습니다. 원본 모델·재질을 캐시하고, 장면 전환 때 인스턴스 버퍼·캐릭터 전용 재질·라벨·디버그 자원을 해제합니다. 종료 때 이벤트·WebSocket·오디오·GPU 캐시도 해제합니다. 기본 frustum culling, 36m 그림자 범위, pixel ratio 1.75 상한을 사용합니다. F3의 수치는 현재 실행 측정값이며 이전 Python 대비 성능 향상을 주장하지 않습니다.
 
 라이선스는 루트 `ASSETS.md` 및 `assets/` 안의 원본 라이선스·출처·폰트 사용 조건을 그대로 따릅니다. 기존 모델·폰트·음원의 권리가 이식으로 바뀌지 않습니다. three.js(MIT), ws(MIT), Vite(MIT), Playwright(Apache-2.0)는 고정 버전과 `package-lock.json`으로 설치합니다. 렌더링/개발 서버 API는 [three.js 공식 문서](https://threejs.org/docs/)와 [Vite 공식 문서](https://vite.dev/config/server-options.html)를 참고했습니다.
+
+생성 화면 회귀 검증은 개발 서버 실행 상태에서 `npm run test:creation`으로 실행합니다. 닉네임 오류·한글 조합 이벤트·외형 즉시 반영·설정 복귀·6개 화면 크기·저장 실패·마을 진입·재실행 복원을 검사하며, 캡처는 `.tmp/creation-check/`에 저장합니다. 실제 OS 한글 IME 조작 대신 브라우저 composition 이벤트를 사용합니다.

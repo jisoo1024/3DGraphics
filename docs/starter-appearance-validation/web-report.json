@@ -1,0 +1,71 @@
+[
+  {
+    "look": {
+      "face": "clear",
+      "hair": "brown",
+      "top": "forest",
+      "bottom": "navy",
+      "shoes": "brown"
+    },
+    "outfit": 20,
+    "face": "1d9ceb85-fe25-4631-8c43-b0a2fb9b0171",
+    "hairColor": [
+      0.13843161503245183,
+      0.05448027644244237,
+      0.028426039504420793
+    ],
+    "shirtColor": [
+      0.08650046203654976,
+      0.2195261997292692,
+      0.25415209433082675
+    ],
+    "binding": true,
+    "nearest": true
+  },
+  {
+    "look": {
+      "face": "gentle",
+      "hair": "silver",
+      "top": "sky",
+      "bottom": "sand",
+      "shoes": "blue"
+    },
+    "outfit": 20,
+    "face": "804d6cca-b21b-40ad-ae60-8523951f78d3",
+    "hairColor": [
+      0.3419144249221652,
+      0.42869049665977965,
+      0.5394794891048755
+    ],
+    "shirtColor": [
+      0.22322795732795794,
+      0.5711248294843588,
+      0.8387990117728559
+    ],
+    "binding": true,
+    "nearest": true
+  },
+  {
+    "look": {
+      "face": "clear",
+      "hair": "wave",
+      "top": "rose",
+      "bottom": "navy",
+      "shoes": "boots"
+    },
+    "outfit": 20,
+    "face": "1d9ceb85-fe25-4631-8c43-b0a2fb9b0171",
+    "hairColor": [
+      0.1912016827438202,
+      0.08021982031668481,
+      0.034339806809314984
+    ],
+    "shirtColor": [
+      0.7379104088394403,
+      0.3005437944196048,
+      0.4125426134912693
+    ],
+    "binding": true,
+    "nearest": true
+  }
+]

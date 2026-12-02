@@ -14,6 +14,13 @@ class PlayerVisual:
     def __init__(self, resources, settings):
         self.resources = resources
         self.height = settings.height
+        self.modular = (resources.root/'models/characters/player_base/player_base.glb').exists()
+        if self.modular:
+            self.body = resources.base_player(settings)
+            self.heading = 0.0
+            self.was_grounded = True
+            self.land_left = 0.0
+            return
         self.native=resources.forest is not None
         self.body = (resources.forest.instance('Player') if self.native else
                      resources.instance("character", (0.64, self.height, 0.64), "#ead59a"))
@@ -27,6 +34,8 @@ class PlayerVisual:
         self.heading = 0.0
 
     def sync(self, player, dt, profile):
+        if self.modular:
+            return self._sync_base(player, dt, profile)
         height=player.body_height
         speed = np.linalg.norm(player.velocity[[0, 2]])
         if speed > 0.1:
@@ -101,6 +110,34 @@ class PlayerVisual:
                 wing.tint = tint
                 drawn.append(wing)
         return drawn
+
+    def _sync_base(self, player, dt, profile):
+        self.body.kit.appearance(self.body,profile)
+        speed = np.linalg.norm(player.velocity[[0,2]])
+        if speed > .1:
+            self.heading = math.atan2(player.velocity[0],player.velocity[2])
+        self.body.pos[:] = player.pos
+        self.body.heading = self.heading
+        self.body.body_height = player.body_height
+        if player.grounded and not self.was_grounded:
+            self.land_left = .18
+        self.land_left = max(0,self.land_left-dt)
+        # The base kit has five clips. Existing crouch/rope/hit mechanics keep
+        # their controller behavior and use these supported visual poses.
+        state = ('Idle' if player.crouching and not player.rope else
+                 'Walk' if player.rope else
+                 'Fall' if player.knockback_left > player.EPS and not player.grounded else
+                 'Jump' if not player.grounded and player.velocity[1] > 0 else
+                 'Fall' if not player.grounded else
+                 'Land' if self.land_left > 0 else 'Walk' if speed > .1 else 'Idle')
+        self.body.play(state,restart=False)
+        self.body.update(0 if player.rope and not player.climb_input else dt)
+        self.body.fit[:] = (1,1,1)
+        if player.body_height < self.height-1e-9:
+            low,high = self.body.animated_bounds()
+            self.body.fit[1] = player.body_height/max(1e-6,high[1]-low[1])
+        self.was_grounded = player.grounded
+        return [self.body]+self.body.clothing
 
 
 class LegacyStageVisual:

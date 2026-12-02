@@ -1,0 +1,11 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "TopTorso": "TorsoJoint",
+    "TopLeftSleeve": "LeftArmJoint",
+    "TopRightSleeve": "RightArmJoint",
+    "ShirtPlacket": "TorsoJoint",
+    "ShirtCollar": "TorsoJoint"
+  },
+  "triangles": 204
+}

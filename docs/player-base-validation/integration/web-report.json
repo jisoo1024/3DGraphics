@@ -1,0 +1,62 @@
+{
+  "role": "PlayerBase",
+  "meshNames": [
+    "Head",
+    "LeftArm",
+    "LeftLeg",
+    "RightArm",
+    "RightLeg",
+    "Torso"
+  ],
+  "triangles": 376,
+  "sockets": true,
+  "colliderMesh": false,
+  "nearest": true,
+  "scale": 1,
+  "states": [
+    [
+      "Idle",
+      "Idle",
+      1
+    ],
+    [
+      "Walk",
+      "Walk",
+      1
+    ],
+    [
+      "Jump",
+      "Jump",
+      1
+    ],
+    [
+      "Fall",
+      "Fall",
+      1
+    ],
+    [
+      "Land",
+      "Land",
+      1
+    ],
+    [
+      "Crouch",
+      "Idle",
+      0.2856881583562326
+    ],
+    [
+      "Climb",
+      "Walk",
+      1
+    ],
+    [
+      "Hit",
+      "Idle",
+      1
+    ]
+  ],
+  "sharedGeometry": true,
+  "noCosmetics": true,
+  "boundsUnchanged": true,
+  "animatedSocket": true
+}

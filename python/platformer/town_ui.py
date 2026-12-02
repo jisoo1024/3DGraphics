@@ -214,7 +214,7 @@ class TownScreens:
             self.caption(((left.right+right.left)//2-120, top+12, 240, 32), '나의 모험가', 'NEW')
         self.text('외형 미리보기', ((left.right+right.left)//2, int(h*.8)), 14, (255, 244, 210),
                   center=True, width=center_width)
-        self.text('색상만 적용 · 준비중 옵션은 저장', ((left.right+right.left)//2, int(h*.8)+22),
+        self.text('헤어 · 얼굴 · 의상 선택 즉시 적용', ((left.right+right.left)//2, int(h*.8)+22),
                   13, (242, 230, 196), center=True, width=center_width)
 
     def service_panel(self, title, height=400):

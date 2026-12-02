@@ -152,6 +152,9 @@ class Model:
             mat["roughness"] = float(pbr.get("roughnessFactor", 1.0))
             tex = pbr.get("baseColorTexture")
             if tex is not None:
+                texture = self.json['textures'][tex['index']]
+                sampler = self.json.get('samplers', [])[texture['sampler']] if 'sampler' in texture else {}
+                mat['nearest'] = sampler.get('minFilter') == 9728 and sampler.get('magFilter') == 9728
                 img = self.json["images"][self.json["textures"][tex["index"]]["source"]]
                 if "uri" in img:      # Kenney: Textures/colormap.png next to the .glb
                     mat["image"] = ("file", os.path.join(base, img["uri"]))

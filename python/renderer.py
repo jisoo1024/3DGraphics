@@ -190,7 +190,7 @@ class Renderer:
             self.sun_color = np.array(sun["color"], float) * sun.get("intensity", 2.0)
 
     # -- resources ---------------------------------------------------------
-    def _texture_from_rgba(self, rgba):
+    def _texture_from_rgba(self, rgba, nearest=False):
         h, w = rgba.shape[:2]
         tex = glGenTextures(1)
         glBindTexture(GL_TEXTURE_2D, tex)
@@ -199,17 +199,17 @@ class Renderer:
         # so the image is uploaded without flipping.
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba)
         glGenerateMipmap(GL_TEXTURE_2D)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST if nearest else GL_LINEAR_MIPMAP_LINEAR)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST)  # crisp color atlas
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
         return tex
 
-    def texture(self, image):
+    def texture(self, image, nearest=False):
         if image is None:
             return self.white
         kind, src = image
-        key = src if kind == "file" else id(src)
+        key = (src if kind == "file" else id(src), nearest)
         if key not in self.textures:
             try:
                 surf = pygame.image.load(src if kind == "file" else io.BytesIO(src))
@@ -219,7 +219,7 @@ class Renderer:
                 return self.white
             w, h = surf.get_size()
             rgba = np.frombuffer(pygame.image.tobytes(surf, "RGBA", False), np.uint8).reshape(h, w, 4)
-            self.textures[key] = self._texture_from_rgba(rgba)
+            self.textures[key] = self._texture_from_rgba(rgba, nearest=nearest)
         return self.textures[key]
 
     def upload(self, model):
@@ -247,7 +247,7 @@ class Renderer:
                 glBufferData(GL_ELEMENT_ARRAY_BUFFER, pr.indices.nbytes, pr.indices, GL_STATIC_DRAW)
                 glBindVertexArray(0)
                 mat = model.materials[pr.material]
-                pr.gpu = {"vao": vao, "count": len(pr.indices), "tex": self.texture(mat["image"]),
+                pr.gpu = {"vao": vao, "count": len(pr.indices), "tex": self.texture(mat["image"], mat.get('nearest', False)),
                           "color": mat["color"], "metallic": mat.get("metallic", 0),
                           "roughness": mat.get("roughness", 0.45)}
 
@@ -300,7 +300,8 @@ class Renderer:
                 for pr in m.meshes[node["mesh"]]:
                     g = pr.gpu
                     if prog is self.main:
-                        glBindTexture(GL_TEXTURE_2D, g["tex"])
+                        textures = getattr(inst, 'material_textures', {})
+                        glBindTexture(GL_TEXTURE_2D, textures.get((node['name'],pr.material), g["tex"]))
                         palette = getattr(inst, 'material_tints', {})
                         tint = palette.get((node['name'], pr.material), palette.get(pr.material, np.ones(4)))
                         prog.vec4("u_color", g["color"] * getattr(inst, "tint", np.ones(4)) * tint)

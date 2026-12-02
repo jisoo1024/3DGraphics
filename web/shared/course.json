@@ -1341,7 +1341,7 @@
       },
       {
         "id": "gentle",
-        "name": "온화한 얼굴 · 준비중",
+        "name": "온화한 얼굴",
         "bindings": [],
         "model": null
       }
@@ -1383,7 +1383,7 @@
       },
       {
         "id": "wave",
-        "name": "물결 머리 · 준비중",
+        "name": "물결 머리",
         "bindings": [],
         "model": null
       }
@@ -1479,7 +1479,7 @@
       },
       {
         "id": "boots",
-        "name": "요정 장화 · 준비중",
+        "name": "요정 장화",
         "bindings": [],
         "model": null
       }

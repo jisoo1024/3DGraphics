@@ -302,7 +302,7 @@ class DropTests(unittest.TestCase):
 
 
 class ModelAndFloorTests(unittest.TestCase):
-    def test_original_joints_animate_and_mesh_feet_and_height_match_transition(self):
+    def test_base_pose_and_mesh_feet_and_height_match_transition(self):
         p = PlatformerController((FLOOR,), (0, 0, 0))
         art = PlayerVisual(Resources(Mock()), p.settings)
         rest = np.array(art.body.node_world())
@@ -313,8 +313,7 @@ class ModelAndFloorTests(unittest.TestCase):
                 p.advance(DT)
                 art.sync(p, DT, defaults())
                 if p.crouching:
-                    self.assertEqual(art.body.state, 'Crouch')
-                    self.assertGreater(np.max(abs(np.array(art.body.node_world())-rest)), .001)
+                    self.assertEqual(art.body.state, 'Idle')
                     low, high = art.body.animated_bounds()
                     self.assertAlmostEqual(low[1]*art.body.fit[1], 0, places=6)
                     self.assertAlmostEqual(high[1]*art.body.fit[1], p.body_height, places=6)

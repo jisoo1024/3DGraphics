@@ -1,0 +1,10 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "shoesLeft": "LeftLegJoint",
+    "SoleLeft": "LeftLegJoint",
+    "shoesRight": "RightLegJoint",
+    "SoleRight": "RightLegJoint"
+  },
+  "triangles": 144
+}
