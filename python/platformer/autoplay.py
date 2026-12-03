@@ -4,12 +4,13 @@ Never changes player position, velocity, support, immunity or obstacle state.
 """
 import math
 import numpy as np
+from .traversal import special_controls
 
 
 class CoursePilot:
     ground_tolerance=.035
     def __init__(self):
-        self.world=None;self.index=0;self.jumping=False;self.visited=[]
+        self.world=None;self.index=0;self.jumping=False;self.visited=[];self.plan=[];self.climb=0
 
     def support(self,world):
         p=world.player
@@ -28,8 +29,25 @@ class CoursePilot:
 
     def controls(self,world):
         if world is not self.world:
-            self.world=world;self.index=0;self.jumping=False;self.visited=[]
+            self.world=world;self.index=0;self.jumping=False;self.visited=[];self.plan=[]
+            self.last_control_time=world.time-world.player.settings.fixed_dt
+            self.respawns=None
         p=world.player;route=world.stage.route
+        previous=getattr(self,'last_control_time',world.time-p.settings.fixed_dt)
+        self.step_ticks=max(1,round((world.time-previous)/p.settings.fixed_dt))
+        self.last_control_time=world.time
+        self.climb=0
+        special=special_controls(self,world)
+        if special is not None:
+            self.climb=special['climb']
+            if special['grab']:world.grab_rope()
+            p.set_jump_held(special['jump'])
+            return special['move']
+        if self.plan:
+            move,jump=self.plan.pop(0)
+            p.set_jump_held(jump)
+            if jump:self.jumping=True
+            return move
         if self.jumping:
             if p.grounded:
                 p.set_jump_held(False);self.jumping=False
@@ -53,11 +71,12 @@ class CoursePilot:
             if p.grounded and route[0][1]==0 and p.pos[2]<.8:
                 approach=np.array((1.1,1.2)) if p.pos[0]>.85 else np.array((1.1,p.pos[2]))
             delta=approach-p.pos[[0,2]]
-            if np.linalg.norm(delta)<max(.04,self.ground_tolerance) and p.grounded:self.index=1
+            if np.linalg.norm(delta)<max(.04,self.ground_tolerance) and p.grounded:
+                self.index=1
+                return np.zeros(2)
             else:return delta*5/p.settings.move_speed
         target=np.array(route[self.index])
         if not p.grounded:
-            # A spike can launch us while waiting, without a jump button press.
             self.jumping=True
             return self.air_controls(p,target)
         if p.knockback_left>p.EPS:return np.zeros(2)
@@ -66,27 +85,61 @@ class CoursePilot:
         if box.name=='Forest floor' and route[0][1]==0 and self.index>1:
             self.index=0
             return np.zeros(2)
-        center=(np.array(box.lo)+box.hi)/2
-        direction=target[[0,2]]-center[[0,2]];length=np.linalg.norm(direction)
-        takeoff=center[[0,2]].copy()
-        if (length>2.7 or box.name.startswith('Recovery')) and box.name!='Forest floor':
-            direction/=length;half=(np.array(box.hi)-box.lo)[[0,2]]/2
-            takeoff+=direction*min((half+p.settings.half_width-.10)/np.maximum(abs(direction),1e-6))
-        elif box.name=='Forest floor':
-            takeoff=np.array(route[0])[[0,2]]
-            # Return around the first solid step after a floor landing.
-            if p.pos[2]<.8:
-                takeoff=np.array((1.1,1.2)) if p.pos[0]>.85 else np.array((1.1,p.pos[2]))
-        delta=takeoff-p.pos[[0,2]]
-        if np.linalg.norm(delta)>self.ground_tolerance:return delta*7/p.settings.move_speed
-        s=p.settings;disc=s.jump_speed*s.jump_speed-2*s.gravity*(target[1]-p.pos[1])
-        if disc<0:return np.zeros(2)
-        flight=(s.jump_speed+math.sqrt(disc))/s.gravity
-        for hazard in world.stage.hazards:
-            if hasattr(hazard,'state') and np.linalg.norm((np.array(hazard.base)-target)[[0,2]])<.8:
-                if any(hazard.state(world.time+flight+dt)[0]!='safe' for dt in (-.1,0,.25)):return np.zeros(2)
-        p.set_jump_held(False);p.set_jump_held(True);self.jumping=True
-        return self.air_controls(p,target)
+        self.plan=self.plan_jump(world,target)
+        if not self.plan:return np.zeros(2)
+        move,jump=self.plan.pop(0);p.set_jump_held(jump)
+        if jump:self.jumping=True
+        return move
+
+    def plan_jump(self,world,target):
+        from .controller import PlatformerController
+        p=world.player;s=p.settings
+        direction=target[[0,2]]-p.pos[[0,2]]
+        direction/=max(.001,np.linalg.norm(direction))
+        nearby=tuple(b for b in p.boxes if all(b.hi[a]>=min(p.pos[a],target[a])-2
+                     and b.lo[a]<=max(p.pos[a],target[a])+2 for a in (0,2)))
+        q=PlatformerController(nearby,p.spawn,s)
+        best=[];score=float('inf')
+        for speed in (.25,.4,.55,.7,.85,1):
+            move=direction*speed
+            for run in range(0,max(2,45//self.step_ticks),max(1,2//self.step_ticks)):
+                # Isolated prediction only. The live player receives inputs.
+                q.pos[:]=p.pos;q.velocity[:]=p.velocity;q.grounded=p.grounded
+                q._jump_down=False;q._jump_pending=False;q.body_height=p.body_height
+                q.drop_platform=None;q.knockback_left=0;q.events=[]
+                commands=[];error=np.zeros(2)
+                def advance(jump=False):
+                    nonlocal error
+                    command=move
+                    if isinstance(self,KeyboardPilot):
+                        error+=move
+                        index=min(range(9),key=lambda i:np.linalg.norm(error-self.normalized[i]))
+                        command=self.commands[index];error-=self.normalized[index]
+                    commands.append((command.copy(),jump))
+                    q.set_jump_held(jump)
+                    normalized=command/max(1,np.linalg.norm(command))
+                    for _ in range(self.step_ticks):q._step(s.fixed_dt,normalized)
+                valid=True
+                for _ in range(run):
+                    advance()
+                    if not q.grounded:valid=False;break
+                if not valid:continue
+                advance(True);ticks=1
+                while not q.grounded and ticks<150 and q.pos[1]>target[1]-1.5:
+                    advance();ticks+=1
+                if not q.grounded or abs(q.pos[1]-target[1])>.01:continue
+                if not any(all(b.lo[a]<=target[a]<=b.hi[a] for a in (0,2)) for b in q.supports()):continue
+                error=np.linalg.norm(q.pos[[0,2]]-target[[0,2]])
+                if error>.48:continue
+                flight=(run+ticks)*s.fixed_dt*self.step_ticks
+                if any(np.linalg.norm((np.array(h.base)-target)[[0,2]])<.8
+                       and any(h.state(world.time+flight+dt)[0]!='safe' for dt in (-.08,0,.25))
+                       for h in world.stage.hazards):continue
+                value=error+run*.001
+                if value<score:
+                    score=value;best=commands
+        return best
+
 
 
 class KeyboardPilot(CoursePilot):
@@ -104,7 +157,9 @@ class KeyboardPilot(CoursePilot):
 
     def controls(self,world):
         if world is not self.world:self.error[:]=0
-        raw=super().controls(world);raw=raw/max(1,np.linalg.norm(raw))
+        raw=super().controls(world)
+        if all(v in (-1,0,1) for v in raw):return raw
+        raw=raw/max(1,np.linalg.norm(raw))
         self.error+=raw
         index=min(range(9),key=lambda i:np.linalg.norm(self.error-self.normalized[i]))
         self.error-=self.normalized[index]

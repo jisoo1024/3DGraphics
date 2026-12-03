@@ -1,9 +1,11 @@
 """Book-style creation and village service forms, with SDL Hangul IME input."""
 import pygame
+import numpy as np
 
 from .character import APPEARANCE, CATEGORY_NAMES, default_appearance, display_name, nickname
 from .progress import Screen
 from .session import RENAME_COST
+from .selection import SLOTS
 
 
 class NameEditor:
@@ -42,6 +44,57 @@ class NameEditor:
 
 
 class TownScreens:
+    def draw_selection(self,session):
+        w,h=self.width,self.height
+        # Parchment page edges surround the live treehouse and plank bridge.
+        for rect in ((0,0,20,h),(w-20,0,20,h),(0,0,w,22),(0,h-90,w,90)):
+            self.panel(rect,top=(250,242,214,255),bottom=(220,200,154,255),radius=0)
+        pygame.draw.rect(self.surface,(85,63,40),(3,3,w-6,h-6),9,border_radius=14)
+        pygame.draw.rect(self.surface,(225,198,137),(11,11,w-22,h-22),2,border_radius=10)
+        self.panel((30,27,min(350,w-160),80),top=(255,247,220,245),bottom=(237,224,184,245))
+        self.text('FOREST OF PATIENCE',(45,37),10,(141,120,79))
+        self.text('다시, 숲으로 떠날 시간',(45,56),22 if w>700 else 16,bold=True,width=w-220)
+        self.text('함께할 모험가를 선택해 주세요.',(45,85),12,(121,119,94))
+        self.button((w-118,30,88,30),'환경 설정','settings',small=True)
+        from camera import look_at,ortho
+        half=6.4*h/w
+        cy=1.6 if w<900 else 1.35+.44*half
+        view,proj=look_at((0,cy,16),(0,cy,0)),ortho(-6.4,6.4,-half,half,.1,60)
+        characters=session.roster['characters']
+        for slot,pos in enumerate(SLOTS):
+            point=proj@view@np.r_[np.array(pos)+(0,.65,0),1];point/=point[3]
+            x=(point[0]*.5+.5)*w;y=(-point[1]*.5+.5)*h
+            height=2.15/12.8*w;width=min(165,w*.16)
+            rect=pygame.Rect(x-width/2,y-height/2,width,height)
+            index=session.selection_page*3+slot
+            if index<len(characters):
+                c=characters[index];selected=c['id']==session.roster['selected_id']
+                self.buttons.append((rect,'select-character:'+c['id']))
+                if selected:
+                    pygame.draw.rect(self.surface,(255,242,169),rect,2,border_radius=18)
+                    self.text('선택한 모험가',(rect.centerx,rect.top+9),11,(255,244,195),center=True,width=width)
+                self.panel((rect.x,rect.bottom-43,rect.width,27),top=(255,244,211,245),bottom=(231,211,162,245))
+                self.text(c['character']['nickname'],(rect.centerx,rect.bottom-30),14,center=True,width=width-8)
+                self.text(f"{c['meso']:,} 메소",(rect.centerx,rect.bottom-7),11,(255,245,205),center=True,width=width)
+            else:
+                self.buttons.append((rect,'create'))
+                self.text('+',(rect.centerx,rect.centery),32,(255,245,212),center=True)
+                self.text('빈 슬롯',(rect.centerx,rect.bottom-24),13,(255,245,212),center=True,width=width)
+        bx=w-196;by=max(115,int(h*.32));bw=164
+        if w>=900:self.panel((bx+bw//2-6,by-10,12,195),top=(131,90,50,255),bottom=(86,58,34,255))
+        for i,(label,action,enabled) in enumerate((('게임 시작','start-selected',bool(session.profile['character'])),('캐릭터 만들기','create',True),('캐릭터 삭제','delete-request',bool(session.profile['character'])))):
+            rect=(30+i*((w-60)//3+2),h-130,(w-66)//3,34) if w<900 else (bx,by+i*55,bw,42)
+            rect=pygame.Rect(rect)
+            self.panel(rect,top=(181,128,67,255) if enabled else (150,143,118,255),bottom=(134,85,42,255) if enabled else (121,116,100,255),radius=3)
+            for y in range(rect.top+7,rect.bottom-3,9):pygame.draw.line(self.surface,(161,112,57),(rect.left+5,y),(rect.right-5,y))
+            pygame.draw.rect(self.surface,(226,186,113),rect.inflate(-4,-4),1,border_radius=2)
+            self.text(label,rect.center,14,(255,241,203),center=True,width=rect.width-12,bold=True)
+            if enabled:self.buttons.append((rect,action))
+        self.text(display_name(session.profile) if session.profile['character'] else '첫 모험가를 만들어 주세요.',(35,h-66),16,bold=True,width=w-210)
+        self.text(session.message or '캐릭터를 선택한 뒤 게임 시작을 눌러 주세요.',(35,h-40),12,(130,111,76),width=w-210)
+        self.button((w-158,h-62,30,28),'〈','selection-page:-1',small=True)
+        self.text(f"{session.selection_page+1} / {len(characters)//3+1}",(w-90,h-48),13,center=True)
+        self.button((w-52,h-62,30,28),'〉','selection-page:1',small=True)
     def init_town_ui(self):
         self.editor = NameEditor()
         self.creation_appearance = default_appearance()
@@ -183,7 +236,7 @@ class TownScreens:
         self.panel((margin, 14, min(420, w-180), 30), top=(247, 232, 191, 245), bottom=(221, 202, 153, 245))
         self.text('숲에 쓰는 첫 번째 이야기', (margin+10, 20), 22 if w > 600 else 16, bold=True, width=min(400, w-200))
         self.button((w-151, 15, 62, 28), '설정', 'settings', small=True)
-        self.button((w-81, 15, 62, 28), '종료', 'quit', small=True)
+        self.button((w-81, 15, 62, 28), '돌아가기', 'character-select', small=True)
         for rect in (left, right):
             self.panel(rect, top=(245, 232, 196, 249), bottom=(215, 201, 163, 249))
         self.caption((left.x+6, left.y+6, left.width-12, 28), '외형 고르기')

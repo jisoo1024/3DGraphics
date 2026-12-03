@@ -40,8 +40,9 @@ def material(name,color):
     # glTF exports multiplication by a constant as baseColorFactor.
     return m
 
-M={k:material(k,c) for k,c in dict(Hair='#68422f',HairLight='#9a6846',
-    Shirt='#53818a',Trim='#e8d9ae',Pants='#485870',Shoe='#62432c',Sole='#302f39').items()}
+M={k:material(k,c) for k,c in dict(Hair='#171b22',HairLight='#56606c',
+    Shirt='#d1edf0',Trim='#e8d9ae',Pants='#946843',Shoe='#baa17d',Sole='#493c32',
+    Scarf='#8e1ab4',ScarfLight='#bc3ce0',Steel='#b1c3d1',SteelDark='#455462',Grip='#766244',Gold='#c8b148').items()}
 
 def mesh(name,joint,cells,mat,offset=(0,0,0)):
     vs,fs=surface(cells)
@@ -92,10 +93,15 @@ for style in ('short','bob','wave'):
     hair=outer-inner
     # Face window: broad, clear eyes; back and temple locks stay volumetric.
     hair-=cells_box((-.32,.10,.02),(.32,.48,.40))
-    for i,(x,low) in enumerate([(-.28,.44),(-.14,.48),(0,.52),(.14,.48),(.26,.46)]):
+    # Two swept curtains open at the part, with low temples and a clear forehead.
+    for i,(x,low) in enumerate([(-.28,.36),(-.14,.45),(0,.58),(.14,.47),(.26,.38)]):
         if style=='wave':low=[.34,.40,.46,.50,.52][i]
         if style=='bob':low=.46 if i in (0,4) else .48
         hair |= cells_box((x-.06,low,.26),(x+.06,.60,.32))
+    if style=='short':
+        hair-=cells_box((-.04,.46,.24),(.04,.60,.34))
+        hair |= cells_box((-.34,.30,.12),(-.28,.46,.28))
+        hair |= cells_box((.28,.30,.12),(.34,.46,.28))
     if style=='bob':
         hair |= cells_box((-.32,.10,-.30),(.32,.26,-.24))
         for side in (-1,1):
@@ -104,7 +110,15 @@ for style in ('short','bob','wave'):
         for side in (-1,1):
             hair |= cells_box((side*.34-.06,.12,-.22),(side*.34+.06,.30,.08))
             hair |= cells_box((side*.34-.04,.08,-.18),(side*.34+.04,.16,.04))
-    export('hair_'+style,[mesh('Hair','HairSocket',hair,'Hair',(0,-.67,0))])
+    dark=hair
+    sheen=set()
+    # Separate sparse highlight voxels rather than a flat brown helmet.
+    for x in (-.24,-.14,.14,.24):
+        for cell in cells_box((x-.02,.58,.28),(x+.02,.64,.32)):
+            if cell in dark:sheen.add(cell)
+    objects=[mesh('Hair','HairSocket',dark,'Hair',(0,-.67,0))]
+    if sheen:objects.append(mesh('HairSheen','HairSocket',sheen,'HairLight',(0,-.67,.002)))
+    export('hair_'+style,objects)
 
 shirt=bands([(.00,.18,.16,.04),(.06,.20,.14,.04),(.28,.20,.14,.04),
               (.34,.16,.12,.04),(.38,.16,.12,.04)])
@@ -116,9 +130,35 @@ for side in ('Left','Right'):
     sleeve=bands([(-.20,.10,.10,.04),(-.16,.10,.12,.04),(-.04,.10,.10,.04),(.02,.06,.08,.02),(.04,.06,.08,.02)])
     objects.append(mesh('Top'+side+'Sleeve',side+'ArmJoint',sleeve,'Shirt'))
 export('top',objects)
+
+# Reference image 3: optional scarf/weapon outfit, using the same animated rig.
+shirt=bands([(.00,.18,.16,.04),(.06,.20,.14,.04),(.28,.20,.14,.04),(.34,.16,.12,.04),(.38,.16,.12,.04)])
+objects=[mesh('TopTorso','TorsoJoint',shirt,'Shirt')]
+for side in ('Left','Right'):
+    sleeve=bands([(-.20,.10,.10,.04),(-.16,.10,.12,.04),(-.04,.10,.10,.04),(.04,.06,.08,.02)])
+    objects.append(mesh('Top'+side+'Sleeve',side+'ArmJoint',sleeve,'Shirt'))
+scarf=cells_box((-.19,.30,-.16),(.19,.39,.16))
+scarf |= cells_box((.15,.28,.10),(.24,.40,.20))
+scarf |= cells_box((.20,.22,.06),(.34,.28,.16))
+scarf |= cells_box((.24,.18,-.06),(.40,.24,.06))
+objects.append(mesh('Scarf','TorsoJoint',scarf,'Scarf'))
+objects.append(mesh('ScarfKnot','TorsoJoint',cells_box((.18,.32,.16),(.26,.38,.22)),'ScarfLight'))
+# A decorative short spear bound to the hand; never contributes to collision.
+shaft=set()
+for i in range(24):
+    x=-.48+i*.04;y=-.16+i*.01
+    shaft |= cells_box((x,y,.10),(x+.06,y+.04,.14))
+objects.append(mesh('SpearGrip','RightHandSocket',shaft,'Grip'))
+blade=set()
+for i in range(8):
+    x=-.72+i*.04;y=-.24+i*.012
+    blade |= cells_box((x,y,.08),(x+.06,y+.06+(i//3)*.02,.16))
+objects.append(mesh('SpearBlade','RightHandSocket',blade,'Steel'))
+objects.append(mesh('SpearGuard','RightHandSocket',cells_box((-.48,-.20,.06),(-.42,-.08,.18)),'Gold'))
+export('top_scarf',objects)
 objects=[]
 for side in ('Left','Right'):
-    pants=bands([(-.26,.10,.12,.04),(-.22,.10,.10,.02),(-.04,.10,.10,.02),(.02,.08,.10,.02),(.04,.08,.10,.02)],(0,0,.02))
+    pants=bands([(-.16,.10,.12,.04),(-.12,.10,.10,.02),(-.04,.10,.10,.02),(.02,.08,.10,.02),(.04,.08,.10,.02)],(0,0,.02))
     objects.append(mesh('Bottom'+side,side+'LegJoint',pants,'Pants'))
 export('bottom',objects)
 for style in ('shoes','boots'):
@@ -138,28 +178,30 @@ for style in ('clear','gentle'):
         for y in range(y0,y1):
             for x in range(x0,x1):
                 j=((255-y)*256+x)*4;pix[j:j+4]=[c/255 for c in color]+[1]
-    ink=(57,39,38);brown=(114,72,48)
+    ink=(26,30,38);brown=(51,62,74)
     for x in (32,78):
         # 18x25 pixel eyes correspond to .122 x .143 world units on the head.
         if style=='clear':
             rect(x+3,54,x+15,56,ink);rect(x,56,x+18,75,ink);rect(x+3,75,x+15,79,ink)
-            rect(x+4,61,x+15,75,brown);rect(x+7,61,x+13,70,(61,39,35))
-            rect(x+3,57,x+9,64,(255,252,238));rect(x+12,71,x+15,74,(255,222,153))
+            rect(x+4,61,x+15,75,(40,99,155));rect(x+7,61,x+13,70,(19,38,67))
+            rect(x+3,57,x+9,64,(255,252,238));rect(x+12,71,x+15,74,(133,210,242))
         else:
             rect(x,59,x+18,76,ink);rect(x+3,76,x+15,79,ink)
-            rect(x+4,64,x+15,76,(136,91,64));rect(x+6,62,x+12,70,ink)
+            rect(x+4,64,x+15,76,(49,114,167));rect(x+6,62,x+12,70,ink)
             rect(x+3,60,x+9,65,(255,252,238));rect(x+12,72,x+15,75,(255,224,172))
-        rect(x+2,48,x+15,50,brown)
+        rect(x+1,47,x+17,51,brown)
+        if style=='gentle':rect(x+3,46,x+16,48,brown)
     rect(60,87,68,89,ink);rect(62,89,66,91,(160,83,73))
     for x in (27,93):rect(x,80,x+9,83,(244,165,146))
     face=bpy.data.images.new('Face_'+style,width=256,height=256,alpha=False);face.pixels[:]=pix
     face.filepath_raw=str(OUT/('face_'+style+'.png'));face.file_format='PNG';face.save()
 
 manifest=dict(rig_standard='player_base_v1',directory='assets/models/character_items/starter',
-    models=['hair_short','hair_bob','hair_wave','top','bottom','shoes','boots'],
-    hair=dict(brown=dict(model='hair_short',color='#68422f',light='#9a6846'),silver=dict(model='hair_bob',color='#9eafc2',light='#d8e1ed'),wave=dict(model='hair_wave',color='#795034',light='#ac774e')),
-    top=dict(forest='#9bcbb6',sky='#82c7ec',rose='#df95ac'),bottom=dict(navy='#485870',sand='#b99f75'),
-    shoes=dict(brown=dict(model='shoes',color='#62432c'),blue=dict(model='shoes',color='#405e88'),boots=dict(model='boots',color='#64816b')),
+    models=['hair_short','hair_bob','hair_wave','top','top_scarf','bottom','shoes','boots'],
+    hair=dict(brown=dict(model='hair_short',color='#171b22',light='#56606c'),silver=dict(model='hair_bob',color='#9eafc2',light='#d8e1ed'),wave=dict(model='hair_wave',color='#25202b',light='#656079')),
+    top=dict(forest='#d1edf0',sky='#e6edf1',rose='#df95ac',scarf='#e6edf1'),
+    top_models=dict(scarf='top_scarf'),bottom=dict(navy='#946843',sand='#416da0'),
+    shoes=dict(brown=dict(model='shoes',color='#baa17d'),blue=dict(model='shoes',color='#405e88'),boots=dict(model='boots',color='#65278b')),
     faces=dict(clear='face_clear.png',gentle='face_gentle.png'))
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
 print('STARTER_APPEARANCE_COMPLETE')

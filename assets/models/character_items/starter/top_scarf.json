@@ -1,0 +1,16 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "TopTorso": "TorsoJoint",
+    "TopLeftSleeve": "LeftArmJoint",
+    "TopRightSleeve": "RightArmJoint",
+    "Scarf": "TorsoJoint",
+    "ScarfKnot": "TorsoJoint",
+    "SpearGrip": "RightHandSocket",
+    "SpearBlade": "RightHandSocket",
+    "SpearGuard": "RightHandSocket"
+  },
+  "triangles": 644,
+  "voxel_grid": 0.02,
+  "draw_calls": 8
+}

@@ -1,5 +1,5 @@
 import * as T from 'three';
-const colors={Hair:'#68422f',HairLight:'#9a6846',Shirt:'#53818a',Pants:'#485870',Shoe:'#62432c'};
+const colors={Hair:'#171b22',HairLight:'#56606c',Shirt:'#d1edf0',Pants:'#946843',Shoe:'#baa17d'};
 export class StarterAppearance{
  constructor(loader){this.loader=loader;this.models=new Map();this.faces=new Map();}
  async load(){
@@ -24,7 +24,7 @@ export class StarterAppearance{
   actor.outfit=[];
   const head=actor.model.getObjectByName('Head');head.material.map=this.faces.get(look.face);head.material.needsUpdate=true;
   const hair=m.hair[look.hair],shoe=m.shoes[look.shoes];
-  for(const [name,tints]of [[hair.model,{Hair:hair.color,HairLight:hair.light}],['top',{Shirt:m.top[look.top]}],['bottom',{Pants:m.bottom[look.bottom]}],[shoe.model,{Shoe:shoe.color}]]){
+  for(const [name,tints]of [[hair.model,{Hair:hair.color,HairLight:hair.light}],[m.top_models?.[look.top]||'top',{Shirt:m.top[look.top]}],['bottom',{Pants:m.bottom[look.bottom]}],[shoe.model,{Shoe:shoe.color}]]){
    const source=this.models.get(name),clone=source.model.clone(true),meshes=[];
    clone.traverse(o=>{if(o.isMesh)meshes.push(o);});
    for(const mesh of meshes){

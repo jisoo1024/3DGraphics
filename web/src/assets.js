@@ -13,6 +13,13 @@ export class Assets{
 }
 const euler=new T.Euler(0,0,0,'ZYX'),vertex=new T.Vector3();
 export class Actor{
+ holdBanana(scale){
+  if(this.heldBanana)return;
+  const hand=this.meta.attachment_points.banana_hand,prop=this.assets.model('Banana');
+  prop.position.fromArray(hand.local_position);prop.position.y+=.18;
+  prop.rotation.z=Math.PI/2;prop.scale.setScalar(scale);
+  this.model.getObjectByName(hand.node).add(prop);this.heldBanana=prop;
+ }
  constructor(assets,role='PlayerBase'){this.assets=assets;this.role=role;this.group=new T.Group();this.fit=new T.Group();this.model=assets.model(role);this.group.add(this.fit);this.fit.add(this.model);this.meta=assets.meta(role);this.nodes=[];this.materials=[];this.model.traverse(o=>{this.nodes.push({o,pos:o.position.clone()});if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(const m of Array.isArray(o.material)?o.material:[o.material]){m.userData.base=m.color.clone();this.materials.push(m);}}});this.state='';this.time=0;this.lastGrounded=true;this.land=0;this.bounds=new T.Box3();this.profileKey='';this.extras=new T.Group();this.group.add(this.extras);}
  pose(state,dt,time){if(this.state!==state){this.state=state;this.time=0;}this.time=time??(this.time+dt);const clip=this.meta.animation_states?.[state];if(!clip)return;const t=clip.loop?this.time%clip.duration:Math.min(this.time,clip.duration),keys=clip.keys;let a=keys[0],b=keys.at(-1);for(let i=0;i<keys.length-1;i++)if(keys[i].time<=t&&t<=keys[i+1].time){a=keys[i];b=keys[i+1];break;}const f=T.MathUtils.clamp((t-a.time)/Math.max(1e-9,b.time-a.time),0,1);for(const {o,pos}of this.nodes){const ra=a.rotation[o.name]||[0,0,0],rb=b.rotation[o.name]||[0,0,0],ta=a.translation?.[o.name]||[0,0,0],tb=b.translation?.[o.name]||[0,0,0];o.position.set(pos.x+ta[0]+(tb[0]-ta[0])*f,pos.y+ta[1]+(tb[1]-ta[1])*f,pos.z+ta[2]+(tb[2]-ta[2])*f);if(this.meta.joint_positions?.[o.name])o.quaternion.setFromEuler(euler.set(ra[0]+(rb[0]-ra[0])*f,ra[1]+(rb[1]-ra[1])*f,ra[2]+(rb[2]-ra[2])*f,'ZYX'));}
   this.model.position.y=0;this.model.updateMatrixWorld(true);if(clip.grounded){this.localBounds();this.model.position.y=-this.bounds.min.y;}

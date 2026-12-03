@@ -5,6 +5,9 @@ from .config import DEFAULTS
 
 
 class Screen(str, Enum):
+    SELECT = 'select'
+    MODE = 'mode'
+    DELETE_CONFIRM = 'delete_confirm'
     CREATE = 'create'
     TOWN = 'town'
     LOBBY = 'town'  # compatibility name; the lobby is now the playable village

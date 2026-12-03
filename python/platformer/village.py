@@ -50,7 +50,7 @@ SOLIDS = (StaticBox('collision:great_tree', (-2.1, 0, -11), (2.1, 15, -6.6)),)+t
               (h.pos[0]+1.35, h.pos[1]+3.08, h.pos[2]+1)) for h in HOUSES)
 VILLAGE = Stage('별빛나무 마을', (0, 0, 6.5), (FLOOR,)+BRANCHES+SOLIDS,
                 StaticBox('Portal', (-.6, 0, -4), (.6, 1.5, -3)), (),
-                ropes=(Rope(-12.2, -3.8, 0, 3.6), Rope(6, -2.5, 0, 3.6)), precision=True, kind='town')
+                ropes=(Rope(-11.05, -3.8, 0, 3.6), Rope(6, -2.5, 0, 3.6)), precision=True, kind='town')
 CREATION_STAGE = Stage('첫 번째 이야기', (0, .3, 6.5), VILLAGE.boxes+(
     StaticBox('Creation plinth', (-.8, .06, 5.9), (.8, .3, 7.1), '#a7bb83'),),
     VILLAGE.goal, (), ropes=VILLAGE.ropes, precision=True, kind='town')
@@ -74,8 +74,9 @@ def nearest_interaction(world):
             distance = math.dist(p.pos, facility.pos)
             if distance <= facility.radius:
                 candidates.append(Interaction(facility.id, facility.prompt, facility.action, distance))
-    if p.drop_platform is None and p.can_stand():
+    if p.drop_platform is None and p.rope_regrab_left<=p.EPS and p.can_stand():
         for i, rope in enumerate(world.stage.ropes):
+            if rope is p.released_rope:continue
             if rope.bottom-.2 <= p.pos[1] <= rope.top+.2:
                 distance = math.hypot(p.pos[0]-rope.x, p.pos[2]-rope.z)
                 if distance <= world.settings.rope_reach:

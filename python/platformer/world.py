@@ -1,4 +1,4 @@
-"""Fixed-step stage simulation: monkeys, ballistic bananas, spikes and ropes."""
+"""Fixed-step stage simulation: periodic straight shots, spikes and ropes."""
 from dataclasses import dataclass, replace
 import math
 import json
@@ -34,7 +34,7 @@ def monkey_hand(monkey,player_pos):
     offset=shoulder+quat_to_mat3(quat_xyz(angles))@local
     delta=np.asarray(player_pos)-monkey.pos
     heading=math.atan2(delta[0],delta[2])
-    return np.asarray(monkey.pos)-(0,.2,0)+rotate_y(heading)[:3,:3]@offset
+    return np.asarray(monkey.pos)+DEFAULTS.monkey_scale*(-np.array((0,.2,0))+rotate_y(heading)[:3,:3]@offset)
 
 
 def sweep_fraction(start, end, lo, hi):
@@ -61,7 +61,8 @@ class Banana:
     pos: np.ndarray
     velocity: np.ndarray
     age: float = 0
-    radius: float = 0.18
+    radius: float = DEFAULTS.banana_radius
+    distance: float = 0
 
 
 class StageWorld:
@@ -89,7 +90,9 @@ class StageWorld:
 
     def near_rope(self):
         p = self.player
+        if p.rope_regrab_left>p.EPS:return None
         for rope in self.stage.ropes:
+            if rope is p.released_rope:continue
             if (np.hypot(p.pos[0] - rope.x, p.pos[2] - rope.z) <= self.settings.rope_reach
                     and rope.bottom - 0.2 <= p.pos[1] <= rope.top + 0.2):
                 return rope
@@ -99,7 +102,7 @@ class StageWorld:
         p = self.player
         rope = self.near_rope()
         if (rope is None or p.knockback_left > p.EPS or p.rope is not None
-                or p.drop_platform is not None or not p.can_stand()):
+                or p.drop_platform is not None or p.rope_regrab_left>p.EPS or not p.can_stand()):
             return False
         # Sweep sideways into alignment so a nearby wall cannot be crossed.
         old = p.pos.copy()
@@ -109,6 +112,7 @@ class StageWorld:
             p.pos[:] = old
             return False
         p.rope = rope
+        p.released_rope = None
         p.body_height = p.settings.height
         p.velocity[:] = 0
         p.grounded = False
@@ -144,15 +148,19 @@ class StageWorld:
             self.projectiles.clear()
         self._monkeys(dt)
         self._bananas(dt, old)
-        for spike in self.stage.spikes:
+        contacts=set()
+        for index,spike in enumerate(self.stage.spikes):
             size = np.array((p.settings.half_width, p.body_height / 2, p.settings.half_width))
             center0 = old + (0, size[1], 0)
             center1 = p.pos + (0, size[1], 0)
             if sweep_fraction(center0, center1, np.array(spike.lo) - size,
                               np.array(spike.hi) + size) is not None:
                 origin = (np.array(spike.lo) + spike.hi) / 2
-                p.damage(origin, "가시", spike=True)
+                contacts.add(index)
+                if index not in p.static_spike_contacts:p.damage(origin, "가시", spike=True)
+        p.static_spike_contacts=contacts
         if (self.stage.kind == 'challenge' and p.grounded
+                and (not self.stage.precision or abs(p.pos[1]-self.stage.goal.lo[1])<1e-6)
                 and overlap(p.bounds(), (self.stage.goal.lo, self.stage.goal.hi))):
             self.completed = True
         self.events.extend(p.events)
@@ -162,26 +170,14 @@ class StageWorld:
         for i, monkey in enumerate(self.stage.monkeys):
             self.monkey_clocks[i] += dt
             clock = self.monkey_clocks[i]
-            delta = self.player.pos + (0, self.player.body_height/2, 0) - np.array(monkey.pos)
-            in_range = np.linalg.norm(delta) <= monkey.range
-            self.warnings[i] = in_range and clock >= monkey.interval - self.settings.warning_seconds
+            self.warnings[i] = clock >= monkey.interval - self.settings.warning_seconds
             if clock >= monkey.interval:
                 self.monkey_clocks[i] %= monkey.interval
-                if in_range and len(self.projectiles) < self.settings.projectile_limit:
-                    source=monkey_hand(monkey,self.player.pos) if self.stage.precision else np.array(monkey.pos,float)
-                    delta=self.player.pos+(0,self.player.body_height/2,0)-source
-                    if monkey.direction is not None:
-                        direction = np.array(monkey.direction, float)
-                        direction /= max(np.linalg.norm(direction), 1e-9)
-                        velocity = direction * monkey.speed
-                    else:
-                        distance = np.linalg.norm(delta[[0, 2]])
-                        flight = max(0.3, distance / monkey.speed)
-                        velocity = delta / flight
-                        velocity[1] += 0.5 * self.settings.projectile_gravity * flight
-                    art_data=projectile_art_data() if self.stage.precision else None
-                    radius=art_data[1]['collider_radius'] if art_data else .18
-                    self.projectiles.append(Banana(source,velocity,radius=radius))
+                if len(self.projectiles) < self.settings.projectile_limit:
+                    direction=np.asarray(monkey.direction,float);direction/=np.linalg.norm(direction)
+                    source=(monkey_hand(monkey,np.asarray(monkey.pos)+direction) if self.stage.precision
+                            else np.array(monkey.pos,float))
+                    self.projectiles.append(Banana(source,direction*monkey.speed,radius=self.settings.banana_radius))
                     self.events.append("throw")
 
     def _bananas(self, dt, player_before):
@@ -192,8 +188,8 @@ class StageWorld:
         for banana in self.projectiles:
             before = banana.pos.copy()
             banana.age += dt
-            banana.pos += banana.velocity * dt + np.array((0, -0.5 * self.settings.projectile_gravity * dt**2, 0))
-            banana.velocity[1] -= self.settings.projectile_gravity * dt
+            banana.pos += banana.velocity * dt
+            banana.distance += float(np.linalg.norm(banana.velocity))*dt
             terrain_hit = 2.0
             for box in self.stage.boxes:
                 fraction = sweep_fraction(before, banana.pos, np.array(box.lo) - banana.radius,
@@ -208,7 +204,8 @@ class StageWorld:
                 origin = before + (banana.pos - before) * player_hit
                 p.damage(origin, "바나나")
                 continue
-            if terrain_hit <= 1 or banana.age >= self.settings.projectile_lifetime:
+            if (terrain_hit <= 1 or banana.age >= self.settings.projectile_lifetime
+                    or banana.distance >= self.settings.projectile_max_distance):
                 continue
             alive.append(banana)
         self.projectiles = alive

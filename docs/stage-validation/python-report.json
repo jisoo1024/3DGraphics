@@ -1,0 +1,125 @@
+{
+  "tolerance": 1e-07,
+  "reports": [
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 0,
+      "wait": 0,
+      "rope_only": false,
+      "ticks": 1508,
+      "samples": 51,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 9,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 1,
+      "wait": 0,
+      "rope_only": false,
+      "ticks": 1456,
+      "samples": 49,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 8,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 2,
+      "wait": 0,
+      "rope_only": false,
+      "ticks": 1424,
+      "samples": 48,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 8,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 3,
+      "wait": 0,
+      "rope_only": false,
+      "ticks": 1430,
+      "samples": 48,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 8,
+      "completed": true
+    },
+    {
+      "stage": "2 · 가시 도약 숲",
+      "lane": 0,
+      "wait": 0,
+      "rope_only": false,
+      "ticks": 1642,
+      "samples": 55,
+      "hits": 3,
+      "respawns": 0,
+      "shots": 0,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 0,
+      "wait": 0,
+      "rope_only": true,
+      "ticks": 692,
+      "samples": 24,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 4,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 0,
+      "wait": 0.6,
+      "rope_only": true,
+      "ticks": 692,
+      "samples": 24,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 4,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 0,
+      "wait": 1.3,
+      "rope_only": true,
+      "ticks": 775,
+      "samples": 26,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 4,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 0,
+      "wait": 2.1,
+      "rope_only": true,
+      "ticks": 859,
+      "samples": 29,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 4,
+      "completed": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": 0,
+      "wait": 3.4,
+      "rope_only": true,
+      "ticks": 860,
+      "samples": 29,
+      "hits": 0,
+      "respawns": 0,
+      "shots": 4,
+      "completed": true
+    }
+  ]
+}

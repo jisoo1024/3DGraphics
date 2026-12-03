@@ -89,10 +89,15 @@ class PulseSpike:
     size: tuple = (.22,.7,.22)
     color: str = '#b9dbd5'
     model_role: str = 'Fixed_Spike'
+    launch_direction: tuple | None = None
 
     def __post_init__(self):
         if self.period<=self.warning+self.extending+self.holding+self.retracting:
             raise ValueError('Spike cycle needs a safe pause')
+        if self.launch_direction is not None:
+            if (len(self.launch_direction)!=3 or not all(math.isfinite(v) for v in self.launch_direction)
+                    or self.launch_direction[1]!=0 or math.hypot(self.launch_direction[0],self.launch_direction[2])<1e-9):
+                raise ValueError('Spike launch direction must be a nonzero finite horizontal vector')
 
     def state(self,time):
         t=(time+self.phase)%self.period

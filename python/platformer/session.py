@@ -10,6 +10,7 @@ from .ranking import LocalRanking
 from .stages import STAGES
 from .village import VILLAGE, FACILITIES, nearest_interaction
 from .world import StageWorld
+from .roster import selected_profile, update_profile, add_character, select_character, delete_character
 
 
 RENAME_COST = 1500
@@ -20,7 +21,8 @@ MODALS = (Screen.SHOP, Screen.HELP, Screen.SETTINGS, Screen.RANKING, Screen.RENA
 class Session:
     def __init__(self, store, ranking_provider=None):
         self.store = store
-        self.profile = store.load()
+        self.roster = store.load_roster()
+        self.profile = selected_profile(self.roster)
         self.progress = Progress(self.profile)
         self.world = None
         self.message = store.notice
@@ -29,11 +31,15 @@ class Session:
         self.dialogue = ('마을 주민', '')
         self.ranking_provider = ranking_provider or LocalRanking()
         self._transaction_busy = False
-        if self.profile.get('character'):
-            self.enter_town()
+        self.pending_delete = None
+        self.selection_page = next((i//3 for i,c in enumerate(self.roster['characters']) if c['id']==self.roster['selected_id']),0)
+        self.progress.screen = Screen.SELECT
+        self.progress.return_screen = Screen.SELECT
 
     def save(self):
-        success = self.store.write(self.profile)
+        candidate=update_profile(self.roster,self.profile)
+        success = self.store.write_roster(candidate)
+        if success:self.roster=candidate
         if not success:
             self.message = self.store.notice
         return success
@@ -50,12 +56,14 @@ class Session:
                 self.message = message
                 return False
             try:
-                written = self.store.write(candidate)
+                next_roster=update_profile(self.roster,candidate)
+                written = self.store.write_roster(next_roster)
             except (OSError, ValueError):
                 written = False
             if not written:
                 self.message = self.store.notice or '저장하지 못했습니다. 변경하지 않았습니다.'
                 return False
+            self.roster=next_roster
             for key, value in candidate.items():
                 if isinstance(value, dict) and isinstance(self.profile.get(key), dict):
                     self.profile[key].clear()
@@ -69,21 +77,41 @@ class Session:
             self._transaction_busy = False
 
     def create_character(self, name, appearance=None):
-        if self.profile.get('character'):
-            self.message = '이미 생성된 캐릭터가 있습니다.'
-            return False
         try:
-            character = make_character(name, appearance)
+            next_roster=add_character(self.roster,name,appearance)
         except ValueError as error:
             self.message = str(error)
             return False
-        def create(candidate):
-            candidate['character'] = character
-            return True, '캐릭터를 생성했습니다. 별빛나무 마을에 오신 것을 환영합니다.'
-        if not self._transaction(create):
-            return False
-        self.enter_town()
+        if not self.commit_roster(next_roster):return False
+        self.selection_page=(len(self.roster['characters'])-1)//3
+        self.progress.screen=Screen.SELECT
+        self.progress.return_screen=Screen.SELECT
         return True
+
+    def commit_roster(self,candidate):
+        if not self.store.write_roster(candidate):
+            self.message=self.store.notice;return False
+        self.roster=candidate
+        self.profile.clear();self.profile.update(selected_profile(candidate))
+        self.revision+=1;self.message=''
+        return True
+
+    def character_selection(self):
+        if not self.save():return False
+        if self.world:self.world.dispose()
+        self.world=None;self.progress.active=False
+        self.progress.screen=Screen.SELECT;self.progress.return_screen=Screen.SELECT
+        self.pending_delete=None;self.revision+=1
+        return True
+
+    @property
+    def front_screen(self):
+        screen=self.progress.screen
+        return screen in (Screen.SELECT,Screen.CREATE,Screen.MODE,Screen.DELETE_CONFIRM) or (self.world is None and screen in MODALS)
+
+    @property
+    def music_scene(self):
+        return 'login' if self.front_screen else f'stage{self.progress.stage_index+1}' if self.progress.active else 'lobby'
 
     def enter_town(self):
         if self.world:
@@ -185,6 +213,28 @@ class Session:
 
     def action(self, action):
         progress = self.progress
+        if action == 'character-select':return self.character_selection()
+        if action == 'create':
+            progress.screen=Screen.CREATE;self.message='';return True
+        if action.startswith('select-character:'):
+            return self.commit_roster(select_character(self.roster,action.split(':',1)[1]))
+        if action.startswith('selection-page:'):
+            self.selection_page=max(0,min(len(self.roster['characters'])//3,self.selection_page+int(action.rsplit(':',1)[1])));return True
+        if action == 'start-selected':
+            if not self.profile.get('character'):return False
+            progress.screen=Screen.MODE;return True
+        if action == 'delete-request':
+            if not self.profile.get('character'):return False
+            self.pending_delete=dict(id=self.roster['selected_id'],name=self.profile['character']['nickname'],token=uuid4().hex)
+            progress.screen=Screen.DELETE_CONFIRM;return True
+        if action.startswith('delete-confirm:'):
+            p=self.pending_delete
+            if progress.screen!=Screen.DELETE_CONFIRM or not p or p['token']!=action.split(':',1)[1]:return False
+            if not self.commit_roster(delete_character(self.roster,p['id'])):return False
+            self.selection_page=next((i//3 for i,c in enumerate(self.roster['characters']) if c['id']==self.roster['selected_id']),0)
+            self.pending_delete=None;progress.screen=Screen.SELECT;return True
+        if action == 'delete-cancel':
+            self.pending_delete=None;progress.screen=Screen.SELECT;return True
         if action == 'start':
             return self.start()
         if action in ('lobby', 'town'):

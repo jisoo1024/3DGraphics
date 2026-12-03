@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "meso": 2000,
+  "owned": [],
+  "equipped": {},
+  "best_time": 42.25,
+  "options": {
+    "bgm": 0.35,
+    "sfx": 0.65,
+    "sensitivity": 1.0,
+    "shadows": true
+  },
+  "character": {
+    "nickname": "나무별01",
+    "appearance": {
+      "face": "clear",
+      "hair": "silver",
+      "top": "sky",
+      "bottom": "navy",
+      "shoes": "brown"
+    }
+  }
+}

@@ -108,7 +108,7 @@ class HazardTests(unittest.TestCase):
         self.assertEqual(p.hit_count, 1)
         self.assertGreater(p.pos[1], 0.9)
         self.assertFalse(p.grounded)
-        self.assertAlmostEqual(p.velocity[1], -2 - p.settings.gravity / 120)
+        self.assertAlmostEqual(p.velocity[1], -2 - p.settings.gravity * p.settings.fall_gravity_multiplier / 120)
         self.assertGreater(p.velocity[0], 0)
 
     def test_push_over_ledge_falls_and_only_then_respawns(self):

@@ -1,0 +1,9 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "Hair": "HairSocket"
+  },
+  "triangles": 814,
+  "voxel_grid": 0.02,
+  "draw_calls": 1
+}

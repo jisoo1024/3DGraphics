@@ -1,0 +1,26 @@
+{
+  "characters": [
+    {
+      "id": "1aa3932f-b33b-4c62-957d-b4c918d15ee2",
+      "name": "나무별01",
+      "meso": 870
+    },
+    {
+      "id": "fcaa9cce-5e25-4e55-bd4c-a1d09af8a832",
+      "name": "보라여행자",
+      "meso": 0
+    },
+    {
+      "id": "e97cdeca-e26d-49ae-9589-d665d67c96d4",
+      "name": "네번째별",
+      "meso": 0
+    }
+  ],
+  "selected": "1aa3932f-b33b-4c62-957d-b4c918d15ee2",
+  "track": "http://127.0.0.1:5173/assets/sounds/login.wav",
+  "onlineWallets": [
+    201,
+    402
+  ],
+  "errors": []
+}

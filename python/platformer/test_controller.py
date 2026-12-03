@@ -70,9 +70,9 @@ class MovementTests(unittest.TestCase):
         for control in (0, 12, 24):
             p = self.player(air_acceleration=control, air_deceleration=0)
             p.set_jump_held(True)
-            p.advance(0.25, (1, 0))
+            p.advance(0.1, (1, 0))
             before = p.pos[0]
-            p.advance(0.3, (-1, 0))
+            p.advance(0.15, (-1, 0))
             if control == 0:
                 self.assertGreater(p.pos[0], before)
             else:
@@ -141,7 +141,7 @@ class MovementTests(unittest.TestCase):
 
     def test_sweeps_prevent_extreme_speed_thin_surface_tunnelling(self):
         thin = StaticBox("thin floor", (-5, -0.01, -5), (5, 0, 5))
-        p = self.player((thin,), (0, 10, 0))
+        p = self.player((thin,), (0, 10, 0), max_fall_speed=10000)
         p.velocity[1] = -10000
         p.advance(1 / 120)
         self.assertEqual(p.pos[1], 0)
@@ -172,12 +172,13 @@ class MovementTests(unittest.TestCase):
         self.assertTrue(p.grounded)
         self.assertEqual(p.velocity[1], 0)
 
-    def test_test_scene_route_is_reachable_at_default_settings(self):
+    def test_legacy_collision_fixture_route_with_legacy_settings(self):
         # Walk to the north edge; each following centre can be reached in one
         # jump. Control is released once centred above the destination.
         start = np.array((0., 0., -3.5))
         for target in BOXES[1:6]:
-            p = self.player(BOXES, tuple(start))
+            p = self.player(BOXES, tuple(start), jump_height=2.2, time_to_apex=.5,
+                            fall_gravity_multiplier=1, air_acceleration=24)
             destination = (np.array(target.lo) + np.array(target.hi)) / 2
             support = next(b for b in BOXES if abs(b.hi[1]-start[1]) < 1e-8
                            and b.lo[0]-.32 < start[0] < b.hi[0]+.32

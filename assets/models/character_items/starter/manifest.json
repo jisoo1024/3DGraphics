@@ -6,6 +6,7 @@
     "hair_bob",
     "hair_wave",
     "top",
+    "top_scarf",
     "bottom",
     "shoes",
     "boots"
@@ -13,8 +14,8 @@
   "hair": {
     "brown": {
       "model": "hair_short",
-      "color": "#68422f",
-      "light": "#9a6846"
+      "color": "#171b22",
+      "light": "#56606c"
     },
     "silver": {
       "model": "hair_bob",
@@ -23,23 +24,27 @@
     },
     "wave": {
       "model": "hair_wave",
-      "color": "#795034",
-      "light": "#ac774e"
+      "color": "#25202b",
+      "light": "#656079"
     }
   },
   "top": {
-    "forest": "#9bcbb6",
-    "sky": "#82c7ec",
-    "rose": "#df95ac"
+    "forest": "#d1edf0",
+    "sky": "#e6edf1",
+    "rose": "#df95ac",
+    "scarf": "#e6edf1"
+  },
+  "top_models": {
+    "scarf": "top_scarf"
   },
   "bottom": {
-    "navy": "#485870",
-    "sand": "#b99f75"
+    "navy": "#946843",
+    "sand": "#416da0"
   },
   "shoes": {
     "brown": {
       "model": "shoes",
-      "color": "#62432c"
+      "color": "#baa17d"
     },
     "blue": {
       "model": "shoes",
@@ -47,7 +52,7 @@
     },
     "boots": {
       "model": "boots",
-      "color": "#64816b"
+      "color": "#65278b"
     }
   },
   "faces": {

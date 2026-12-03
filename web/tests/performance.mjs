@@ -13,7 +13,7 @@ async function heap(){const {metrics}=await cdp.send('Performance.getMetrics');r
 async function frames(n){await page.evaluate(n=>new Promise(resolve=>{let i=0;const step=()=>++i>=n?resolve():requestAnimationFrame(step);requestAnimationFrame(step);}),n);}
 try{
  await page.goto(process.env.BASE_URL||'http://127.0.0.1:5173/?test=1',{waitUntil:'domcontentloaded',timeout:90000});
- await page.waitForFunction(()=>window.__forest?.render?.actors.get('self'),null,{timeout:120000});
+ await page.waitForFunction(()=>window.__forest?.render,null,{timeout:120000});await page.locator('[data-do=new-character]').last().click();await page.waitForFunction(()=>window.__forest?.render?.actors.get('self'));
  console.log(label,'GPU',await page.evaluate(()=>{const gl=window.__forest.render.renderer.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);}));
  await page.evaluate(()=>{
   const g=window.__forest,perf=window.__perf={record:false,frames:[],tick:[],draw:[],render:[],ui:[],longTasks:[],inputs:[],glStalls:[],network:0,domWrites:0};
@@ -37,7 +37,7 @@ try{
   }
   if(scene==='town'){
    await page.locator('[name=nickname]').fill('PerfHero');await page.getByRole('button',{name:'캐릭터 생성',exact:true}).click();
-   await page.waitForFunction(()=>window.__forest.ui.screen===null);
+   await page.locator('[data-do=start-selected]').click();await page.getByRole('button',{name:'싱글플레이 시작'}).click();await page.waitForFunction(()=>window.__forest.ui.screen===null);
   }
   if(scene==='stage2')await page.evaluate(()=>{const g=window.__forest;g.setWorld(1);g.ui.screen=null;g.ui.overlay.hidden=true;});
   await frames(30);await cdp.send('HeapProfiler.collectGarbage');const initial=await heap();

@@ -72,7 +72,11 @@ class SaveStore:
         if not self.path.exists():
             return defaults()
         try:
-            return validate(json.loads(self.path.read_text(encoding="utf-8")))
+            value=json.loads(self.path.read_text(encoding="utf-8"))
+            if isinstance(value,dict) and value.get('version')==3:
+                from .roster import normalize, selected_profile
+                return selected_profile(normalize(value))
+            return validate(value)
         except (OSError, ValueError, TypeError, OverflowError):
             self.notice = "저장 파일을 읽을 수 없어 기본값으로 시작합니다."
             try:
@@ -83,6 +87,22 @@ class SaveStore:
                 pass
             return defaults()
 
+    def load_roster(self):
+        from .roster import normalize
+        # load() owns corruption recovery; migrate only after a safe backup.
+        profile=self.load()
+        if self.path.exists():
+            value=json.loads(self.path.read_text(encoding='utf8'))
+            if value.get('version')==3:return normalize(value)
+            backup=self.path.with_name(self.path.stem+'.before-roster.json')
+            if not backup.exists():backup.write_bytes(self.path.read_bytes())
+        result=normalize(profile)
+        if self.path.exists() and not self.write_roster(result):raise OSError(self.notice)
+        return result
+
+    def write_roster(self, roster):
+        return self.write(roster)
+
     def write(self, profile):
         temporary = None
         try:
@@ -90,7 +110,11 @@ class SaveStore:
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.path.parent,
                                              prefix="save-", suffix=".tmp", delete=False) as stream:
                 temporary = Path(stream.name)
-                json.dump(validate(profile), stream, ensure_ascii=False, allow_nan=False, indent=2)
+                if profile.get('version')==3:
+                    from .roster import normalize
+                    value=normalize(profile)
+                else:value=validate(profile)
+                json.dump(value, stream, ensure_ascii=False, allow_nan=False, indent=2)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self.path)

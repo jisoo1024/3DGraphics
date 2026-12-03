@@ -14,9 +14,9 @@ class Audio:
         self.enabled = False
         self.current_music = None
         self.current_track = None
-        # A shared user-provided track plays continuously across game scenes.
+        # Login has its own track; map music continues across game scenes.
         # An explicit resource root remains isolated for missing-resource tests.
-        self.common_music = Path(ROOT) / "assets/sounds/WhenTheMorningComes.mp3" if root is None else None
+        self.music_root = Path(ROOT) / "assets/sounds" if root is None else None
         self.sounds = {}
         self.bgm, self.sfx = 0.35, 0.65
         try:
@@ -53,6 +53,9 @@ class Audio:
         pygame.mixer.stop()
         self.current_music = scene
         candidates = [self.root / f"{scene}{extension}" for extension in (".ogg", ".wav", ".mp3")]
+        music_root = getattr(self, "music_root", None)
+        if music_root is not None:
+            candidates.insert(0, music_root / ("login.wav" if scene == "login" else "map.wav"))
         common = getattr(self, "common_music", None)
         if common is not None:
             candidates.append(common)

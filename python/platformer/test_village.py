@@ -36,21 +36,21 @@ class VillageTests(unittest.TestCase):
         profile['character'] = make_character(name)
         profile['meso'] = meso
         self.assertTrue(self.store.write(profile))
-        return Session(self.store)
+        session=Session(self.store);session.enter_town();return session
 
     def test_first_start_create_select_save_then_relaunch_enters_town_without_grant(self):
         session = Session(self.store)
-        self.assertEqual(session.progress.screen, Screen.CREATE)
+        self.assertEqual(session.progress.screen, Screen.SELECT)
         self.assertFalse(session.start())
         self.assertIsNone(session.world)
         appearance = {k: values[-1].id for k, values in APPEARANCE.items()}
         self.assertTrue(session.create_character('  별빛나무01  ', appearance))
-        self.assertEqual(session.progress.screen, Screen.TOWN)
-        self.assertEqual(session.world.stage.kind, 'town')
+        self.assertEqual(session.progress.screen, Screen.SELECT)
+        self.assertIsNone(session.world)
         self.assertEqual(session.profile['meso'], 0)
         self.assertEqual(session.profile['character']['nickname'], '별빛나무01')
         restored = Session(SaveStore(self.store.path))
-        self.assertEqual(restored.progress.screen, Screen.TOWN)
+        self.assertEqual(restored.progress.screen, Screen.SELECT)
         self.assertEqual(restored.profile, session.profile)
         self.assertEqual(restored.profile['character']['appearance'], appearance)
 
@@ -59,7 +59,7 @@ class VillageTests(unittest.TestCase):
                   'best_time': 48.25, 'options': {'bgm': .2, 'sfx': .4, 'sensitivity': 2, 'shadows': False}}
         self.store.path.write_text(json.dumps(legacy))
         session = Session(self.store)
-        self.assertEqual(session.progress.screen, Screen.CREATE)
+        self.assertEqual(session.progress.screen, Screen.SELECT)
         self.assertTrue(session.create_character('새이름'))
         for key in ('meso', 'owned', 'equipped', 'best_time', 'options'):
             self.assertEqual(session.profile[key], legacy[key])
@@ -74,6 +74,7 @@ class VillageTests(unittest.TestCase):
 
     def test_invalid_or_failed_creation_does_not_transition_or_mutate(self):
         session = Session(self.store)
+        session.action('create')
         original = deepcopy(session.profile)
         self.assertFalse(session.create_character('!'))
         with patch.object(self.store, 'write', return_value=False):
@@ -83,10 +84,13 @@ class VillageTests(unittest.TestCase):
         self.assertIsNone(session.world)
         self.assertFalse(self.store.path.exists())
 
-    def test_existing_character_cannot_be_recreated_for_free_reset(self):
+    def test_additional_character_does_not_reset_the_existing_wallet(self):
         session = self.character_session(140)
         before = deepcopy(session.profile)
-        self.assertFalse(session.create_character('Other02'))
+        first=session.roster['selected_id']
+        self.assertTrue(session.create_character('Other02'))
+        self.assertEqual(session.profile['meso'],0)
+        session.action('select-character:'+first)
         self.assertEqual(session.profile, before)
 
     def test_shop_insufficient_purchase_duplicate_equipment_and_placeholder_persistence(self):
@@ -338,6 +342,7 @@ class VillageFormTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.session = Session(SaveStore(Path(self.directory.name)/'profile.json'))
+        self.session.action('create')
         self.ui = UI(None, 1280, 720)
         self.mouse = patch('pygame.mouse.get_pos', return_value=(-1, -1));self.mouse.start();self.addCleanup(self.mouse.stop)
 
@@ -351,7 +356,7 @@ class VillageFormTests(unittest.TestCase):
             self.assertTrue(self.ui.handle_text(pygame.event.Event(pygame.KEYDOWN, key=key), self.session))
         self.assertIsNone(self.session.world)
         self.ui.handle_text(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN), self.session)
-        self.assertEqual(self.session.progress.screen, Screen.TOWN)
+        self.assertEqual(self.session.progress.screen, Screen.SELECT)
 
     def test_option_selectors_persist_all_categories_and_placeholder_choices(self):
         self.ui.draw(self.session, None)
@@ -383,6 +388,7 @@ class VillageFormTests(unittest.TestCase):
 
     def test_renamed_profile_and_head_label_update_without_reloading_scene(self):
         self.session.create_character('Before01')
+        self.session.enter_town()
         self.session.profile['meso'] = 2000
         self.session.action('rename');self.session.prepare_rename('After02')
         self.session.confirm_rename(self.session.pending_rename['token'])

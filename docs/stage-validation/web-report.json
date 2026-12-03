@@ -1,0 +1,407 @@
+{
+  "movement": {
+    "move_speed": 4.5,
+    "jump_height": 1.1,
+    "time_to_apex": 0.275,
+    "fall_gravity_multiplier": 1.9,
+    "max_fall_speed": 18,
+    "ground_acceleration": 60,
+    "ground_deceleration": 80,
+    "air_acceleration": 3,
+    "air_deceleration": 0.35,
+    "fall_reset_y": -12,
+    "half_width": 0.32,
+    "height": 1.4,
+    "fixed_dt": 0.008333333333333333,
+    "hit_invulnerability": 1,
+    "knockback_speed": 3.5,
+    "knockback_duration": 0.18,
+    "spike_horizontal_speed": 3,
+    "spike_vertical_speed": 9.6,
+    "crouch_height": 0.4,
+    "stance_duration": 0.12
+  },
+  "settings": {
+    "base_reward": 100,
+    "maximum_reward": 600,
+    "bonus_seconds": 240,
+    "bonus_per_second": 2,
+    "projectile_gravity": 0,
+    "projectile_lifetime": 5,
+    "projectile_max_distance": 22,
+    "banana_scale": 1.7499999999999998,
+    "monkey_scale": 0.8909090909090908,
+    "camera_distance": 6.800000000000001,
+    "banana_base_radius": 0.244,
+    "projectile_limit": 24,
+    "warning_seconds": 0.65,
+    "rope_speed": 2.8,
+    "rope_reach": 0.8500000000000001,
+    "rope_regrab_delay": 0.18,
+    "banana_radius": 0.42699999999999994
+  },
+  "course": {
+    "rope_count": 4,
+    "rope_spacing": 1,
+    "first_rope_climb": 1.6,
+    "rope_rise": 1.3,
+    "rope_overlap": 0.25,
+    "rope_retry_depth": 2,
+    "retry_drop": 2.5,
+    "boost_rise": 1.25,
+    "monkey_interval": 4.2,
+    "banana_speed": 3.6
+  },
+  "observed_impulses": {
+    "legacy_impulse_under_current_gravity": {
+      "height": 2.474747474747477,
+      "airtime": 0.7166666666666667,
+      "range": 4.966111111111112,
+      "ticks": 86
+    },
+    "after": {
+      "height": 1.5836929292929305,
+      "airtime": 0.575,
+      "range": 1.6975833333333332,
+      "ticks": 69
+    }
+  },
+  "normal_jump": {
+    "height": 1.1,
+    "apex": 0.275,
+    "airtime": 0.4745059687802533,
+    "range": 2.1352768595111398,
+    "observed": {
+      "height": 1.1000000000000008,
+      "airtime": 0.475,
+      "range": 2.1375000000000024,
+      "ticks": 57
+    }
+  },
+  "spike_metrics": {
+    "height": 1.584,
+    "apex": 0.33,
+    "airtime": 0.569407162536304,
+    "released_range": 1.7082214876089115
+  },
+  "reports": [
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "west",
+      "wait": 0,
+      "ropeOnly": false,
+      "ticks": 1508,
+      "seconds": 12.566666666666594,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 9,
+      "peak_projectiles": 7,
+      "visited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "east",
+      "wait": 0,
+      "ropeOnly": false,
+      "ticks": 1456,
+      "seconds": 12.133333333333285,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 8,
+      "peak_projectiles": 7,
+      "visited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "north",
+      "wait": 0,
+      "ropeOnly": false,
+      "ticks": 1424,
+      "seconds": 11.866666666666633,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 8,
+      "peak_projectiles": 7,
+      "visited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "south",
+      "wait": 0,
+      "ropeOnly": false,
+      "ticks": 1430,
+      "seconds": 11.91666666666663,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 8,
+      "peak_projectiles": 7,
+      "visited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "finished": true
+    },
+    {
+      "stage": "2 · 가시 도약 숲",
+      "lane": "zigzag",
+      "wait": 0,
+      "ropeOnly": false,
+      "ticks": 1642,
+      "seconds": 13.683333333333197,
+      "hits": 3,
+      "respawns": 0,
+      "ropes": [],
+      "throws": 0,
+      "peak_projectiles": 0,
+      "visited": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "west",
+      "wait": 0,
+      "ropeOnly": true,
+      "ticks": 692,
+      "seconds": 5.766666666666743,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 4,
+      "peak_projectiles": 4,
+      "visited": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "west",
+      "wait": 0.6,
+      "ropeOnly": true,
+      "ticks": 692,
+      "seconds": 5.766666666666743,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 4,
+      "peak_projectiles": 4,
+      "visited": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "west",
+      "wait": 1.3,
+      "ropeOnly": true,
+      "ticks": 775,
+      "seconds": 6.458333333333444,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 4,
+      "peak_projectiles": 4,
+      "visited": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "west",
+      "wait": 2.1,
+      "ropeOnly": true,
+      "ticks": 859,
+      "seconds": 7.158333333333479,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 4,
+      "peak_projectiles": 4,
+      "visited": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "finished": true
+    },
+    {
+      "stage": "1 · 이슬 발끝 숲",
+      "lane": "west",
+      "wait": 3.4,
+      "ropeOnly": true,
+      "ticks": 860,
+      "seconds": 7.166666666666813,
+      "hits": 0,
+      "respawns": 0,
+      "ropes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "throws": 4,
+      "peak_projectiles": 4,
+      "visited": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "finished": true
+    }
+  ]
+}

@@ -85,6 +85,14 @@ def main():
                 self.frames += 1
                 assert self.frames < 1200, ('verification stalled', self.phase)
                 screen = session.progress.screen
+                if screen==Screen.SELECT:
+                    if pass_index==0 and self.phase=='initial' and not session.profile['character']:
+                        self.capture('selection-empty.png');self.click_action('create')
+                    else:
+                        self.capture('character-selection.png');self.click_action('start-selected')
+                    return
+                if screen==Screen.MODE:
+                    self.click_action('town');return
                 if self.phase == 'initial':
                     if pass_index == 0:
                         assert screen == Screen.CREATE and session.profile['meso'] == 0
@@ -211,7 +219,7 @@ def main():
             game.run(args)
         pygame.quit()
     restored = Session(SaveStore(path))
-    assert restored.progress.screen == Screen.TOWN and restored.profile['meso'] == 40
+    assert restored.progress.screen == Screen.SELECT and restored.profile['meso'] == 40
     assert restored.profile['character']['nickname'] == '달빛나무02'
     assert restored.profile['equipped'] == {'hat': 'hat_leaf', 'cape': 'cape_mist'}
     checks.append('final relaunch preserves renamed character, appearance, balance, owned/equipped cosmetics')

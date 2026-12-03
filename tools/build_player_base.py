@@ -6,7 +6,7 @@ from pathlib import Path
 import bpy
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from voxel_surface import GRID, bands, surface
+from voxel_surface import GRID, bands, surface, box as cells_box
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,7 +76,12 @@ parts = []
 def part(name, joint, rings, centre=(0, 0, 0)):
     """Closed greedy voxel surface, one object per animated body part."""
     anchor = rings[0][0]
-    points, faces = surface(bands([(y-anchor,w,d,b) for y,w,d,b in rings], centre),mirror_x=True)
+    cells=bands([(y-anchor,w,d,b) for y,w,d,b in rings], centre)
+    if name=='Head':
+        # Small ear ledges integrated into the closed head mesh, inside the fixed silhouette.
+        for side in (-1,1):
+            cells |= cells_box((side*.36-.02,.19,.02),(side*.36+.02,.33,.14))
+    points, faces = surface(cells,mirror_x=True)
     vertices = [xyz((x,y+anchor,z)) for x,y,z in points]
     mesh = bpy.data.meshes.new(name + 'Mesh')
     mesh.from_pydata(vertices, [], faces)
@@ -104,7 +109,7 @@ def part(name, joint, rings, centre=(0, 0, 0)):
     return ob
 
 # Height 1.40, head 0.64 => 2.1875 heads tall. Front is game +Z.
-part('Head','HeadJoint',[(.03,.24,.18,.08),(.07,.30,.22,.08),
+part('Head','HeadJoint',[(.03,.20,.18,.08),(.07,.28,.22,.10),
     (.13,.34,.26,.08),(.21,.38,.28,.08),(.49,.36,.28,.08),
     (.55,.32,.24,.08),(.61,.26,.20,.06),(.67,.26,.20,.06)])
 part('Torso','TorsoJoint',[(0,.16,.10,.04),(.06,.18,.12,.04),

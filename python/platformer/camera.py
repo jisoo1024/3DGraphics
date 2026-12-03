@@ -3,11 +3,12 @@ import numpy as np
 
 from camera import FollowCamera, look_at
 from .world import sweep_fraction
+from .config import DEFAULTS
 
 
 class GameCamera(FollowCamera):
     def __init__(self):
-        super().__init__(yaw=0, pitch=0.50, dist=7.6)
+        super().__init__(yaw=0, pitch=0.50, dist=DEFAULTS.camera_distance)
         self.fovy=55
         self.sensitivity = 1
         self.boxes = ()

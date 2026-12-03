@@ -1,0 +1,56 @@
+{
+  "casual": {
+    "face": "clear",
+    "hair": "brown",
+    "top": "forest",
+    "bottom": "navy",
+    "shoes": "brown"
+  },
+  "scarf": {
+    "face": "gentle",
+    "hair": "brown",
+    "top": "scarf",
+    "bottom": "sand",
+    "shoes": "boots"
+  },
+  "scarfParts": [
+    "Hair",
+    "HairSheen",
+    "Scarf",
+    "ScarfKnot",
+    "SpearBlade",
+    "SpearGrip",
+    "SpearGuard",
+    "TopLeftSleeve",
+    "TopRightSleeve",
+    "TopTorso",
+    "BottomLeft",
+    "BottomRight",
+    "bootsLeft",
+    "bootsRight"
+  ],
+  "heldBananaParent": "Lupin_Arm_L",
+  "monkeyParts": [
+    "Lupin_Arm_L_Mesh",
+    "Lupin_Arm_L_Mesh_1",
+    "Lupin_Arm_R_Mesh",
+    "Lupin_Arm_R_Mesh_1",
+    "Lupin_Body_Mesh",
+    "Lupin_Body_Mesh_1",
+    "Lupin_Head_Mesh",
+    "Lupin_Head_Mesh_1",
+    "Lupin_Head_Mesh_2",
+    "Lupin_Head_Mesh_3",
+    "Lupin_Head_Mesh_4",
+    "Lupin_Head_Mesh_5",
+    "Lupin_Head_Mesh_6",
+    "Lupin_Head_Mesh_7",
+    "Lupin_Head_Mesh_8",
+    "Lupin_Leg_L_Mesh",
+    "Lupin_Leg_L_Mesh_1",
+    "Lupin_Leg_R_Mesh",
+    "Lupin_Leg_R_Mesh_1",
+    "Lupin_Tail"
+  ],
+  "errors": []
+}

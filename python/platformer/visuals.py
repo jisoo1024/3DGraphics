@@ -3,11 +3,26 @@ import math
 
 import numpy as np
 
-from camera import rotate_y
-from scene import srgb_hex_to_linear
+from camera import rotate_y, translate, scale
+from scene import Instance, srgb_hex_to_linear
 from .inventory import CATALOG
 from .hazards import PulseSpike
 from .character import appearance_bindings
+
+
+class HeldBanana(Instance):
+    """Visual prop following the throwing hand, separate from live projectiles."""
+    def __init__(self, owner, model, size):
+        super().__init__(model)
+        self.owner=owner;self.size=size
+        hand=owner.metadata['attachment_points']['banana_hand']
+        self.joint=next(i for i,n in enumerate(owner.model.nodes) if n['name']==hand['node'])
+        self.local=np.array(hand['local_position'])+(0,.18,0)
+
+    def matrix(self):
+        turn=np.array([[0,-1,0,0],[1,0,0,0],[0,0,1,0],[0,0,0,1]],float)
+        return (self.owner.matrix() @ self.owner.node_world()[self.joint] @
+                translate(*self.local) @ turn @ scale(self.size/self.owner.scale))
 
 
 class PlayerVisual:
@@ -197,6 +212,7 @@ class LegacyStageVisual:
                 drawn.append(instance)
         for banana, instance in zip(world.projectiles, self.bananas):
             instance.pos[:] = banana.pos
+            instance.scale=world.settings.banana_scale
             instance.heading = world.time * 10
             drawn.append(instance)
         drawn += self.player.sync(world.player, dt, profile)
@@ -219,15 +235,18 @@ class StageVisual(LegacyStageVisual):
                 x=(box.lo[0]+box.hi[0])/2;y=box.hi[1];z=(box.lo[2]+box.hi[2])/2
                 axis=0 if box.hi[0]-box.lo[0]>box.hi[2]-box.lo[2] else 2
                 for i in range(7):
-                    size=[.18,.035,.18];size[axis]=1.8-(i%2)*.14
-                    pos=[x,y-.0175,z];pos[2 if axis==0 else 0]+=(i-3)*.22
+                    size=[.18,.035,.18];size[2 if axis==0 else 0]=(box.hi[2 if axis==0 else 0]-box.lo[2 if axis==0 else 0])/7;size[axis]=(box.hi[axis]-box.lo[axis])-(i%2)*.10
+                    pos=[x,y-.0175,z];pos[2 if axis==0 else 0]+=(i-3)*(box.hi[2 if axis==0 else 0]-box.lo[2 if axis==0 else 0])/7
                     self.static.append(resources.instance('bridge_plank',size,'#b28a59' if i%2 else '#8d653f',pos))
-        self.monkeys=[];self.warning_art=[]
+        self.monkeys=[];self.warning_art=[];self.held_bananas=[]
         for monkey in stage.monkeys:
             pos=np.array(monkey.pos)
-            art=(self.kit.instance('Lupin',pos-(0,.2,0)) if self.kit else
-                 resources.instance('monkey',(.8,1,.7),'#956a45',pos+(0,.35,0)))
+            art=(self.kit.instance('Lupin',pos-(0,.2*world.settings.monkey_scale,0)) if self.kit else
+                 resources.instance('monkey',(.8,1.1,.8),'#956a45',pos+(0,.35,0)))
+            art.scale=world.settings.monkey_scale
             self.monkeys.append(art)
+            if self.kit:
+                self.held_bananas.append(HeldBanana(art,self.kit.instance('Banana').model,world.settings.banana_scale*.75))
             self.static.append(resources.instance('perch',(1,.2,.7),'#795034',pos-(0,.3,0)))
             self.warning_art.append(resources.instance('monkey_warning',(.13,.25,.13),'#ffcc52',pos+(0,1.15,0)))
         self.movers=[];self.spike_warnings=[]
@@ -238,6 +257,11 @@ class StageVisual(LegacyStageVisual):
             self.movers.append(art)
             pos=np.array(hazard.base) if isinstance(hazard,PulseSpike) else hazard.position(0)
             self.spike_warnings.append(resources.instance('spike_warning',(.16,.09,.16),'#ffd24a',pos+(0,.85,0)))
+            if isinstance(hazard,PulseSpike) and hazard.launch_direction:
+                direction=np.asarray(hazard.launch_direction)
+                for distance in (.35,.55,.75):
+                    point=pos+direction*distance+(0,.025,0)
+                    self.static.append(resources.instance('launch_direction',(.12,.04,.12),'#ffe08a',point))
         for rope in stage.ropes:
             length=rope.top-rope.bottom+1.4
             if self.kit:
@@ -264,7 +288,7 @@ class StageVisual(LegacyStageVisual):
         if not self.precision:return super().sync(dt,profile)
         world=self.world;drawn=list(self.static_draw)
         for i,(monkey,art) in enumerate(zip(world.stage.monkeys,self.monkeys)):
-            delta=world.player.pos-np.array(monkey.pos)
+            delta=np.asarray(monkey.direction)
             art.heading=math.atan2(delta[0],delta[2])
             warning_active=i<len(world.warnings) and world.warnings[i]
             if self.kit:
@@ -274,6 +298,7 @@ class StageVisual(LegacyStageVisual):
                 elif warning_active:state,t='Attack_Prepare',min(.35,clock-(monkey.interval-world.settings.warning_seconds))
                 else:state,t='Idle',clock%1.2
                 art.play(state,restart=False);art.state_time=max(0,t)
+                if clock>=.38:drawn.append(self.held_bananas[i])
             drawn.append(art)
             if warning_active:drawn.append(self.warning_art[i])
         for hazard,art,warning in zip(world.stage.hazards,self.movers,self.spike_warnings):
@@ -289,6 +314,8 @@ class StageVisual(LegacyStageVisual):
             else:
                 art.pos[:]=hazard.position(world.time);drawn.append(art)
         for banana,art in zip(world.projectiles,self.bananas):
-            art.pos[:]=banana.pos;art.heading=world.time*5;drawn.append(art)
+            art.pos[:]=banana.pos;art.heading=world.time*5
+            art.scale=world.settings.banana_scale
+            drawn.append(art)
         drawn+=self.player.sync(world.player,dt,profile)
         return drawn

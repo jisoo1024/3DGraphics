@@ -1,0 +1,64 @@
+{
+  "version": 3,
+  "characters": [
+    {
+      "id": "1d6d669208eb4cda913c010eb44cc6da",
+      "meso": 0,
+      "owned": [],
+      "equipped": {},
+      "best_time": null,
+      "character": {
+        "nickname": "Casual01",
+        "appearance": {
+          "face": "clear",
+          "hair": "brown",
+          "top": "forest",
+          "bottom": "navy",
+          "shoes": "brown"
+        }
+      }
+    },
+    {
+      "id": "a791e305ff06481db1ccde2e51eef78a",
+      "meso": 0,
+      "owned": [],
+      "equipped": {},
+      "best_time": null,
+      "character": {
+        "nickname": "Scarf02",
+        "appearance": {
+          "face": "clear",
+          "hair": "brown",
+          "top": "scarf",
+          "bottom": "sand",
+          "shoes": "boots"
+        }
+      }
+    },
+    {
+      "id": "a6dc2d26f75c48d0ad8f88b270c074c6",
+      "meso": 0,
+      "owned": [],
+      "equipped": {},
+      "best_time": null,
+      "character": {
+        "nickname": "Silver03",
+        "appearance": {
+          "face": "clear",
+          "hair": "silver",
+          "top": "forest",
+          "bottom": "navy",
+          "shoes": "brown"
+        }
+      }
+    }
+  ],
+  "selected_id": "a6dc2d26f75c48d0ad8f88b270c074c6",
+  "options": {
+    "bgm": 0.35,
+    "sfx": 0.65,
+    "sensitivity": 1.0,
+    "shadows": true
+  },
+  "legacy": null
+}

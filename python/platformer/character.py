@@ -16,17 +16,18 @@ class AppearanceOption:
 CATEGORY_NAMES = {'face': '얼굴', 'hair': '헤어스타일', 'top': '상의', 'bottom': '하의', 'shoes': '신발'}
 APPEARANCE = {
     'face': (AppearanceOption('clear', '맑은 얼굴'), AppearanceOption('gentle', '온화한 얼굴')),
-    'hair': (AppearanceOption('brown', '밤색 숲 머리', (('Forest_hair', '#60432e', None), ('Forest_hair_light', '#886544', None))),
+    'hair': (AppearanceOption('brown', '검정 가르마 머리', (('Forest_hair', '#171b22', None), ('Forest_hair_light', '#56606c', None))),
              AppearanceOption('silver', '은빛 숲 머리', (('Forest_hair', '#a1b6bf', None), ('Forest_hair_light', '#d2dce0', None))),
              AppearanceOption('wave', '물결 머리')),
-    'top': (AppearanceOption('forest', '숲빛 셔츠', (('Forest_shirt', '#53818a', None),)),
-            AppearanceOption('sky', '하늘빛 셔츠', (('Forest_shirt', '#82c7ec', None),)),
-            AppearanceOption('rose', '장미빛 셔츠', (('Forest_shirt', '#df95ac', None),))),
-    'bottom': (AppearanceOption('navy', '남색 바지', (('Forest_pants', '#485870', None),)),
-               AppearanceOption('sand', '모래색 바지', (('Forest_pants', '#b99f75', None),))),
-    'shoes': (AppearanceOption('brown', '밤색 신발', (('Forest_brown_dark', '#62432c', 'Player_Leg'),)),
+    'top': (AppearanceOption('forest', '연하늘색 티셔츠', (('Forest_shirt', '#d1edf0', None),)),
+            AppearanceOption('sky', '흰색 티셔츠', (('Forest_shirt', '#e6edf1', None),)),
+            AppearanceOption('rose', '장미빛 셔츠', (('Forest_shirt', '#df95ac', None),)),
+            AppearanceOption('scarf', '보라 스카프와 창')),
+    'bottom': (AppearanceOption('navy', '갈색 반바지', (('Forest_pants', '#946843', None),)),
+               AppearanceOption('sand', '파란 반바지', (('Forest_pants', '#416da0', None),))),
+    'shoes': (AppearanceOption('brown', '베이지 신발', (('Forest_brown_dark', '#baa17d', 'Player_Leg'),)),
               AppearanceOption('blue', '푸른 신발', (('Forest_brown_dark', '#405e88', 'Player_Leg'),)),
-              AppearanceOption('boots', '요정 장화')),
+              AppearanceOption('boots', '보라색 장화')),
 }
 
 

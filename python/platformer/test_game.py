@@ -151,7 +151,7 @@ class WorldTests(unittest.TestCase):
             world = StageWorld(stage)
             pilot=CoursePilot()
             for _ in range(12000):
-                world.update(1 / 120,pilot.controls(world))
+                world.update(1 / 120,pilot.controls(world),climb=pilot.climb)
                 if world.completed:
                     break
             self.assertTrue(world.completed, stage.name)
@@ -190,11 +190,11 @@ class WorldTests(unittest.TestCase):
         world.projectiles = [Banana(np.array((-2., 2.7, 0)), np.array((500., 0, 0)))]
         world.update(p.settings.fixed_dt)
         self.assertEqual(p.hit_count, 1)
-        self.assertAlmostEqual(p.velocity[1], -5-p.settings.gravity*p.settings.fixed_dt)
+        self.assertAlmostEqual(p.velocity[1], -5-p.settings.gravity*p.settings.fall_gravity_multiplier*p.settings.fixed_dt)
         self.assertAlmostEqual(np.linalg.norm(p.velocity[[0, 2]]), p.settings.knockback_speed)
 
     def test_monkey_warning_aim_and_projectile_limit(self):
-        stage = empty_stage(monkeys=(Monkey((3, 2, 0), interval=1),))
+        stage = empty_stage(monkeys=(Monkey((3, 2, 0), interval=1,direction=(-1,0,0)),))
         world = StageWorld(stage, settings=replace(DEFAULTS, projectile_limit=1))
         world.update(0.5)
         self.assertTrue(world.warnings[0])
@@ -271,7 +271,8 @@ class WorldTests(unittest.TestCase):
 
     def test_both_course_routes_are_reachable_with_base_jump(self):
         for stage in STAGES:
-            for start, target in zip(stage.route, stage.route[1:]):
+            for index,(start, target) in enumerate(zip(stage.route, stage.route[1:]),1):
+                if (stage.rope_route_start>=0 and index>=stage.rope_route_start) or any(g.landing_index==index for g in stage.boosts):continue
                 # Hard hops require walking to an edge before jumping and braking.
                 # Verify that input sequence rather than assuming a centre takeoff.
                 goal=StaticBox('test goal',(target[0]-.6,target[1],target[2]-.6),
@@ -279,7 +280,7 @@ class WorldTests(unittest.TestCase):
                 world=StageWorld(replace(stage,spawn=start,route=(start,target),goal=goal,hazards=(),monkeys=()))
                 pilot=CoursePilot()
                 for _ in range(400):
-                    world.update(1/120,pilot.controls(world))
+                    world.update(1/120,pilot.controls(world),climb=pilot.climb)
                     if world.completed:
                         break
                 self.assertTrue(world.completed,(stage.name,target))
@@ -325,7 +326,7 @@ class SessionTests(unittest.TestCase):
             game.start()
             pilot = CoursePilot()
             for _ in range(1500):
-                game.update(1 / 30, pilot.controls(game.world))
+                game.update(1 / 30, pilot.controls(game.world),climb=pilot.climb)
                 if game.progress.screen == Screen.RESULTS:
                     break
             self.assertEqual(game.progress.screen, Screen.RESULTS)

@@ -11,8 +11,10 @@
     "final relaunch preserves renamed character, appearance, balance, owned/equipped cosmetics"
   ],
   "screenshots": [
+    "selection-empty.png",
     "creation-1280.png",
     "creation-ready.png",
+    "character-selection.png",
     "town-1280.png",
     "shop-entrance-0.png",
     "shop-zero.png",
@@ -21,6 +23,7 @@
     "town-640.png",
     "rename-invalid.png",
     "rename-poor.png",
+    "character-selection.png",
     "relaunch-town.png",
     "shop-entrance-1.png",
     "shop-funded.png",

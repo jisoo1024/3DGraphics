@@ -1,4 +1,5 @@
 """3D Forest of Patience. From python/: uv run python -m platformer."""
+from .config import DEFAULTS
 import argparse
 import logging
 import json
@@ -24,6 +25,8 @@ from .stages import STAGES
 from .ui import UI
 from .visuals import StageVisual
 from .world import StageWorld
+from .selection import SelectionVisual
+from camera import look_at, ortho
 
 
 def run(args):
@@ -54,6 +57,7 @@ def run(args):
     preview = StageWorld(CREATION_STAGE)
     view_world = preview
     visual = VillageVisual(resources, preview)
+    selection_visual=SelectionVisual(resources)
     camera.target[:] = preview.player.pos + (0, 0.9, 0)
     clock = pygame.time.Clock()
     running, debug = True, args.debug
@@ -136,7 +140,7 @@ def run(args):
             camera.sensitivity = options["sensitivity"]
             renderer.shadows_enabled = options["shadows"]
             audio.volumes(options)
-            music_key = f"stage{session.progress.stage_index + 1}" if session.progress.active else "lobby"
+            music_key = session.music_scene
             if music_key != scene_key:
                 audio.music(music_key)
                 scene_key = music_key
@@ -149,9 +153,9 @@ def run(args):
             move = pilot.controls(session.world) if pilot and screen == Screen.PLAYING else movement[[0, 2]]
             if session.world:
                 movement_input.apply(session.world.player)
-            session.update(dt, move, movement_input.climb)
+            session.update(dt, move, pilot.climb if pilot and screen == Screen.PLAYING else movement_input.climb)
             screen = session.progress.screen
-            next_music = f"stage{session.progress.stage_index + 1}" if session.progress.active else "lobby"
+            next_music = session.music_scene
             if next_music != scene_key:
                 audio.music(next_music)
                 scene_key = next_music
@@ -163,7 +167,7 @@ def run(args):
                 camera.target[:] = view_world.player.pos + (0, 0.9, 0)
                 camera.yaw = 0
                 if creation_camera:
-                    camera.dist = 7.6
+                    camera.dist = DEFAULTS.camera_distance
                     creation_camera = False
             if screen == Screen.RESULTS and previous_screen != Screen.RESULTS:
                 audio.play("clear")
@@ -181,11 +185,21 @@ def run(args):
                 camera.dist = 3.8
                 creation_camera = True
                 camera.target[:] = view_world.player.pos+(0, .8, 0)
-            drawn = visual.sync(dt if screen in WORLD_SCREENS or screen == Screen.CREATE else 0, ui.preview_profile(session))
-            view, proj = camera.view(), camera.proj(width / height)
+            selecting=session.front_screen and screen!=Screen.CREATE and not (screen in MODALS and session.progress.return_screen==Screen.CREATE)
+            if selecting:
+                drawn=selection_visual.sync(session,dt)
+                selection_y=1.6 if width<900 else 1.35+.44*6.4*height/width
+                view=look_at((0,selection_y,16),(0,selection_y,0));half=6.4*height/width
+                proj=ortho(-6.4,6.4,-half,half,.1,60)
+            else:
+                drawn = visual.sync(dt if screen in WORLD_SCREENS or screen == Screen.CREATE else 0, ui.preview_profile(session))
+                view, proj = camera.view(), camera.proj(width / height)
             p = view_world.player
             selected = visual.player.body if p.invulnerability_left > 0 else None
-            renderer.render(drawn, view, proj, camera.eye, p.pos, selected=selected)
+            old_fog=renderer.fog.copy()
+            if selecting:renderer.fog=np.array((.53,.72,.78))
+            renderer.render(drawn, view, proj, np.array((0,3.15,16)) if selecting else camera.eye, p.pos, selected=selected)
+            renderer.fog=old_fog
             if p.invulnerability_left > 0 and int(view_world.time * 10) % 2 == 0:
                 lo, hi = p.bounds()
                 renderer.draw_boxes([(lo - 0.05, hi + 0.05)], view, proj, color=(1, 0.9, 0.45))

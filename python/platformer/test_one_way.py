@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 
-from .controller import PlatformerController, StaticBox
+from .controller import MovementSettings, PlatformerController, StaticBox
 
 
 FLOOR = StaticBox('floor', (-10, -1, -10), (10, 0, 10))
@@ -15,7 +15,7 @@ class OneWayTests(unittest.TestCase):
         p = PlatformerController((FLOOR, LOW), (0, 0, 0))
         self.assertTrue(p.can_stand())  # head starts above the low platform
         p.set_jump_held(True)
-        p.advance(.5)
+        p.advance(p.settings.time_to_apex)
         self.assertAlmostEqual(p.pos[1], p.settings.jump_height)
         self.assertAlmostEqual(p.velocity[1], 0)
         self.assertFalse(p.grounded)
@@ -47,19 +47,22 @@ class OneWayTests(unittest.TestCase):
         self.assertGreater(p.pos[0], -2+p.settings.half_width)
 
     def test_stacked_tops_catch_the_highest_surface_feet_cleared(self):
-        high = StaticBox('upper', (-2, 1.76, -2), (2, 2, 2), drop_through=True)
-        p = PlatformerController((FLOOR, LOW, high), (0, 0, 0))
+        low = StaticBox('lower', (-2, 0, -2), (2, .2, 2), drop_through=True)
+        high = StaticBox('upper', (-2, .71, -2), (2, .95, 2), drop_through=True)
+        p = PlatformerController((FLOOR, low, high), (0, 0, 0))
         p.set_jump_held(True)
         p.advance(1)
-        self.assertEqual(p.pos[1], 2)
+        self.assertEqual(p.pos[1], .95)
         self.assertTrue(p.grounded)
 
     def test_spike_upward_impulse_also_passes_through_one_way_top(self):
         wide = StaticBox('wide', (-20, .76, -2), (20, 1, 2), drop_through=True)
         p = PlatformerController((FLOOR, wide), (0, 0, 0))
         p.damage((-1, 0, 0), spike=True)
-        p.advance(.5)
-        self.assertAlmostEqual(p.pos[1], 12*.5-.5*p.settings.gravity*.5**2)
+        p.advance(.35)
+        apex_time=p.settings.spike_vertical_speed/p.settings.gravity
+        height=p.settings.spike_vertical_speed**2/(2*p.settings.gravity)
+        self.assertAlmostEqual(p.pos[1], height-.5*p.settings.gravity*p.settings.fall_gravity_multiplier*(.35-apex_time)**2)
         p.advance(.9)
         self.assertTrue(p.grounded)
         self.assertEqual(p.pos[1], 1)
@@ -92,7 +95,7 @@ class OneWayTests(unittest.TestCase):
 
     def test_thin_one_way_landing_at_extreme_fall_speed_and_render_rate_consistency(self):
         thin = StaticBox('thin', (-2, .999, -2), (2, 1, 2), drop_through=True)
-        p = PlatformerController((FLOOR, thin), (0, 10, 0))
+        p = PlatformerController((FLOOR, thin), (0, 10, 0), MovementSettings(max_fall_speed=10000))
         p.velocity[1] = -10000
         p.advance(DT)
         self.assertEqual(p.pos[1], 1)

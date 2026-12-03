@@ -108,10 +108,13 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         self.surface.fill((0, 0, 0, 0))
         self.hud.observe(session)
         self.sync_form(session)
-        if session.world is not None and session.progress.screen not in (Screen.CREATE, Screen.SHOP):
+        if session.world is not None and not session.front_screen and session.progress.screen not in (Screen.CREATE, Screen.SHOP):
             self.draw_world_labels(session, world)
             self.draw_hud(session, world, fps, debug)
-        if session.progress.screen == Screen.CREATE:
+        if session.progress.screen == Screen.SELECT:
+            self.regions[:]=[self.surface.get_rect()]
+            self.draw_selection(session)
+        elif session.progress.screen == Screen.CREATE:
             self.buttons.clear()
             self.regions[:] = [self.surface.get_rect()]
             self.draw_creation(session)
@@ -138,6 +141,9 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.text(text, rect.center, size, color, center=True, width=width-8, bold=True)
         p = world.player
         label(display_name(session.profile), p.pos+(0, p.body_height+.23, 0), (255, 244, 204))
+        for text,position in world.stage.hints:
+            if np.linalg.norm(p.pos-np.asarray(position))<7:
+                label(text,np.asarray(position),(255,231,168),13)
         if world.stage.kind == 'town':
             for facility in FACILITIES:
                 if np.linalg.norm(p.pos-np.array(facility.pos)) < 14:
@@ -279,11 +285,27 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
 
     def draw_menu(self, session):
         screen, profile, progress = session.progress.screen, session.profile, session.progress
+        if screen in (Screen.MODE,Screen.DELETE_CONFIRM):
+            panel=self.service_panel('모험 방식 선택' if screen==Screen.MODE else '캐릭터 삭제 확인',330)
+            x=panel.x+20;w=panel.width-40
+            if screen==Screen.MODE:
+                self.wrapped(display_name(profile)+' 모험가와 숲에 입장합니다.',(x,panel.y+68),w,17)
+                self.wrapped('Python 버전은 싱글플레이를 지원합니다. 멀티플레이는 웹 버전에서 이용할 수 있습니다.',(x,panel.y+110),w,14)
+                self.button((x,panel.bottom-112,w,34),'싱글플레이 시작','town',small=True)
+                self.button((x,panel.bottom-62,w,34),'캐릭터 선택','character-select',small=True)
+            else:
+                pending=session.pending_delete or {}
+                self.wrapped(str(pending.get('name',''))+' 캐릭터를 삭제할까요?',(x,panel.y+68),w,18)
+                self.wrapped('이 캐릭터의 메소, 보유 아이템, 장비와 최고 기록도 함께 삭제됩니다.',(x,panel.y+112),w,14)
+                self.button((x,panel.bottom-112,w,34),'취소','delete-cancel',small=True)
+                self.button((x,panel.bottom-62,w,34),'삭제 확정','delete-confirm:'+pending.get('token',''),small=True)
+            if session.message:self.wrapped(session.message,(x,panel.y+165),w,13)
+            return
         if self.draw_service(session):return
         if screen == Screen.SHOP:
             self.draw_shop(session)
             return
-        preferred = {Screen.PAUSED: (420, 368), Screen.SETTINGS: (500, 420),
+        preferred = {Screen.PAUSED: (420, 420), Screen.SETTINGS: (500, 420),
                      Screen.HELP: (580, 440), Screen.RESULTS: (460, 360)}
         desired_width, desired_height = preferred[screen]
         width, height = min(desired_width, self.width-24), min(desired_height, self.height-24)
@@ -298,7 +320,8 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         if screen == Screen.PAUSED:
             self.menu_buttons(panel, [('게임 재개', 'Resume', 'resume'), ('기존 도전 시작', 'Start challenge', 'start'),
                                      ('조작법', 'Controls', 'help'), ('설정', 'Settings', 'settings'),
-                                     ('마을로 복귀 · 도전 포기', 'Return to village', 'town'), ('게임 종료', 'Quit', 'quit')], 72)
+                                     ('마을로 복귀 · 도전 포기', 'Return to village', 'town'),
+                                     ('캐릭터 선택', 'Character select', 'character-select'), ('게임 종료', 'Quit', 'quit')], 72)
         elif screen == Screen.RESULTS:
             for i, line in enumerate((self.t('클리어 시간  ', 'Clear time  ')+format_time(progress.elapsed),
                     self.t('획득 보상  ', 'Reward  ')+f'{progress.reward:,}', self.t('보유 메소  ', 'Balance  ')+f'{profile["meso"]:,}')):

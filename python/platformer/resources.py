@@ -130,7 +130,8 @@ class Resources:
             return [LandingInstance(model,fit,origin)
                     for fit,origin in tiled_placements(box,model.bounds)]+[cap]
         fit=size/np.maximum(high-low,.001)
-        origin=lo-np.asarray(low)*fit-(0,.04,0)
+        fit[1]=max(.001,size[1]-.04)/max(high[1]-low[1],.001)
+        origin=lo-np.asarray(low)*fit
         # Scale the entire original silhouette inside the visible landing square.
         art=LandingInstance(model,fit,origin)
         return [art,cap]

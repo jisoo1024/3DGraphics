@@ -6,7 +6,7 @@ import gltf
 from scene import Instance, srgb_hex_to_linear
 from .character import validate_appearance
 
-BASE_COLORS=dict(Hair='#68422f',HairLight='#9a6846',Shirt='#53818a',Pants='#485870',Shoe='#62432c')
+BASE_COLORS=dict(Hair='#171b22',HairLight='#56606c',Shirt='#d1edf0',Pants='#946843',Shoe='#baa17d')
 
 class BoundItem(Instance):
     def __init__(self,owner,model,metadata,colors):
@@ -53,7 +53,7 @@ class StarterAppearance:
         body.material_textures={('Head',0):self.faces[face]}
         h=self.manifest['hair'][look['hair']];s=self.manifest['shoes'][look['shoes']]
         specs=[(h['model'],dict(Hair=h['color'],HairLight=h['light'])),
-               ('top',dict(Shirt=self.manifest['top'][look['top']])),
+               (self.manifest.get('top_models',{}).get(look['top'],'top'),dict(Shirt=self.manifest['top'][look['top']])),
                ('bottom',dict(Pants=self.manifest['bottom'][look['bottom']])),
                (s['model'],dict(Shoe=s['color']))]
         body.clothing=[BoundItem(body,*self.model(name),colors) for name,colors in specs]

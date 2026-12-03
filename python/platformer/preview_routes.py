@@ -66,7 +66,7 @@ def main():
                 world=StageWorld(replace(stage,route=path,recoveries=(),rejoin_indices=()))
                 visual=StageVisual(resources,world);pilot=KeyboardPilot()
                 for _ in range(120*60):
-                    world.update(1/120,pilot.controls(world));p=world.player
+                    world.update(1/120,pilot.controls(world),climb=pilot.climb);p=world.player
                     if p.grounded and abs(p.pos[1]-path[6][1])<1e-5 and np.linalg.norm((p.pos-path[6])[[0,2]])<1.3:break
                 else:raise AssertionError('Could not reach bridge through inputs')
                 drawn=visual.sync(0,defaults());gap=stage.gaps[lane]

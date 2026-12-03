@@ -1,0 +1,10 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "bootsLeft": "LeftFootSocket",
+    "bootsRight": "RightFootSocket"
+  },
+  "triangles": 136,
+  "voxel_grid": 0.02,
+  "draw_calls": 2
+}

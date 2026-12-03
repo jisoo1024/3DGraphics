@@ -1,8 +1,8 @@
 {
   "Head": {
-    "vertices": 434,
-    "quads": 330,
-    "triangles": 660,
+    "vertices": 458,
+    "quads": 346,
+    "triangles": 692,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true

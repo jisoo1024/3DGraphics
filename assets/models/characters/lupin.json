@@ -3,20 +3,20 @@
   "model_path": "assets/models/characters/lupin.glb",
   "obj_path": "assets/models/characters/lupin.obj",
   "dimensions": [
-    0.8,
-    1.1,
-    0.8
+    0.85,
+    1.125,
+    0.9
   ],
   "render_bounds": {
     "min": [
-      -0.4,
+      -0.425,
       0.0,
-      -0.5
+      -0.525
     ],
     "max": [
-      0.4,
-      1.1,
-      0.3
+      0.425,
+      1.125,
+      0.375
     ]
   },
   "origin": [
@@ -24,17 +24,17 @@
     0,
     0
   ],
-  "vertex_count": 221,
-  "triangle_count": 348,
+  "vertex_count": 4176,
+  "triangle_count": 6664,
   "collider_min": [
-    -0.4,
+    -0.425,
     0.0,
-    -0.5
+    -0.525
   ],
   "collider_max": [
-    0.4,
-    1.1,
-    0.3
+    0.425,
+    1.125,
+    0.375
   ],
   "collider_type": "AABB",
   "forward_axis": "+Z",
@@ -49,8 +49,8 @@
       ]
     }
   },
-  "voxel_size": 0.1,
-  "triangle_budget": 1000,
+  "voxel_size": 0.025,
+  "triangle_budget": 8000,
   "budget_met": true,
   "materials": [
     {
@@ -336,5 +336,7 @@
       ],
       "parent": "Lupin"
     }
-  }
+  },
+  "source_blend": "assets/blender/lupin_reference.blend",
+  "reference_style": "supplied image 1: broad cream muzzle, round ears, short limbs and curled tail"
 }

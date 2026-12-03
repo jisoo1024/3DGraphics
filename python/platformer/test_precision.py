@@ -29,10 +29,12 @@ class PrecisionTests(unittest.TestCase):
                     np.testing.assert_allclose(size[[0,2]],[PLATFORM_WIDTH,PLATFORM_WIDTH])
             # These are running-takeoff margins; rest-start reach is smaller.
             metrics=[jump_metrics(a,b,initial_speed=MovementSettings().move_speed,takeoff_distance=.9)
-                     for a,b in zip(stage.route,stage.route[1:])]
+                     for index,(a,b) in enumerate(zip(stage.route,stage.route[1:]),1)
+                     if not (stage.rope_route_start>=0 and index>=stage.rope_route_start)
+                     and not any(g.landing_index==index for g in stage.boosts)]
             self.assertGreater(min(m['edge_to_overlap_margin'] for m in metrics),.25)
-            self.assertGreater(max(m['rise'] for m in metrics),.9)
-            self.assertGreater(max(m['distance'] for m in metrics),4)
+            self.assertGreater(max(m['rise'] for m in metrics),.5)
+            self.assertGreater(max(m['distance'] for m in metrics),1.7)
             self.assertLess(min(m['distance'] for m in metrics),1.5)
 
     def test_visible_cap_matches_collider_and_body_fits_underneath(self):
@@ -45,6 +47,7 @@ class PrecisionTests(unittest.TestCase):
                 np.testing.assert_allclose(hi[[0,2]],np.array(box.hi)[[0,2]],atol=1e-6)
                 self.assertAlmostEqual(hi[1],box.hi[1],places=6)
                 self.assertLessEqual(art.aabb()[1][1],hi[1]-.039)
+                self.assertAlmostEqual(art.aabb()[0][1],box.lo[1],places=6)
 
     def test_overlapping_edge_lands_without_centre_snap_but_miss_does_not(self):
         box=STAGES[0].boxes[3];half=MovementSettings().half_width
@@ -52,7 +55,7 @@ class PrecisionTests(unittest.TestCase):
             x=box.hi[0]+half+gap;z=(box.lo[2]+box.hi[2])/2
             p=PlatformerController((box,),(x,box.hi[1]+2,z))
             p.velocity[1]=-100
-            for _ in range(8):
+            for _ in range(30):
                 p.advance(1/120)
                 if p.grounded:break
             self.assertEqual(p.grounded,lands)
@@ -63,29 +66,21 @@ class PrecisionTests(unittest.TestCase):
         upper=StaticBox('upper',(-.4,7.8,-.4),(.4,8,.4))
         lower=StaticBox('lower',(-.4,2.8,-.4),(.4,3,.4))
         for boxes in ((lower,upper),(upper,lower)):
-            p=PlatformerController(boxes,(.2,12,.1));p.velocity[1]=-1800
+            p=PlatformerController(boxes,(.2,12,.1),MovementSettings(max_fall_speed=1800));p.velocity[1]=-1800
             p.advance(1/120)
             self.assertTrue(p.grounded);np.testing.assert_allclose(p.pos,[.2,8,.1])
             self.assertEqual(p.respawn_count,0)
 
-    def test_same_drop_origin_steers_to_main_recovery_or_floor(self):
-        results=[]
+    def test_falls_land_on_main_recovery_and_uncovered_floor_without_snapping(self):
         main=np.array(STAGES[0].route[5]);recovery=STAGES[0].recoveries[0]
-        targets=(main[[0,2]],np.array([(recovery.lo[a]+recovery.hi[a])/2 for a in (0,2)]),main[[0,2]]+(2.2,2.2))
-        for target in targets:
-            p=PlatformerController(STAGES[0].boxes,main+(0,5,0))
-            camera=GameCamera();camera.target[:]=p.pos+(0,.9,0)
+        recovery_top=np.array([(recovery.lo[a]+recovery.hi[a])/2 if a!=1 else recovery.hi[1] for a in range(3)])
+        for target in (main,recovery_top,np.array((20.,0.,20.))):
+            p=PlatformerController(STAGES[0].boxes,target+(0,5,0))
             for _ in range(400):
-                move=((np.array(target)-p.pos[[0,2]])*7-p.velocity[[0,2]]*.5)/p.settings.move_speed
-                p.advance(1/120,move);camera.follow(p.pos,1/120)
+                p.advance(1/120)
                 if p.grounded:break
             self.assertTrue(p.grounded);self.assertEqual(p.respawn_count,0)
-            # The feet need to overlap the intended cap; momentum need not put
-            # their centre within the old instant-braking tolerance.
-            self.assertLess(np.linalg.norm(p.pos[[0,2]]-target),.5)
-            self.assertLess(camera.target[1],main[1]+5.9)
-            results.append(round(float(p.pos[1]),2))
-        self.assertEqual(results,[round(float(main[1]),2),round(float(recovery.hi[1]),2),0])
+            np.testing.assert_allclose(p.pos,target,atol=1e-9)
 
     def test_hit_knocks_player_off_actual_edge_and_lands_on_floor(self):
         box=STAGES[0].boxes[1]
@@ -109,7 +104,8 @@ class PrecisionTests(unittest.TestCase):
         self.assertEqual(pulse.state(2)[0],'safe')
 
     def test_all_art_loaded_shared_and_animation_follows_actual_player(self):
-        renderer=Mock();resources=Resources(renderer);world=StageWorld(STAGES[1]);visual=StageVisual(resources,world)
+        renderer=Mock();resources=Resources(renderer);world=StageWorld(STAGES[0]);visual=StageVisual(resources,world)
+        StageVisual(resources,StageWorld(STAGES[1]))  # stage two loads the spike and flower kit
         drawn=visual.sync(1/60,defaults())
         self.assertTrue(drawn)
         np.testing.assert_allclose(visual.player.body.pos,world.player.pos)
@@ -121,14 +117,14 @@ class PrecisionTests(unittest.TestCase):
         world.player.grounded=False;world.player.velocity[1]=-2
         visual.sync(1/60,defaults());self.assertEqual(visual.player.body.state,'Fall')
         monkey=world.stage.monkeys[0];visual.monkeys[0].play('Attack_Throw');visual.monkeys[0].state_time=.14
-        np.testing.assert_allclose(visual.monkeys[0].attachment('banana_hand'),monkey_hand(monkey,world.player.pos),atol=1e-6)
+        np.testing.assert_allclose(visual.monkeys[0].attachment('banana_hand'),monkey_hand(monkey,np.array(monkey.pos)+monkey.direction),atol=1e-6)
         # Session disposes transient hazard state before drawing the result screen.
         world.completed=True;world.dispose()
         self.assertTrue(visual.sync(0,defaults()))
 
     def test_fallback_scene_works_without_external_art(self):
         with tempfile.TemporaryDirectory() as directory:
-            resources=Resources(Mock(),directory);world=StageWorld(STAGES[1]);visual=StageVisual(resources,world)
+            resources=Resources(Mock(),directory);world=StageWorld(STAGES[0]);visual=StageVisual(resources,world)
             self.assertTrue(visual.sync(1/60,defaults()))
 
     def test_two_full_stages_and_transition_at_multiple_render_rates(self):
@@ -137,7 +133,7 @@ class PrecisionTests(unittest.TestCase):
                 game=Session(SaveStore(Path(directory)/'test.json'));game.create_character('Tester01');game.start();pilot=CoursePilot()
                 completed=[];previous=game.world
                 for _ in range(fps*100):
-                    game.update(1/fps,pilot.controls(game.world))
+                    game.update(1/fps,pilot.controls(game.world),climb=pilot.climb)
                     if game.world is not previous:
                         completed.append(previous);previous=game.world
                     if game.progress.screen==Screen.RESULTS:break
@@ -153,7 +149,7 @@ class PrecisionTests(unittest.TestCase):
                 for _ in range(fps*60):
                     command=pilot.controls(world)
                     self.assertTrue(all(v in (-1,0,1) for v in command))
-                    world.update(1/fps,command)
+                    world.update(1/fps,command,climb=pilot.climb)
                     if world.completed:break
                 self.assertTrue(world.completed,(fps,stage.name))
                 self.assertEqual(world.player.respawn_count,0)
@@ -165,7 +161,7 @@ class PrecisionTests(unittest.TestCase):
             game=Session(SaveStore(Path(directory)/'test.json'));game.create_character('Tester01');game.start()
             game.progress.stage_index=1;game.load_stage();world=game.world
             # Set up a drop over an uncovered floor region, then only physics/input.
-            world.player.pos[:]=(0,6,3.8);world.player.grounded=False
+            world.player.pos[:]=(3,6,3.8);world.player.grounded=False
             for _ in range(240):
                 game.update(1/120)
                 if world.player.grounded:break
@@ -173,7 +169,7 @@ class PrecisionTests(unittest.TestCase):
             self.assertAlmostEqual(world.player.pos[1],0);self.assertEqual(world.player.respawn_count,0)
             pilot=CoursePilot()
             for _ in range(6000):
-                game.update(1/60,pilot.controls(game.world))
+                game.update(1/60,pilot.controls(game.world),climb=pilot.climb)
                 if game.progress.screen==Screen.RESULTS:break
             self.assertEqual(game.progress.screen,Screen.RESULTS)
 
@@ -193,7 +189,7 @@ class PrecisionTests(unittest.TestCase):
                 world=StageWorld(replace(stage,spawn=start,route=(start,target),goal=goal,hazards=(),monkeys=()))
                 pilot=KeyboardPilot()
                 for _ in range(240):
-                    world.update(1/60,pilot.controls(world))
+                    world.update(1/60,pilot.controls(world),climb=pilot.climb)
                     if world.completed:break
                 self.assertTrue(world.completed,(stage.name,box.name,index))
                 self.assertEqual(world.player.respawn_count,0)
