@@ -9,6 +9,8 @@ class StarterTests(unittest.TestCase):
         for body,look in [(a,{}),(b,dict(hair='silver',face='gentle',top='sky'))]:
             kit.appearance(body,dict(character=dict(appearance=look)))
             self.assertEqual(len(body.clothing),4)
+        self.assertIsNot(a.clothing[0].model,b.clothing[0].model)
+        kit.appearance(b,dict(character=dict(appearance={})))
         self.assertIs(a.clothing[0].model,b.clothing[0].model)
         self.assertIsNot(a.material_textures,b.material_textures)
         for state in ('Idle','Walk','Jump','Fall','Land'):
@@ -24,7 +26,9 @@ class StarterTests(unittest.TestCase):
             for shoes in ('brown','blue','boots'):
                 kit.appearance(a,dict(character=dict(appearance=dict(hair=hair,shoes=shoes))))
                 self.assertEqual(len(a.clothing),4)
-        self.assertEqual(len(kit.starter.models),6)
+        self.assertEqual(len(kit.starter.models),7)
         for model,meta in kit.starter.models.values():
-            self.assertLess(meta['triangles'],500)
+            self.assertLess(meta['triangles'],2000)
             self.assertTrue(all(m.get('nearest') for m in model.materials))
+        for name in ('hair_short','hair_bob','hair_wave'):
+            self.assertEqual(set(kit.starter.models[name][1]['bindings'].values()),{'HairSocket'})

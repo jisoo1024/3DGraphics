@@ -4,5 +4,7 @@
     "BottomLeft": "LeftLegJoint",
     "BottomRight": "RightLegJoint"
   },
-  "triangles": 88
+  "triangles": 104,
+  "voxel_grid": 0.02,
+  "draw_calls": 2
 }

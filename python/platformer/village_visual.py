@@ -83,10 +83,11 @@ class VillageVisual:
         for i, (x, y, z) in enumerate(((-3, 2.6, -6), (3, 3.1, -6), (-7, 5.8, -4), (6, 5.8, -4), (-2, 1.7, 2), (2, 1.9, 2))):
             light = resources.instance('fairy_light', (.1, .1, .1), '#d0f6df' if i % 2 else '#d5cbff', (x, y, z))
             self.lights.append((light, np.array((x, y, z))))
+        self.static_draw = resources.batch_static(self.static)
         self.player = PlayerVisual(resources, world.player.settings)
 
     def sync(self, dt, profile):
-        drawn = list(self.static)
+        drawn = list(self.static_draw)
         for npc in self.residents:
             if hasattr(npc, 'update'):
                 npc.update(dt)

@@ -3,9 +3,9 @@
   "bindings": {
     "TopTorso": "TorsoJoint",
     "TopLeftSleeve": "LeftArmJoint",
-    "TopRightSleeve": "RightArmJoint",
-    "ShirtPlacket": "TorsoJoint",
-    "ShirtCollar": "TorsoJoint"
+    "TopRightSleeve": "RightArmJoint"
   },
-  "triangles": 204
+  "triangles": 400,
+  "voxel_grid": 0.02,
+  "draw_calls": 3
 }

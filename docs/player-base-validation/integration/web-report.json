@@ -8,7 +8,7 @@
     "RightLeg",
     "Torso"
   ],
-  "triangles": 376,
+  "triangles": 1140,
   "sockets": true,
   "colliderMesh": false,
   "nearest": true,

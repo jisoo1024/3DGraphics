@@ -3,6 +3,7 @@
   "directory": "assets/models/character_items/starter",
   "models": [
     "hair_short",
+    "hair_bob",
     "hair_wave",
     "top",
     "bottom",
@@ -16,7 +17,7 @@
       "light": "#9a6846"
     },
     "silver": {
-      "model": "hair_short",
+      "model": "hair_bob",
       "color": "#9eafc2",
       "light": "#d8e1ed"
     },
@@ -27,7 +28,7 @@
     }
   },
   "top": {
-    "forest": "#53818a",
+    "forest": "#9bcbb6",
     "sky": "#82c7ec",
     "rose": "#df95ac"
   },

@@ -519,7 +519,11 @@ Blender MCP의 `execute_blender_code`로 실행하며, 출력 경로나 이름�
 `finalize_forest_assets.py`, `repair_banana_export.py`, `pointify_hazards.py`는 이번 제작 중 수정 내역을
 재현하는 보조 스크립트이며, 현재 완성본에 다시 실행할 필요가 없습니다.
 
-## 10. 현재 메인 게임: 정밀 숲 점프맵
+## 10. 현재 메인 게임: 분기형 숲 점프맵
+
+2026-12-03 맵 확장: [경로·검증 문서](docs/course-routes.md),
+[전체 경로도](docs/course-routes-validation/route-plan.png),
+[실제 게임의 끊어진 다리](docs/course-routes-validation/python-stage1-gap.png).
 
 이제 `python -m platformer`로 실행하는 실제 게임에 Player, Lupin, Banana, Rope_Segment,
 주기형 Spear/Fixed_Spike, Portal, Goal_Flowers와 배경 덩굴을 연결했습니다.
@@ -528,8 +532,13 @@ Blender MCP의 `execute_blender_code`로 실행하며, 출력 경로나 이름�
 보이는 윗면과 물리 AABB의 X/Z 범위가 같으며, 장식 돌출부를 보고 착지 범위를 오판하지 않습니다.
 Player의 대기 자세 가로 실루엣은 충돌 폭 0.64에 맞춰졌습니다.
 
-두 코스 모두 일반 발판 12개, 정상 발판, 하단 재도전 발판 3개, 최하단 바닥으로 구성됩니다.
-일반 발판 윗면은 캐릭터 발 충돌 폭·깊이의 1.1배인 0.704 × 0.704입니다.
+두 코스 모두 52×52m 바닥 위 중앙 갈림길에서 동·서·남·북 네 경로로 출발합니다.
+경로는 높이를 올리며 중앙의 상단 합류 지점으로 돌아온 뒤 정상으로 이어집니다.
+각 방향에 끊어진 다리가 하나씩 있으며, 하단 재도전 발판 3개와 최하단 바닥도 유지합니다.
+일반 발판 윗면은 캐릭터 발 충돌 폭·깊이의 2.2배인 1.408 × 1.408m입니다.
+중앙 갈림길·상단 합류 지점은 2×2m입니다. 다리 양끝은 방향에 맞춰 회전한 1.6×1.8m이며
+사이에 실제 충돌면이 없는 2.4m 구간을 둡니다.
+걷기만 하면 아래 바닥으로 떨어지고 점프해야 건널 수 있습니다.
 넓은 하단 발판에서는 일부 높이를 잃고 재도전하며, 다른 경로로 떨어지면 최하단까지 내려갑니다.
 하단 발판에서 정상 경로로 돌아갈 수 있는 위치는 `Stage.rejoin_indices`에 기록했습니다.
 이 값은 검증용 입력 파일럿이 사용하는 경로 정보이며 실제 플레이어 위치를 보정하지 않습니다.
@@ -538,7 +547,9 @@ Player의 대기 자세 가로 실루엣은 충돌 폭 0.64에 맞춰졌습니�
 착지 높이에 따른 하강 시각은 `(jump_speed + sqrt(jump_speed**2 - 2*gravity*rise))/gravity`이며
 `stages.jump_metrics()`는 지상 첫 틱·공중 가속을 반영하며 기본값은 정지 출발입니다.
 달리기 출발은 `initial_speed=4.5`, 가장자리 이동 거리는 `takeoff_distance`로 명시합니다.
-약 4.65m의 긴 점프는 가장자리에서 출발해야 합니다. 짧은 점프는 반대 방향 입력으로 제동합니다.
+분기 구간의 발판 중심 간격은 약 3.4~5.4m입니다. 긴 점프는 가장자리에서 출발하고,
+착지 전에는 반대 방향 입력으로 제동합니다. 중간 발판을 건너뛰는 정상 방향 지름길은
+최대 이동 속도와 점프 체공 시간으로도 도달할 수 없는 간격으로 배치했습니다.
 착지는 발 충돌 상자와 발판이 실제로 겹칠 때만
 발생하며, X/Z를 발판 중앙으로 옮기지 않습니다. 120Hz swept 축 충돌이 먼저 닿는 윗면을 선택합니다.
 
@@ -572,6 +583,7 @@ cd C:\Users\jisoo\project\3DGraphics\python
 - `resources.py`, `visuals.py`: 정확한 착지 윗면과 에셋 배치·동작 연결.
 
 `test_precision.py`는 가장자리 겹침/미스, 빠른 낙하의 첫 충돌, 같은 출발점에서 조종에 따른
-8.1m 발판·8.15m 재도전 발판·0m 바닥 착지, 피격 후 낙하, 바닥에서 재등반,
+주 경로 발판·재도전 발판·0m 바닥 착지, 피격 후 낙하, 바닥에서 재등반,
 하단 발판 6곳의 경로 합류, 두 스테이지 전환과 30·60·120fps 키보드 입력 클리어를 검증합니다.
-검증 캡처와 실행 결과는 `docs/precision-validation/`에 저장됩니다.
+맵 확장 검증은 `test_routes.py`, 웹 `tests/routes.test.js`와 `tests/routes.mjs`를 사용합니다.
+최신 캡처와 실행 결과는 `docs/course-routes-validation/`, 이전 정밀 맵 기록은 `docs/precision-validation/`에 있습니다.

@@ -7,6 +7,9 @@ import logging
 import numpy as np
 import pygame
 from OpenGL.GL import *  # noqa: F401,F403
+# Indexed draws always use an uploaded EBO and a scalar byte offset. The raw
+# entry point avoids PyOpenGL's client-side index-array conversion on each draw.
+from OpenGL.raw.GL.VERSION.GL_1_1 import glDrawElements
 
 from camera import look_at, ortho
 
@@ -20,12 +23,15 @@ layout(location=1) in vec3 a_normal;
 layout(location=2) in vec2 a_uv;
 layout(location=3) in vec4 a_joints;
 layout(location=4) in vec4 a_weights;
+layout(location=5) in vec4 a_color;
 uniform mat4 u_model, u_view, u_proj, u_light_vp;
 uniform mat4 u_joints[%d];
 uniform bool u_skinned;
+uniform bool u_vertex_color;
 out vec3 v_world, v_normal;
 out vec2 v_uv;
 out vec4 v_light;
+out vec4 v_color;
 void main() {
     mat4 skin = mat4(1.0);
     if (u_skinned) {
@@ -37,6 +43,7 @@ void main() {
     v_world = w.xyz;
     v_normal = mat3(transpose(inverse(m))) * a_normal;
     v_uv = a_uv;
+    v_color = u_vertex_color ? a_color : vec4(1.0);
     v_light = u_light_vp * w;
     gl_Position = u_proj * u_view * w;
 }
@@ -47,6 +54,7 @@ FS = """
 in vec3 v_world, v_normal;
 in vec2 v_uv;
 in vec4 v_light;
+in vec4 v_color;
 uniform sampler2D u_tex;
 uniform sampler2DShadow u_shadow;
 uniform vec4 u_color;
@@ -72,7 +80,7 @@ float shadow_factor(vec3 n) {
 
 void main() {
     vec4 tex = texture(u_tex, v_uv);
-    vec3 albedo = pow(tex.rgb, vec3(2.2)) * u_color.rgb;   // sRGB texture -> linear
+    vec3 albedo = pow(tex.rgb, vec3(2.2)) * u_color.rgb * v_color.rgb;
     vec3 n = normalize(v_normal);
     vec3 l = -u_sun_dir;
     vec3 v = normalize(u_eye - v_world);
@@ -245,6 +253,12 @@ class Renderer:
                     off += size * 4
                 glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo)
                 glBufferData(GL_ELEMENT_ARRAY_BUFFER, pr.indices.nbytes, pr.indices, GL_STATIC_DRAW)
+                if hasattr(pr,'vertex_colors'):
+                    colors=glGenBuffers(1)
+                    glBindBuffer(GL_ARRAY_BUFFER,colors)
+                    glBufferData(GL_ARRAY_BUFFER,pr.vertex_colors.nbytes,pr.vertex_colors,GL_STATIC_DRAW)
+                    glEnableVertexAttribArray(5)
+                    glVertexAttribPointer(5,4,GL_FLOAT,GL_FALSE,16,ctypes.c_void_p(0))
                 glBindVertexArray(0)
                 mat = model.materials[pr.material]
                 pr.gpu = {"vao": vao, "count": len(pr.indices), "tex": self.texture(mat["image"], mat.get('nearest', False)),
@@ -280,31 +294,52 @@ class Renderer:
         up = (0, 0, 1) if abs(self.sun_dir[1]) > 0.99 else (0, 1, 0)
         return ortho(-extent, extent, -extent, extent, 1.0, 140.0) @ look_at(eye, c, up)
 
-    def _draw_instances(self, prog, instances, selected=None):
+    def _draw_instances(self, prog, instances, selected=None, view_proj=None):
         for inst in instances:
             if prog is self.main:
                 prog.vec3("u_highlight", (0.9, 0.7, 0.1) if inst is selected else (0, 0, 0))
             m = inst.model
             world = inst.node_world()
             base = inst.matrix()
+            if view_proj is not None and not hasattr(m,'cull_corners') and hasattr(inst,'animated_bounds'):
+                low,high=inst.animated_bounds()
+                corners=np.array([[x,y,z,1] for x in (low[0],high[0]) for y in (low[1],high[1]) for z in (low[2],high[2])])
+                clip=corners @ (view_proj @ base).T
+                w=clip[:,3:4]
+                if np.any(np.all(clip[:,:3]<-w-1e-5,axis=0)|np.all(clip[:,:3]>w+1e-5,axis=0)):continue
+            visible = None
+            if view_proj is not None and hasattr(m,'cull_corners'):
+                clip = m.cull_corners @ (view_proj @ base).T
+                w = clip[:,:,3:4]
+                visible = ~np.any(np.all(clip[:,:,:3] < -w-1e-6,axis=1) |
+                                  np.all(clip[:,:,:3] > w+1e-6,axis=1),axis=1)
+            if hasattr(m,'cull_corners'):
+                prog.i('u_skinned',0)
+                prog.mat4('u_model',base)
+            textures = getattr(inst,'material_textures',{})
+            palette = getattr(inst,'material_tints',{})
+            instance_tint = getattr(inst,'tint',None)
             for i, node in enumerate(m.nodes):
                 if node["mesh"] is None:
                     continue
+                if visible is not None and not visible[i]:continue
                 if node["skin"] is not None:
                     prog.i("u_skinned", 1)
                     prog.mat4_array("u_joints", m.joint_matrices(node["skin"], world))
                     prog.mat4("u_model", base)          # glTF: skinned mesh ignores its node transform
-                else:
+                elif not hasattr(m,'cull_corners'):
                     prog.i("u_skinned", 0)
                     prog.mat4("u_model", base @ world[i])
                 for pr in m.meshes[node["mesh"]]:
                     g = pr.gpu
                     if prog is self.main:
-                        textures = getattr(inst, 'material_textures', {})
+                        prog.i('u_vertex_color',int(hasattr(pr,'vertex_colors')))
                         glBindTexture(GL_TEXTURE_2D, textures.get((node['name'],pr.material), g["tex"]))
-                        palette = getattr(inst, 'material_tints', {})
-                        tint = palette.get((node['name'], pr.material), palette.get(pr.material, np.ones(4)))
-                        prog.vec4("u_color", g["color"] * getattr(inst, "tint", np.ones(4)) * tint)
+                        tint = palette.get((node['name'],pr.material),palette.get(pr.material))
+                        color = g['color']
+                        if instance_tint is not None:color=color*instance_tint
+                        if tint is not None:color=color*tint
+                        prog.vec4("u_color",color)
                         prog.f("u_metallic", g.get("metallic", 0) if self.materials_enabled else 0)
                         prog.f("u_roughness", g.get("roughness", 0.45) if self.materials_enabled else 80 / 124)
                     glBindVertexArray(g["vao"])
@@ -326,7 +361,7 @@ class Renderer:
         p.mat4("u_proj", np.eye(4))
         p.mat4("u_light_vp", np.eye(4))
         if self.shadows_enabled:
-            self._draw_instances(p, instances)
+            self._draw_instances(p, instances, view_proj=light_vp)
         glDisable(GL_POLYGON_OFFSET_FILL)
         glEnable(GL_CULL_FACE)
         glBindFramebuffer(GL_FRAMEBUFFER, 0)
@@ -358,7 +393,7 @@ class Renderer:
         glActiveTexture(GL_TEXTURE1)
         glBindTexture(GL_TEXTURE_2D, self.shadow_tex)
         glActiveTexture(GL_TEXTURE0)
-        self._draw_instances(p, instances, selected)
+        self._draw_instances(p, instances, selected, proj @ view)
 
     def begin_inset(self, x, y, w, h, border=3, border_color=(0.12, 0.16, 0.14)):
         """Start drawing into a small rectangle of the window (pixels, origin bottom-left).

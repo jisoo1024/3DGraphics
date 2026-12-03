@@ -148,6 +148,19 @@ class Resources:
         scale, origin = placement(box, data)
         return LandingInstance(self.models[role], scale, origin)
 
+    def batch_static(self, instances):
+        """Cache immutable props across restarts; keep dynamic actors separate."""
+        if not instances:return []
+        from .static_batch import StaticSceneBatch
+        if not hasattr(self,'scene_batches'):self.scene_batches={}
+        key=tuple((id(i.model),i.matrix().tobytes(),getattr(i,'state',None),getattr(i,'state_time',0),
+                   np.asarray(getattr(i,'tint',()),dtype=np.float32).tobytes(),
+                   tuple(sorted((repr(k),np.asarray(v,dtype=np.float32).tobytes())
+                                for k,v in getattr(i,'material_tints',{}).items()))) for i in instances)
+        if key not in self.scene_batches:
+            batch=StaticSceneBatch(instances);self.renderer.upload(batch);self.scene_batches[key]=batch
+        return [Instance(self.scene_batches[key])]
+
     def batch_floor(self, pieces):
         if len(pieces) <= 2:return pieces  # existing missing-resource fallback
         key = tuple((tuple(p.pos), tuple(p.fit)) for p in pieces[:-1])

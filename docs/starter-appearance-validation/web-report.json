@@ -7,19 +7,21 @@
       "bottom": "navy",
       "shoes": "brown"
     },
-    "outfit": 20,
-    "face": "1d9ceb85-fe25-4631-8c43-b0a2fb9b0171",
+    "outfit": 8,
+    "face": "fa571069-ddc7-4844-854c-cbd5840d8656",
     "hairColor": [
       0.13843161503245183,
       0.05448027644244237,
       0.028426039504420793
     ],
     "shirtColor": [
-      0.08650046203654976,
-      0.2195261997292692,
-      0.25415209433082675
+      0.3277780980779124,
+      0.597201788384906,
+      0.46778379612241566
     ],
     "binding": true,
+    "hairSocket": "HairSocket",
+    "triangles": 1454,
     "nearest": true
   },
   {
@@ -30,8 +32,8 @@
       "bottom": "sand",
       "shoes": "blue"
     },
-    "outfit": 20,
-    "face": "804d6cca-b21b-40ad-ae60-8523951f78d3",
+    "outfit": 8,
+    "face": "0b540bc6-e1d3-4cab-883f-61e7c72f3c0b",
     "hairColor": [
       0.3419144249221652,
       0.42869049665977965,
@@ -43,6 +45,8 @@
       0.8387990117728559
     ],
     "binding": true,
+    "hairSocket": "HairSocket",
+    "triangles": 1502,
     "nearest": true
   },
   {
@@ -53,8 +57,8 @@
       "bottom": "navy",
       "shoes": "boots"
     },
-    "outfit": 20,
-    "face": "1d9ceb85-fe25-4631-8c43-b0a2fb9b0171",
+    "outfit": 8,
+    "face": "fa571069-ddc7-4844-854c-cbd5840d8656",
     "hairColor": [
       0.1912016827438202,
       0.08021982031668481,
@@ -66,6 +70,8 @@
       0.4125426134912693
     ],
     "binding": true,
+    "hairSocket": "HairSocket",
+    "triangles": 1532,
     "nearest": true
   }
 ]

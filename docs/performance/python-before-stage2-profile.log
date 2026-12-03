@@ -1,0 +1,43 @@
+         3802547 function calls in 9.438 seconds
+
+   Ordered by: cumulative time
+   List reduced from 235 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       30    0.771    0.026    9.438    0.315 benchmark.py:87(frame)
+       30    0.013    0.000    8.071    0.269 renderer.py:314(render)
+       60    1.575    0.026    8.018    0.134 renderer.py:283(_draw_instances)
+       30    0.002    0.000    5.354    0.178 renderer.py:341(_scene_pass)
+   106340    0.163    0.000    3.640    0.000 latebind.py:35(__call__)
+    80906    0.118    0.000    2.366    0.000 benchmark.py:85(counted)
+    80906    1.057    0.000    2.139    0.000 wrapper.py:965(wrapperCall)
+    25074    0.101    0.000    1.593    0.000 renderer.py:143(mat4)
+    25074    0.405    0.000    1.295    0.000 wrapper.py:782(wrapperCall)
+   531190    0.351    0.000    1.028    0.000 wrapper.py:506(calculate_pyArgs)
+   106340    0.195    0.000    0.639    0.000 arraydatatype.py:133(from_param)
+       30    0.001    0.000    0.468    0.016 ui.py:103(draw)
+    40453    0.382    0.000    0.463    0.000 renderer.py:153(vec4)
+   106010    0.176    0.000    0.454    0.000 arraydatatype.py:169(asArray)
+    80906    0.336    0.000    0.452    0.000 numeric.py:170(ones)
+   387659    0.441    0.000    0.441    0.000 error.py:208(glCheckError)
+    80906    0.150    0.000    0.421    0.000 arrayhelpers.py:62(__call__)
+    80936    0.258    0.000    0.373    0.000 renderer.py:159(f)
+   212350    0.257    0.000    0.352    0.000 arraydatatype.py:36(__call__)
+       30    0.048    0.002    0.300    0.010 ui.py:409(upload)
+     3540    0.107    0.000    0.276    0.000 resources.py:36(matrix)
+    25404    0.093    0.000    0.253    0.000 numpymodule.py:209(from_param)
+    25074    0.035    0.000    0.218    0.000 converters.py:156(__call__)
+   426015    0.207    0.000    0.207    0.000 {method 'get' of 'dict' objects}
+       30    0.206    0.007    0.206    0.007 {built-in method pygame.image.tobytes}
+    25014    0.129    0.000    0.183    0.000 renderer.py:156(i)
+   126360    0.125    0.000    0.175    0.000 wrapper.py:542(calculate_cArgs)
+    25404    0.160    0.000    0.160    0.000 numpymodule.py:40(dataPointer)
+       30    0.007    0.000    0.148    0.005 ui.py:145(draw_hud)
+    20094    0.133    0.000    0.145    0.000 scene.py:43(matrix)
+    32393    0.143    0.000    0.143    0.000 {built-in method numpy.asarray}
+      916    0.027    0.000    0.124    0.000 forest_assets.py:65(node_world)
+    11997    0.094    0.000    0.119    0.000 renderer.py:150(vec3)
+   183474    0.114    0.000    0.114    0.000 renderer.py:138(u)
+    81026    0.090    0.000    0.090    0.000 {built-in method numpy.empty}
+
+

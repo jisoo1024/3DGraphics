@@ -33,7 +33,11 @@ class CoursePilot:
         if self.jumping:
             if p.grounded:
                 p.set_jump_held(False);self.jumping=False
-                if abs(p.pos[1]-route[self.index][1])<.05:
+                support=self.support(world)
+                target=np.array(route[self.index])
+                on_target=(support is not None and abs(support.hi[1]-target[1])<.05
+                           and all(support.lo[a]-.01<=target[a]<=support.hi[a]+.01 for a in (0,2)))
+                if on_target:
                     self.visited.append(self.index);self.index+=1
                 else:self.index=next((i for i,t in enumerate(route) if t[1]>p.pos[1]+.15),1)
             else:return self.air_controls(p,np.array(route[self.index]))

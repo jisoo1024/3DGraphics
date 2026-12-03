@@ -1,0 +1,43 @@
+         1129858 function calls in 2.989 seconds
+
+   Ordered by: cumulative time
+   List reduced from 238 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       30    0.166    0.006    2.989    0.100 benchmark.py:87(frame)
+       30    0.010    0.000    2.306    0.077 renderer.py:325(render)
+       60    0.387    0.006    2.260    0.038 renderer.py:283(_draw_instances)
+       30    0.003    0.000    1.316    0.044 renderer.py:352(_scene_pass)
+    36141    0.059    0.000    1.205    0.000 latebind.py:35(__call__)
+    31136    0.047    0.000    0.918    0.000 benchmark.py:85(counted)
+    31136    0.419    0.000    0.825    0.000 wrapper.py:965(wrapperCall)
+       30    0.014    0.000    0.428    0.014 ui.py:104(draw)
+     4674    0.029    0.000    0.375    0.000 renderer.py:143(mat4)
+   180050    0.127    0.000    0.350    0.000 wrapper.py:506(calculate_pyArgs)
+     4674    0.083    0.000    0.295    0.000 wrapper.py:782(wrapperCall)
+       30    0.035    0.001    0.268    0.009 ui.py:410(upload)
+       30    0.184    0.006    0.184    0.006 {built-in method pygame.image.tobytes}
+    36141    0.062    0.000    0.182    0.000 arraydatatype.py:133(from_param)
+    14083    0.144    0.000    0.164    0.000 renderer.py:153(vec4)
+    35811    0.066    0.000    0.157    0.000 arraydatatype.py:169(asArray)
+    31136    0.045    0.000    0.150    0.000 arrayhelpers.py:62(__call__)
+   130145    0.141    0.000    0.141    0.000 error.py:208(glCheckError)
+      496    0.033    0.000    0.136    0.000 forest_assets.py:65(node_world)
+    28196    0.096    0.000    0.134    0.000 renderer.py:159(f)
+       30    0.009    0.000    0.129    0.004 ui.py:146(draw_hud)
+    71952    0.071    0.000    0.103    0.000 arraydatatype.py:36(__call__)
+   153785    0.077    0.000    0.077    0.000 {method 'get' of 'dict' objects}
+     5005    0.020    0.000    0.067    0.000 numpymodule.py:209(from_param)
+      972    0.007    0.000    0.063    0.000 hud.py:215(text)
+     4674    0.006    0.000    0.058    0.000 converters.py:156(__call__)
+       90    0.010    0.000    0.055    0.001 gltf.py:223(world_matrices)
+      906    0.052    0.000    0.052    0.000 {method 'size' of 'pygame.font.Font' objects}
+       30    0.000    0.000    0.051    0.002 session.py:170(update)
+       30    0.001    0.000    0.050    0.002 world.py:119(update)
+       60    0.001    0.000    0.050    0.001 world.py:128(fixed_update)
+      696    0.003    0.000    0.048    0.000 hud.py:206(fit)
+     5005    0.047    0.000    0.047    0.000 numpymodule.py:40(dataPointer)
+    24360    0.030    0.000    0.045    0.000 wrapper.py:542(calculate_cArgs)
+     1200    0.016    0.000    0.045    0.000 gltf.py:33(trs_matrix)
+
+

@@ -1,48 +1,48 @@
 {
   "Head": {
-    "vertices": 40,
-    "quads": 38,
-    "triangles": 76,
+    "vertices": 434,
+    "quads": 330,
+    "triangles": 660,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true
   },
   "Torso": {
-    "vertices": 32,
-    "quads": 30,
-    "triangles": 60,
+    "vertices": 96,
+    "quads": 72,
+    "triangles": 144,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true
   },
   "LeftArm": {
-    "vertices": 32,
-    "quads": 30,
-    "triangles": 60,
+    "vertices": 60,
+    "quads": 50,
+    "triangles": 100,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true
   },
   "RightArm": {
-    "vertices": 32,
-    "quads": 30,
-    "triangles": 60,
+    "vertices": 60,
+    "quads": 50,
+    "triangles": 100,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true
   },
   "LeftLeg": {
-    "vertices": 32,
-    "quads": 30,
-    "triangles": 60,
+    "vertices": 44,
+    "quads": 34,
+    "triangles": 68,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true
   },
   "RightLeg": {
-    "vertices": 32,
-    "quads": 30,
-    "triangles": 60,
+    "vertices": 44,
+    "quads": 34,
+    "triangles": 68,
     "duplicate_vertices": 0,
     "flat": true,
     "all_quads": true

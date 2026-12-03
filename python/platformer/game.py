@@ -58,6 +58,7 @@ def run(args):
     clock = pygame.time.Clock()
     running, debug = True, args.debug
     frames, scene_key, previous_screen = 0, None, None
+    camera_world = None
     creation_camera = False
     pilot = KeyboardPilot() if args.autoplay else None
     if args.play or pilot:
@@ -157,7 +158,7 @@ def run(args):
             desired_world = session.world if session.world is not None else preview
             if desired_world is not view_world:
                 view_world = desired_world
-                if view_world is not preview:run_worlds.append(view_world)
+                if captures and view_world is not preview:run_worlds.append(view_world)
                 visual = VillageVisual(resources, view_world) if view_world.stage.kind == 'town' else StageVisual(resources, view_world)
                 camera.target[:] = view_world.player.pos + (0, 0.9, 0)
                 camera.yaw = 0
@@ -171,7 +172,9 @@ def run(args):
             view_world.events.clear()
             # Thin floating steps must not collapse the orbit arm during a jump.
             # Floors and tall solid walls still block the camera.
-            camera.boxes = tuple(b for b in view_world.stage.boxes if b.hi[1]-b.lo[1]>.6)
+            if camera_world is not view_world:
+                camera.boxes = tuple(b for b in view_world.stage.boxes if b.hi[1]-b.lo[1]>.6)
+                camera_world = view_world
             if screen in WORLD_SCREENS:
                 camera.follow(view_world.player.pos, dt, height=0.9)
             elif screen == Screen.CREATE:

@@ -1,0 +1,43 @@
+         291320 function calls in 1.441 seconds
+
+   Ordered by: cumulative time
+   List reduced from 189 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       30    0.138    0.005    1.441    0.048 benchmark.py:87(frame)
+       30    0.009    0.000    0.735    0.024 renderer.py:349(render)
+       60    0.141    0.002    0.692    0.012 renderer.py:297(_draw_instances)
+       30    0.014    0.000    0.526    0.018 ui.py:104(draw)
+       30    0.007    0.000    0.349    0.012 town_ui.py:156(draw_creation)
+       30    0.002    0.000    0.320    0.011 renderer.py:376(_scene_pass)
+     3180    0.234    0.000    0.234    0.000 {method 'size' of 'pygame.font.Font' objects}
+       90    0.007    0.000    0.210    0.002 town_ui.py:119(wrapped)
+      720    0.031    0.000    0.164    0.000 forest_assets.py:65(node_world)
+       30    0.132    0.004    0.158    0.005 ui.py:410(upload)
+     2674    0.005    0.000    0.144    0.000 latebind.py:35(__call__)
+     2340    0.010    0.000    0.144    0.000 renderer.py:151(mat4)
+     2340    0.037    0.000    0.118    0.000 wrapper.py:782(wrapperCall)
+      120    0.025    0.000    0.089    0.001 gltf.py:223(world_matrices)
+     6090    0.056    0.000    0.082    0.000 benchmark.py:85(counted)
+     1050    0.006    0.000    0.075    0.000 hud.py:215(text)
+     1920    0.066    0.000    0.066    0.000 {method 'blit' of 'pygame.surface.Surface' objects}
+     1350    0.038    0.000    0.063    0.000 gltf.py:33(trs_matrix)
+      900    0.003    0.000    0.060    0.000 hud.py:206(fit)
+     8764    0.015    0.000    0.053    0.000 arraydatatype.py:133(from_param)
+      120    0.025    0.000    0.037    0.000 forest_assets.py:97(_bounds_for_pose)
+    12730    0.011    0.000    0.035    0.000 wrapper.py:506(calculate_pyArgs)
+    33174    0.034    0.000    0.034    0.000 error.py:208(glCheckError)
+      840    0.004    0.000    0.030    0.000 hud.py:229(panel)
+     5070    0.022    0.000    0.030    0.000 renderer.py:164(i)
+     2790    0.025    0.000    0.028    0.000 renderer.py:161(vec4)
+      240    0.001    0.000    0.026    0.000 forest_assets.py:107(animated_bounds)
+       60    0.004    0.000    0.026    0.000 camera.py:26(look_at)
+     2674    0.007    0.000    0.025    0.000 numpymodule.py:209(from_param)
+     5610    0.017    0.000    0.024    0.000 renderer.py:167(f)
+    12690    0.013    0.000    0.023    0.000 wrapper.py:542(calculate_cArgs)
+     2340    0.003    0.000    0.022    0.000 converters.py:156(__call__)
+      480    0.009    0.000    0.020    0.000 forest_assets.py:41(matrix)
+      330    0.004    0.000    0.020    0.000 wrapper.py:758(wrapperCall)
+     2344    0.006    0.000    0.020    0.000 arraydatatype.py:169(asArray)
+
+

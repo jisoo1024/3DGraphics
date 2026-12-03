@@ -1,0 +1,58 @@
+{
+  "player_base": {
+    "meshes": 6,
+    "triangles": 1140,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "hair_short": {
+    "meshes": 1,
+    "triangles": 814,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "hair_bob": {
+    "meshes": 1,
+    "triangles": 862,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "hair_wave": {
+    "meshes": 1,
+    "triangles": 892,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "top": {
+    "meshes": 3,
+    "triangles": 400,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "bottom": {
+    "meshes": 2,
+    "triangles": 104,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "shoes": {
+    "meshes": 2,
+    "triangles": 136,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  },
+  "boots": {
+    "meshes": 2,
+    "triangles": 136,
+    "flat": true,
+    "modifiers": 0,
+    "nearest_and_packed": true
+  }
+}

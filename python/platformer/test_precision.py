@@ -21,20 +21,18 @@ from .world import StageWorld, monkey_hand
 
 
 class PrecisionTests(unittest.TestCase):
-    def test_regular_tops_are_foot_sized_and_hard_jumps_have_margin(self):
-        width=MovementSettings().half_width*2
+    def test_spaced_route_platforms_and_jumps_have_margin(self):
         for stage in STAGES:
             for box in stage.boxes:
                 if box.name.isdecimal():
                     size=np.array(box.hi)-box.lo
-                    np.testing.assert_allclose(size[[0,2]],[width*1.1,width*1.1])
+                    np.testing.assert_allclose(size[[0,2]],[PLATFORM_WIDTH,PLATFORM_WIDTH])
             # These are running-takeoff margins; rest-start reach is smaller.
-            metrics=[jump_metrics(a,b,initial_speed=MovementSettings().move_speed)
+            metrics=[jump_metrics(a,b,initial_speed=MovementSettings().move_speed,takeoff_distance=.9)
                      for a,b in zip(stage.route,stage.route[1:])]
-            self.assertGreater(min(m['edge_to_overlap_margin'] for m in metrics),.12)
-            self.assertLess(min(m['edge_to_overlap_margin'] for m in metrics),.25)
-            self.assertGreater(max(m['rise'] for m in metrics),1.2)
-            self.assertGreater(max(m['distance'] for m in metrics),4.6)
+            self.assertGreater(min(m['edge_to_overlap_margin'] for m in metrics),.25)
+            self.assertGreater(max(m['rise'] for m in metrics),.9)
+            self.assertGreater(max(m['distance'] for m in metrics),4)
             self.assertLess(min(m['distance'] for m in metrics),1.5)
 
     def test_visible_cap_matches_collider_and_body_fits_underneath(self):
@@ -72,8 +70,10 @@ class PrecisionTests(unittest.TestCase):
 
     def test_same_drop_origin_steers_to_main_recovery_or_floor(self):
         results=[]
-        for target in ((2.5,-2.7),(-3.6,-.4),(0,4)):
-            p=PlatformerController(STAGES[0].boxes,(0,15,-1))
+        main=np.array(STAGES[0].route[5]);recovery=STAGES[0].recoveries[0]
+        targets=(main[[0,2]],np.array([(recovery.lo[a]+recovery.hi[a])/2 for a in (0,2)]),main[[0,2]]+(2.2,2.2))
+        for target in targets:
+            p=PlatformerController(STAGES[0].boxes,main+(0,5,0))
             camera=GameCamera();camera.target[:]=p.pos+(0,.9,0)
             for _ in range(400):
                 move=((np.array(target)-p.pos[[0,2]])*7-p.velocity[[0,2]]*.5)/p.settings.move_speed
@@ -83,9 +83,9 @@ class PrecisionTests(unittest.TestCase):
             # The feet need to overlap the intended cap; momentum need not put
             # their centre within the old instant-braking tolerance.
             self.assertLess(np.linalg.norm(p.pos[[0,2]]-target),.5)
-            self.assertLess(camera.target[1],15)
+            self.assertLess(camera.target[1],main[1]+5.9)
             results.append(round(float(p.pos[1]),2))
-        self.assertEqual(results,[8.1,8.15,0])
+        self.assertEqual(results,[round(float(main[1]),2),round(float(recovery.hi[1]),2),0])
 
     def test_hit_knocks_player_off_actual_edge_and_lands_on_floor(self):
         box=STAGES[0].boxes[1]
@@ -178,7 +178,7 @@ class PrecisionTests(unittest.TestCase):
             self.assertEqual(game.progress.screen,Screen.RESULTS)
 
     def test_only_complete_map_escape_uses_current_bottom_spawn(self):
-        world=StageWorld(STAGES[1]);world.player.pos[:]=(12,6,0)
+        world=StageWorld(STAGES[1]);world.player.pos[:]=(world.stage.boxes[0].hi[0]+5,6,0)
         world.update(1/120)
         self.assertEqual(world.player.respawn_count,1)
         np.testing.assert_allclose(world.player.pos,world.stage.spawn)

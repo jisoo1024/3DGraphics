@@ -8,6 +8,14 @@
       "shoes": "brown"
     },
     "drawables": 5,
+    "actual_gl_calls": 28,
+    "actual_submitted_triangles": 5188,
+    "triangles_per_pass": 2594,
+    "draw_calls_per_pass": 14,
+    "passes": [
+      "shadow",
+      "color"
+    ],
     "collider": [
       [
         -0.32,
@@ -30,6 +38,14 @@
       "shoes": "blue"
     },
     "drawables": 5,
+    "actual_gl_calls": 28,
+    "actual_submitted_triangles": 5284,
+    "triangles_per_pass": 2642,
+    "draw_calls_per_pass": 14,
+    "passes": [
+      "shadow",
+      "color"
+    ],
     "collider": [
       [
         -0.32,
@@ -52,6 +68,14 @@
       "shoes": "boots"
     },
     "drawables": 5,
+    "actual_gl_calls": 28,
+    "actual_submitted_triangles": 5344,
+    "triangles_per_pass": 2672,
+    "draw_calls_per_pass": 14,
+    "passes": [
+      "shadow",
+      "color"
+    ],
     "collider": [
       [
         -0.32,

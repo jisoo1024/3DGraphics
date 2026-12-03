@@ -11,7 +11,7 @@
 - 재생성: `tools/build_player_base.py`
 - 실제 게임 렌더러 미리보기: `docs/player-base-validation/turnaround.png`, `animations.png`
 
-높이 1.4, 두상 높이 0.64인 약 2.19등신이다. 좌우 대칭인 Head, Torso, LeftArm, RightArm, LeftLeg, RightLeg를 각각 독립 메시로 구성했다. 원본은 188개 쿼드 / 게임 내보내기는 376삼각형이다. 용접된 원본 정점, flat normals, 재질 1개, 256×256 Albedo 1장만 사용한다. Subdivision, 법선·금속·거칠기 텍스처는 없다. 각 부위는 닫힌 표면이므로 팔다리가 움직여도 관절 안쪽에서 구멍이 보이지 않는다. 관절 연결 부분의 닫힘 면은 의도적으로 유지했다.
+높이 1.4, 두상 높이 0.64인 약 2.19등신이다. 0.02 간격의 관절 로컬 격자로 두상·볼·턱·몸통·손·발을 계단형으로 제작했다. 기존 관절의 격자 밖 rest 위치는 이동하지 않는다. 좌우 대칭인 Head, Torso, LeftArm, RightArm, LeftLeg, RightLeg는 각각 독립 메시다. 원본은 570개 쿼드 / GLB는 1,140삼각형, 컬러 패스 6 draw calls이다. 공통 `tools/voxel_surface.py`에서 내부 면을 제거하고 같은 평면의 노출 면을 greedy 병합한다. 정점은 용접하며 관절 끝의 닫힘 면은 유지한다. Flat normals, 재질 1개, 무늬 없는 따뜻한 피부색의 256×256 Albedo 1장만 사용한다. Subdivision, 법선·금속·거칠기 텍스처는 없다.
 
 ## 좌표·충돌
 
@@ -100,6 +100,6 @@ drawn = [base]  # 미장착 아이템은 추가하지 않음
 
 파이썬 `Resources.base_player()`는 모델을 한 번 업로드하고 `PlayerVisual` 인스턴스 간에 공유한다. 웹은 `PlayerBase` 역할을 기본 `Actor`로 사용하고, 마을 NPC의 `Player` 역할은 유지한다. 플레이어의 생성·마을·스테이지 경로 모두 새 모델을 사용한다.
 
-파이썬 전체 테스트 169개, 웹 테스트 20개, Vite 프로덕션 빌드가 통과했다. 실제 Pygame 자세/충돌 검증 8개, 마을·생성·저장 복원 검증 9개도 통과했다. 브라우저에서 새 모델의 6개 메시·376삼각형·9개 소켓·Nearest 필터·모델 공유·충돌 독립성·기존 8개 게임 상태 대응과 키보드 이동·웅크리기·점프를 확인했다. 생성 화면의 옵션 순환·저장 실패 복구·재접속 테스트도 통과했다.
+2026-12-03 voxel 개정의 검증 범위와 결과는 [검증 보고서](starter-appearance-validation/validation.md)를 따른다. 기본 모델의 6개 메시·1,140삼각형·9개 소켓·Nearest 필터·모델 공유·충돌 독립성, 기존 8개 게임 상태 대응과 키보드 이동·웅크리기·점프를 브라우저에서 확인했다. Python 관련 테스트 61개, 웹 단위 테스트 20개, 브라우저 검증 3종 및 Vite 프로덕션 빌드는 통과했다. Python 전체 170개 중 169개는 통과했고, 이번 수정에 포함되지 않은 배경·발판 에셋의 과거 SHA256 검사 1개는 실패했다.
 
 적용 화면 및 검증 결과는 `docs/player-base-validation/integration/`에 저장했다. 웹 전용 적용 검증은 개발 서버 실행 후 `web/`에서 `node tests/player-base.mjs`, 생성 화면 검증은 `npm run test:creation`으로 다시 실행할 수 있다.

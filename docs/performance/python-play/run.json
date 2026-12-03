@@ -1,0 +1,35 @@
+{
+  "frames": 1384,
+  "screen": "results",
+  "autoplay_input_only": true,
+  "input_mode": "WASD_press_release",
+  "elapsed": 46.09999999999851,
+  "stages": [
+    {
+      "name": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+      "completed": true,
+      "time": 22.84166666666601,
+      "hits": 0,
+      "out_of_bounds_resets": 0,
+      "highest_y": 17.150000000000002,
+      "final_position": [
+        0.05464911689876068,
+        16.35,
+        -7.795682550810945
+      ]
+    },
+    {
+      "name": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+      "completed": true,
+      "time": 23.258333333332654,
+      "hits": 0,
+      "out_of_bounds_resets": 0,
+      "highest_y": 17.897500000000004,
+      "final_position": [
+        -0.0009698201828525739,
+        17.1675,
+        -7.888865733791969
+      ]
+    }
+  ]
+}

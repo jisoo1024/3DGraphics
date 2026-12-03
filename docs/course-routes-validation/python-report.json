@@ -1,0 +1,98 @@
+[
+  {
+    "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+    "direction": "west",
+    "reached_by_keyboard_inputs": true,
+    "time": 14.349999999999826,
+    "position": [
+      -16.693854447761346,
+      5.95,
+      -3.3938594234002535
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+    "direction": "east",
+    "reached_by_keyboard_inputs": true,
+    "time": 14.349999999999826,
+    "position": [
+      16.693854447761346,
+      5.95,
+      -3.3938594234002535
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+    "direction": "north",
+    "reached_by_keyboard_inputs": true,
+    "time": 13.391666666666547,
+    "position": [
+      0.0,
+      5.95,
+      -20.215406249999962
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "1 \u00b7 \uc774\uc2ac \ubc1c\ub05d \uc232",
+    "direction": "south",
+    "reached_by_keyboard_inputs": true,
+    "time": 13.683333333333197,
+    "position": [
+      0.0,
+      5.95,
+      13.414972222222163
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+    "direction": "east",
+    "reached_by_keyboard_inputs": true,
+    "time": 14.316666666666494,
+    "position": [
+      16.653304808463247,
+      6.2475,
+      -3.39322209828174
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+    "direction": "west",
+    "reached_by_keyboard_inputs": true,
+    "time": 14.049999999999843,
+    "position": [
+      -16.807585397714153,
+      6.2475,
+      -3.4009468127585047
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+    "direction": "south",
+    "reached_by_keyboard_inputs": true,
+    "time": 13.51666666666654,
+    "position": [
+      0.0,
+      6.2475,
+      13.417927083333275
+    ],
+    "respawns": 0
+  },
+  {
+    "stage": "2 \u00b7 \uac00\uc2dc \ubc15\uc790 \uc232",
+    "direction": "north",
+    "reached_by_keyboard_inputs": true,
+    "time": 13.466666666666542,
+    "position": [
+      0.0,
+      6.2475,
+      -20.21856249999997
+    ],
+    "respawns": 0
+  }
+]

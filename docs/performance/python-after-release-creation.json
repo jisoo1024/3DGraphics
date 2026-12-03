@@ -1,0 +1,133 @@
+{
+  "scene": "creation",
+  "resolution": [
+    1280,
+    720
+  ],
+  "frames": 120,
+  "warmup": 20,
+  "simulation_dt": 0.016666666666666666,
+  "gpu_completion_in_frame": true,
+  "setup_seconds": 1.119553800090216,
+  "python": "3.13.15",
+  "gl": {
+    "vendor": "Intel",
+    "renderer": "Intel(R) Arc(TM) 130V GPU (8GB)",
+    "version": "3.3.0 - Build 32.0.101.8626"
+  },
+  "timings": {
+    "frame": {
+      "mean_ms": 32.3074783324652,
+      "p50_ms": 32.084799953736365,
+      "p95_ms": 35.9606450307183,
+      "p99_ms": 38.480555068235844,
+      "max_ms": 41.694800020195544
+    },
+    "update": {
+      "mean_ms": 0.022754996704558533,
+      "p50_ms": 0.02164999023079872,
+      "p95_ms": 0.03073500120081007,
+      "p99_ms": 0.03882106277160347,
+      "max_ms": 0.04179996903985739
+    },
+    "visual": {
+      "mean_ms": 0.22336083638947457,
+      "p50_ms": 0.2087999600917101,
+      "p95_ms": 0.2909799921326338,
+      "p99_ms": 0.6023260124493394,
+      "max_ms": 0.6974999560043216
+    },
+    "render_submit": {
+      "mean_ms": 12.217955832602456,
+      "p50_ms": 11.934500013012439,
+      "p95_ms": 15.075770008843392,
+      "p99_ms": 15.943541974993423,
+      "max_ms": 16.4385000243783
+    },
+    "hud": {
+      "mean_ms": 14.881120833645886,
+      "p50_ms": 14.765250030905008,
+      "p95_ms": 16.742255096323788,
+      "p99_ms": 18.599057052051652,
+      "max_ms": 19.136999966576695
+    },
+    "gpu_wait": {
+      "mean_ms": 4.719376667829541,
+      "p50_ms": 3.984099952504039,
+      "p95_ms": 7.696800056146457,
+      "p99_ms": 8.241870981873944,
+      "max_ms": 8.430100046098232
+    },
+    "present": {
+      "mean_ms": 0.24290916529328874,
+      "p50_ms": 0.1900999923236668,
+      "p95_ms": 0.5986899952404199,
+      "p99_ms": 0.9562379796989267,
+      "max_ms": 1.05640001129359
+    }
+  },
+  "fps": 30.952585952680746,
+  "input_queue_to_gpu_complete": null,
+  "memory_samples": [
+    {
+      "frame": 0,
+      "memory": {
+        "rss_mib": 235.70703125,
+        "private_mib": 449.19921875
+      }
+    },
+    {
+      "frame": 60,
+      "memory": {
+        "rss_mib": 235.7109375,
+        "private_mib": 449.19921875
+      }
+    },
+    {
+      "frame": 120,
+      "memory": {
+        "rss_mib": 235.95703125,
+        "private_mib": 449.390625
+      }
+    },
+    {
+      "frame": 120,
+      "memory": {
+        "rss_mib": 235.95703125,
+        "private_mib": 449.390625
+      },
+      "after_gc": true
+    }
+  ],
+  "frame_blocks": [
+    {
+      "mean_ms": 32.50999165854106,
+      "p50_ms": 31.906050047837198,
+      "p95_ms": 36.21219997876324,
+      "p99_ms": 39.47828803909941,
+      "max_ms": 41.694800020195544
+    },
+    {
+      "mean_ms": 32.10496500638934,
+      "p50_ms": 32.18704997561872,
+      "p95_ms": 35.05491990945302,
+      "p99_ms": 38.2623550365679,
+      "max_ms": 38.58420008327812
+    }
+  ],
+  "indexed_draws_per_frame": {
+    "mean_ms": 203.0,
+    "p50_ms": 203.0,
+    "p95_ms": 203.0,
+    "p99_ms": 203.0,
+    "max_ms": 203.0
+  },
+  "instances": 15,
+  "source_sha256": {
+    "python/renderer.py": "1e05d6e08ec257f18260a53c08262064da76ffa7a67b18397c758019c29f4511",
+    "python/platformer/ui.py": "04715eb1ce48e096bf7ae623c56d2cbe3cecca95c16b1b51c5b00f43ca79d40f",
+    "python/platformer/visuals.py": "8398344412b0d6cdd01364248e2812ba7a5b04b27bee08a261b7c98c5faf7453",
+    "python/platformer/controller.py": "b772ef45fbdee8e522ffb85d3ed6f48d0363cb7cc5fb9f451b0a2c2c2ac34bf4",
+    "web/shared/course.json": "2a3ebf5d0d496eda4dd440febcd82a8faaae1dd8b575ecf93a64684d34e33a1b"
+  }
+}

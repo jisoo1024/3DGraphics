@@ -215,6 +215,13 @@ class StageVisual(LegacyStageVisual):
         for box in stage.boxes:
             pieces=resources.precision_platform(box)
             self.static.extend(resources.batch_floor(pieces) if box.name=='Forest floor' else pieces)
+            if box.name.startswith('Broken bridge'):
+                x=(box.lo[0]+box.hi[0])/2;y=box.hi[1];z=(box.lo[2]+box.hi[2])/2
+                axis=0 if box.hi[0]-box.lo[0]>box.hi[2]-box.lo[2] else 2
+                for i in range(7):
+                    size=[.18,.035,.18];size[axis]=1.8-(i%2)*.14
+                    pos=[x,y-.0175,z];pos[2 if axis==0 else 0]+=(i-3)*.22
+                    self.static.append(resources.instance('bridge_plank',size,'#b28a59' if i%2 else '#8d653f',pos))
         self.monkeys=[];self.warning_art=[]
         for monkey in stage.monkeys:
             pos=np.array(monkey.pos)
@@ -245,15 +252,17 @@ class StageVisual(LegacyStageVisual):
             self.static.append(self.kit.instance(role,(center[0],goal.lo[1],center[2])))
         else:self.static.append(resources.instance('goal',(1,1.5,.15),'#a4e4e5',center))
         if resources.background:
-            for x,z,scale in ((-7.8,-4.8,1.1),(7.8,-4.8,1.2),(-5.8,-8,1.05),(5.8,-8,1.15)):
+            for x,z,scale in ((-28,-18,1.1),(28,-18,1.2),(-28,12,1.1),(28,12,1.2),
+                              (-12,-32,1.05),(12,-32,1.15),(-12,26,1.05),(12,26,1.15)):
                 self.static.extend(resources.background.assemble((x,-.8,z),mid_count=9,scale=scale))
         self.bananas=[self.kit.instance('Banana') if self.kit else
                       resources.instance('banana',(.4,.25,.1),'#f5cd42') for _ in range(world.settings.projectile_limit)]
+        self.static_draw=resources.batch_static(self.static)
         self.player=PlayerVisual(resources,world.player.settings)
 
     def sync(self,dt,profile):
         if not self.precision:return super().sync(dt,profile)
-        world=self.world;drawn=list(self.static)
+        world=self.world;drawn=list(self.static_draw)
         for i,(monkey,art) in enumerate(zip(world.stage.monkeys,self.monkeys)):
             delta=world.player.pos-np.array(monkey.pos)
             art.heading=math.atan2(delta[0],delta[2])

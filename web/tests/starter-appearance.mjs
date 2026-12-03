@@ -16,12 +16,13 @@ try{
    const hair=meshes.find(m=>m.material.name==='Hair'),shirt=meshes.find(m=>m.material.name==='Shirt');
    return {look:a.appearanceSelection,outfit:meshes.length,face:a.model.getObjectByName('Head').material.map.uuid,
     hairColor:hair.material.color.toArray(),shirtColor:shirt.material.color.toArray(),
-    binding:meshes.every(m=>m.parent.name.endsWith('Joint')),nearest:meshes.every(m=>m.material.map.minFilter===1003&&m.material.map.magFilter===1003)};
+    binding:meshes.every(m=>m.parent.name.endsWith('Joint')||m.parent.name.endsWith('Socket')),hairSocket:hair.parent.name,
+    triangles:meshes.reduce((n,m)=>n+m.geometry.index.count/3,0),nearest:meshes.every(m=>m.material.map.minFilter===1003&&m.material.map.magFilter===1003)};
   }));
  }
  assert.equal(report[0].look.hair,'brown');assert.equal(report[1].look.hair,'silver');assert.equal(report[2].look.hair,'wave');
  assert.notEqual(report[0].face,report[1].face);assert.notDeepEqual(report[0].hairColor,report[1].hairColor);assert.notDeepEqual(report[0].shirtColor,report[1].shirtColor);
- for(const r of report){assert.equal(r.binding,true);assert.equal(r.nearest,true);assert.ok(r.outfit>=20);}
+ for(const r of report){assert.equal(r.binding,true);assert.equal(r.hairSocket,'HairSocket');assert.equal(r.nearest,true);assert.equal(r.outfit,8);}
  await page.locator('[name=nickname]').fill('StarterHero');await page.getByRole('button',{name:'캐릭터 생성',exact:true}).click();
  await page.waitForFunction(()=>window.__forest.ui.screen===null);await page.waitForFunction(()=>window.__forest.render.actors.get('self')?.outfit?.length>0);
  await page.screenshot({path:`${out}/web-town.png`});

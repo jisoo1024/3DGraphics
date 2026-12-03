@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "meso": 487,
+  "owned": [],
+  "equipped": {},
+  "best_time": 46.09999999999851,
+  "options": {
+    "bgm": 0.35,
+    "sfx": 0.65,
+    "sensitivity": 1.0,
+    "shadows": true
+  },
+  "character": {
+    "nickname": "PerfHero",
+    "appearance": {
+      "face": "clear",
+      "hair": "brown",
+      "top": "forest",
+      "bottom": "navy",
+      "shoes": "brown"
+    }
+  }
+}

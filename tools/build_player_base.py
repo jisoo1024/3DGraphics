@@ -1,11 +1,12 @@
 """Deterministic base mannequin. Run with Blender --background --python this_file."""
 import json
-import math
 import struct
 from pathlib import Path
 
 import bpy
-import bmesh
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from voxel_surface import GRID, bands, surface
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,15 +54,7 @@ image = bpy.data.images.new('PlayerBase_Albedo', width=256, height=256, alpha=Fa
 pixels = []
 for y in range(256):
     for x in range(256):
-        # Small, deliberate 2px blocks in skin colours, no facial features.
-        shade = ((x // 8 + y // 8) % 3) - 1
-        if x % 8 in (2,3) and y % 8 in (4,5):
-            shade += 2
-        rgb = (235 + shade * 2, 188 + shade * 2, 157 + shade * 2)
-        if 8 <= x <= 120 and 136 <= y <= 248:
-            # Symmetric clean face panel; 4px edge shading only.
-            edge = min(x - 8, 120 - x, y - 136, 248 - y)
-            rgb = (240, 196, 166) if edge >= 4 else (237, 191, 161)
+        rgb = (249, 207, 174)
         pixels.extend((*[c / 255 for c in rgb], 1))
 image.pixels[:] = pixels
 image.filepath_raw = str(OUT / 'player_base_albedo.png')
@@ -79,73 +72,49 @@ tex.interpolation = 'Closest'
 mat.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
 
 parts = []
-island_counter = 0
 
 def part(name, joint, rings, centre=(0, 0, 0)):
-    """Welded octagonal square rings: quads, no buried component geometry."""
-    global island_counter
-    vertices, faces = [], []
-    for y, w, d, bevel in rings:
-        for x, z in ((-w+bevel,-d),(w-bevel,-d),(w,-d+bevel),(w,d-bevel),
-                     (w-bevel,d),(-w+bevel,d),(-w,d-bevel),(-w,-d+bevel)):
-            vertices.append(xyz((x+centre[0], y+centre[1], z+centre[2])))
-    for band in range(len(rings)-1):
-        for side in range(8):
-            a = band*8+side
-            b = band*8+(side+1)%8
-            faces.append((a,b,b+8,a+8))
-    # Quad-only caps (3 quads partition each octagon; no centre duplicates).
-    for offset in (0, (len(rings)-1)*8):
-        faces.extend(tuple(offset+i for i in f) for f in
-                     ((0,1,2,3),(0,3,4,7),(7,4,5,6)))
+    """Closed greedy voxel surface, one object per animated body part."""
+    anchor = rings[0][0]
+    points, faces = surface(bands([(y-anchor,w,d,b) for y,w,d,b in rings], centre),mirror_x=True)
+    vertices = [xyz((x,y+anchor,z)) for x,y,z in points]
     mesh = bpy.data.meshes.new(name + 'Mesh')
     mesh.from_pydata(vertices, [], faces)
     mesh.update()
-    bm = bmesh.new()
-    bm.from_mesh(mesh)
-    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    bm.to_mesh(mesh)
-    bm.free()
+    # Winding is already outward. Recalculating across greedy T-junctions
+    # treats ledges as disconnected islands and can flip their caps inward.
     ob = bpy.data.objects.new(name, mesh)
     scene.collection.objects.link(ob)
     ob.parent = joints[joint]
     mesh.materials.append(mat)
     uv = mesh.uv_layers.new(name='UVMap')
-    # Symmetric limbs reuse identical UV islands (one shared atlas).
-    start = island_counter
-    if name.startswith('Right'):
-        start -= len(mesh.polygons)
-    for index, poly in enumerate(mesh.polygons):
+    # All skin reuses a clean atlas swatch; the face uses planar coordinates.
+    for poly in mesh.polygons:
         poly.use_smooth = False
-        tile = start + index
-        tx, ty = (tile % 16)*8, (tile//16)*8
-        for k, li in enumerate(poly.loop_indices):
+        for li in poly.loop_indices:
             vertex = mesh.vertices[mesh.loops[li].vertex_index].co
             if name == 'Head' and poly.normal.y < -.99:
                 # Front panel: contiguous planar face UV; Blender v is bottom-up.
-                u = (64 + vertex.x/.32*54)/256
+                u = (64 + vertex.x/.38*56)/256
                 v = (136 + (vertex.z-.03)/.64*112)/256
                 uv.data[li].uv = (u,v)
             else:
-                uv.data[li].uv = ((tx+1+(k in (1,2))*6)/256,
-                                  (ty+1+(k in (2,3))*6)/256)
-    if not name.startswith('Right'):
-        island_counter += len(mesh.polygons)
+                uv.data[li].uv = (180/256,180/256)
     parts.append(ob)
     return ob
 
 # Height 1.40, head 0.64 => 2.1875 heads tall. Front is game +Z.
-part('Head','HeadJoint',[(.03,.28,.22,.07),(.09,.36,.27,.08),
-                       (.49,.38,.28,.08),(.61,.32,.24,.07),(.67,.24,.18,.06)])
-part('Torso','TorsoJoint',[(0,.17,.115,.035),(.06,.20,.13,.04),
-                         (.27,.21,.135,.04),(.415,.16,.11,.035)])
+part('Head','HeadJoint',[(.03,.24,.18,.08),(.07,.30,.22,.08),
+    (.13,.34,.26,.08),(.21,.38,.28,.08),(.49,.36,.28,.08),
+    (.55,.32,.24,.08),(.61,.26,.20,.06),(.67,.26,.20,.06)])
+part('Torso','TorsoJoint',[(0,.16,.10,.04),(.06,.18,.12,.04),
+    (.28,.18,.12,.04),(.36,.14,.10,.04),(.42,.08,.08,.02)])
 for side in ('Left','Right'):
-    part(side+'Arm',side+'ArmJoint', [(-.34,.073,.09,.025),(-.28,.085,.10,.025),
-                                    (-.04,.085,.095,.025),(0,.06,.075,.02)])
+    part(side+'Arm',side+'ArmJoint',[(-.34,.06,.08,.02),(-.30,.08,.10,.04),
+        (-.22,.08,.08,.02),(-.06,.08,.08,.02),(0,.06,.06,.02),(.02,.06,.06,.02)])
 for side in ('Left','Right'):
-    part(side+'Leg',side+'LegJoint', [(-.35,.09,.13,.025),(-.28,.09,.13,.025),
-                                    (-.05,.085,.10,.025),(0,.075,.09,.02)],
-         centre=(0,0,.025))
+    part(side+'Leg',side+'LegJoint',[(-.35,.08,.12,.04),(-.29,.08,.12,.04),
+        (-.23,.08,.08,.02),(-.05,.08,.08,.02),(.01,.08,.08,.02)],centre=(0,0,.02))
 
 sockets = {
     'HairSocket': ('HeadJoint',(0,.67,0)),
@@ -287,7 +256,7 @@ for ob in parts:
         flat=all(not p.use_smooth for p in mesh.polygons),
         all_quads=all(len(p.vertices)==4 for p in mesh.polygons))
 triangles = sum(p['triangles'] for p in qa.values())
-assert triangles <= 1000
+assert triangles <= 4000
 assert all(p['duplicate_vertices']==0 and p['all_quads'] for p in qa.values())
 metadata = dict(name='PlayerBase',rig_standard='player_base_v1',
     model_path='assets/models/characters/player_base/player_base.glb',
@@ -295,7 +264,7 @@ metadata = dict(name='PlayerBase',rig_standard='player_base_v1',
     origin=[0,0,0],height=1.4,head_height=.64,head_ratio=1.4/.64,
     collider_type='AABB',collider_min=[-.32,0,-.32],collider_max=[.32,1.4,.32],
     collider_rotation='world-aligned; never rotate or fit to visual bounds',
-    crouch_height=.4,triangle_count=triangles,triangle_budget=1000,
+    crouch_height=.4,triangle_count=triangles,triangle_budget=4000,voxel_grid=GRID,surface_method="greedy exposed quads; closed joint caps",
     parts=list(qa),joint_positions=joint_positions,
     attachment_points={n:dict(node=n,parent=p,local_position=[0,0,0],
                            parent_local_position=v) for n,(p,v) in sockets.items()},

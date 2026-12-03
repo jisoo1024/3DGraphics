@@ -3,7 +3,9 @@ import json
 import struct
 from pathlib import Path
 import bpy
-import bmesh
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from voxel_surface import GRID, box as cells_box, bands, surface
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/'assets/models/character_items/starter'
@@ -19,7 +21,7 @@ image=bpy.data.images.new('Starter_PixelAtlas',width=256,height=256,alpha=False)
 pixels=[]
 for y in range(256):
     for x in range(256):
-        c=.97 if (x//4+y//4)%5==0 else 1.
+        c=.60 if x<64 else 1.
         pixels.extend((c,c,c,1))
 image.pixels[:]=pixels
 image.filepath_raw=str(OUT/'starter_atlas.png');image.file_format='PNG';image.save();image.pack()
@@ -41,27 +43,19 @@ def material(name,color):
 M={k:material(k,c) for k,c in dict(Hair='#68422f',HairLight='#9a6846',
     Shirt='#53818a',Trim='#e8d9ae',Pants='#485870',Shoe='#62432c',Sole='#302f39').items()}
 
-def mesh(name,joint,rings,mat,center=(0,0,0),cap=True):
-    vs=[];fs=[]
-    for y,w,d,b in rings:
-        for x,z in ((-w+b,-d),(w-b,-d),(w,-d+b),(w,d-b),(w-b,d),(-w+b,d),(-w,d-b),(-w,-d+b)):
-            vs.append(xyz((x+center[0],y+center[1],z+center[2])))
-    for r in range(len(rings)-1):
-        for i in range(8):a=r*8+i;b=r*8+(i+1)%8;fs.append((a,b,b+8,a+8))
-    if cap:
-        for off in (0,(len(rings)-1)*8):
-            fs.extend(tuple(off+i for i in f) for f in ((0,1,2,3),(0,3,4,7),(7,4,5,6)))
+def mesh(name,joint,cells,mat,offset=(0,0,0)):
+    vs,fs=surface(cells)
+    vs=[xyz(tuple(p[i]+offset[i] for i in range(3))) for p in vs]
     data=bpy.data.meshes.new(name);data.from_pydata(vs,[],fs);data.update()
-    bm=bmesh.new();bm.from_mesh(data);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(data);bm.free()
     ob=bpy.data.objects.new(name,data);bpy.context.collection.objects.link(ob);ob['bind_joint']=joint
     data.materials.append(M[mat]);uv=data.uv_layers.new()
     for p in data.polygons:
-        for k,li in enumerate(p.loop_indices):uv.data[li].uv=((k in (1,2))*.12+.01,(k in (2,3))*.12+.01)
+        p.use_smooth=False
+        y=p.center.z-offset[1]
+        # Limited readable trim: sole/cuff and a few broad shadow bands.
+        dark=(mat=='Shoe' and y<.04) or (mat=='Pants' and y<-.22)
+        for li in p.loop_indices:uv.data[li].uv=(.125 if dark else .5,.5)
     return ob
-
-def box(name,joint,lo,hi,mat):
-    c=[(lo[i]+hi[i])/2 for i in range(3)];w=(hi[0]-lo[0])/2;d=(hi[2]-lo[2])/2
-    return mesh(name,joint,[(lo[1],w,d,min(w,d)*.12),(hi[1],w,d,min(w,d)*.12)],mat,(c[0],0,c[2]))
 
 def export(name,objects):
     bpy.ops.object.select_all(action='DESELECT')
@@ -78,7 +72,7 @@ def export(name,objects):
     enc=json.dumps(doc,separators=(',',':')).encode();enc+=b' '*(-len(enc)%4)
     path.write_bytes(struct.pack('<III',0x46546c67,2,28+len(enc)+len(binary))+struct.pack('<II',len(enc),0x4e4f534a)+enc+struct.pack('<II',len(binary),0x004e4942)+binary)
     data=dict(rig_standard='player_base_v1',bindings={ob.name:ob['bind_joint'] for ob in objects},
-              triangles=sum(sum(len(p.vertices)-2 for p in ob.data.polygons) for ob in objects))
+              triangles=sum(sum(len(p.vertices)-2 for p in ob.data.polygons) for ob in objects),voxel_grid=GRID,draw_calls=len(objects))
     (OUT/(name+'.json')).write_text(json.dumps(data,indent=2),encoding='utf-8')
     source=ROOT/'assets/blender/character_items';source.mkdir(parents=True,exist_ok=True)
     # Keep a separate source per category, without other item meshes.
@@ -87,37 +81,53 @@ def export(name,objects):
     bpy.ops.wm.save_as_mainfile(filepath=str(source/(name+'.blend')))
     for ob in objects:bpy.data.objects.remove(ob,do_unlink=True)
 
-for style in ('short','wave'):
-    objects=[]
-    # Open shell: back and sides stop below the crown, front remains clear.
-    objects.append(mesh('HairCrown','HeadJoint',[(.46,.392,.294,.085),(.60,.345,.267,.075),(.70,.255,.20,.06)],'Hair',cap=False))
-    objects.append(mesh('HairTop','HeadJoint',[(.69,.257,.202,.06),(.735,.19,.145,.05)],'Hair'))
-    for side in (-1,1):
-        objects.append(box('HairSide'+str(side),'HeadJoint',(side*.365-.038,.23,-.19),(side*.365+.038,.49,.19),'Hair'))
-    objects.append(box('HairBack','HeadJoint',(-.30,.22,-.302),(.30,.49,-.274),'Hair'))
-    # Stepped bangs: four clean locks; wave has a longer side sweep.
-    for i,(x,bottom) in enumerate(((-.25,.38),(-.09,.34),(.08,.40),(.24,.44))):
-        bottom+=.04
-        if style=='wave':bottom-=.045 if i<2 else -.015
-        objects.append(box('Fringe'+str(i),'HeadJoint',(x-.085,bottom,.274),(x+.085,.57,.316),'HairLight' if i==2 else 'Hair'))
-    export('hair_'+style,objects)
+# One closed voxel union per joint, including collar/cuffs/toe details.
+for style in ('short','bob','wave'):
+    outer=bands([(.24,.42,.32,.10),(.48,.42,.32,.10),
+                 (.56,.38,.30,.10),(.64,.32,.26,.08),(.70,.24,.18,.06),(.74,.24,.18,.06)])
+    # One cell of scalp clearance, then a cell-thick shell. Interior faces
+    # never share a plane with the skin, including animated cheek edges.
+    inner=bands([(.10,.34,.26,.06),(.22,.40,.30,.08),(.50,.38,.30,.08),
+                 (.56,.34,.26,.08),(.62,.28,.22,.06),(.68,.28,.22,.06)])
+    hair=outer-inner
+    # Face window: broad, clear eyes; back and temple locks stay volumetric.
+    hair-=cells_box((-.32,.10,.02),(.32,.48,.40))
+    for i,(x,low) in enumerate([(-.28,.44),(-.14,.48),(0,.52),(.14,.48),(.26,.46)]):
+        if style=='wave':low=[.34,.40,.46,.50,.52][i]
+        if style=='bob':low=.46 if i in (0,4) else .48
+        hair |= cells_box((x-.06,low,.26),(x+.06,.60,.32))
+    if style=='bob':
+        hair |= cells_box((-.32,.10,-.30),(.32,.26,-.24))
+        for side in (-1,1):
+            hair |= cells_box((side*.36-.04,.14,-.24),(side*.36+.04,.34,.16))
+    if style=='wave':
+        for side in (-1,1):
+            hair |= cells_box((side*.34-.06,.12,-.22),(side*.34+.06,.30,.08))
+            hair |= cells_box((side*.34-.04,.08,-.18),(side*.34+.04,.16,.04))
+    export('hair_'+style,[mesh('Hair','HairSocket',hair,'Hair',(0,-.67,0))])
 
-objects=[mesh('TopTorso','TorsoJoint',[(.005,.177,.124,.035),(.07,.211,.143,.04),(.27,.222,.148,.04),(.355,.175,.12,.035)],'Shirt')]
+shirt=bands([(.00,.18,.16,.04),(.06,.20,.14,.04),(.28,.20,.14,.04),
+              (.34,.16,.12,.04),(.38,.16,.12,.04)])
+# Small raised collar and two stepped tips, part of the torso union.
+shirt |= cells_box((-.12,.30,.12),(.12,.34,.16))
+shirt |= cells_box((-.10,.28,.14),(-.04,.30,.16))|cells_box((.04,.28,.14),(.10,.30,.16))
+objects=[mesh('TopTorso','TorsoJoint',shirt,'Shirt')]
 for side in ('Left','Right'):
-    objects.append(mesh('Top'+side+'Sleeve',side+'ArmJoint',[(-.19,.096,.11,.027),(-.04,.098,.11,.027),(.012,.069,.087,.02)],'Shirt'))
-objects.append(box('ShirtPlacket','TorsoJoint',(-.012,.10,.144),(.012,.28,.157),'Trim'))
-objects.append(box('ShirtCollar','TorsoJoint',(-.135,.28,.105),(.135,.31,.155),'Trim'))
+    sleeve=bands([(-.20,.10,.10,.04),(-.16,.10,.12,.04),(-.04,.10,.10,.04),(.02,.06,.08,.02),(.04,.06,.08,.02)])
+    objects.append(mesh('Top'+side+'Sleeve',side+'ArmJoint',sleeve,'Shirt'))
 export('top',objects)
 objects=[]
 for side in ('Left','Right'):
-    objects.append(mesh('Bottom'+side,side+'LegJoint',[(-.255,.098,.118,.026),(-.05,.096,.116,.027),(.009,.085,.108,.023)],'Pants',center=(0,0,.025)))
+    pants=bands([(-.26,.10,.12,.04),(-.22,.10,.10,.02),(-.04,.10,.10,.02),(.02,.08,.10,.02),(.04,.08,.10,.02)],(0,0,.02))
+    objects.append(mesh('Bottom'+side,side+'LegJoint',pants,'Pants'))
 export('bottom',objects)
 for style in ('shoes','boots'):
     objects=[]
     for side in ('Left','Right'):
-        # Exactly at floor level; shoes add width/depth without changing height.
-        objects.append(mesh(style+side,side+'LegJoint',[(-.348,.099,.15,.028),(-.30,.105,.15,.03),(-.18 if style=='boots' else -.25,.093,.125,.025)],'Shoe',center=(0,0,.04)))
-        objects.append(mesh('Sole'+side,side+'LegJoint',[(-.35,.103,.153,.027),(-.318,.106,.153,.027)],'Sole',center=(0,0,.04)))
+        foot=bands([(0,.10,.16,.04),(.04,.10,.16,.04),(.08,.12,.14,.04),
+                    (.12,.12,.14,.04),(.20 if style=='boots' else .12,.12,.14,.04)],(0,0,.02))
+        # Closed sole and broad small toe are merged, anchored at the unchanged foot socket.
+        objects.append(mesh(style+side,side+'FootSocket',foot,'Shoe',(0,0,-.025)))
     export(style,objects)
 
 # Face atlases reuse the base Head UV, without overlay meshes or extra polygons.
@@ -128,24 +138,27 @@ for style in ('clear','gentle'):
         for y in range(y0,y1):
             for x in range(x0,x1):
                 j=((255-y)*256+x)*4;pix[j:j+4]=[c/255 for c in color]+[1]
-    ink=(57,43,46);brown=(91,61,47)
-    for x in (37,83):
+    ink=(57,39,38);brown=(114,72,48)
+    for x in (32,78):
+        # 18x25 pixel eyes correspond to .122 x .143 world units on the head.
         if style=='clear':
-            rect(x,57,x+9,75,ink);rect(x+2,58,x+5,63,(255,250,235));rect(x+2,71,x+7,74,(123,84,58))
+            rect(x+3,54,x+15,56,ink);rect(x,56,x+18,75,ink);rect(x+3,75,x+15,79,ink)
+            rect(x+4,61,x+15,75,brown);rect(x+7,61,x+13,70,(61,39,35))
+            rect(x+3,57,x+9,64,(255,252,238));rect(x+12,71,x+15,74,(255,222,153))
         else:
-            rect(x-1,65,x+2,69,ink);rect(x+1,62,x+7,66,ink);rect(x+6,65,x+10,69,ink)
-        rect(x-1,49,x+9,51,brown)
-    rect(62,77,65,80,(202,143,115))
-    rect(59,87,68,89,ink);rect(61,89,66,90,ink)
-    if style=='gentle':
-        for x in (28,92):rect(x,78,x+8,81,(230,145,132))
+            rect(x,59,x+18,76,ink);rect(x+3,76,x+15,79,ink)
+            rect(x+4,64,x+15,76,(136,91,64));rect(x+6,62,x+12,70,ink)
+            rect(x+3,60,x+9,65,(255,252,238));rect(x+12,72,x+15,75,(255,224,172))
+        rect(x+2,48,x+15,50,brown)
+    rect(60,87,68,89,ink);rect(62,89,66,91,(160,83,73))
+    for x in (27,93):rect(x,80,x+9,83,(244,165,146))
     face=bpy.data.images.new('Face_'+style,width=256,height=256,alpha=False);face.pixels[:]=pix
     face.filepath_raw=str(OUT/('face_'+style+'.png'));face.file_format='PNG';face.save()
 
 manifest=dict(rig_standard='player_base_v1',directory='assets/models/character_items/starter',
-    models=['hair_short','hair_wave','top','bottom','shoes','boots'],
-    hair=dict(brown=dict(model='hair_short',color='#68422f',light='#9a6846'),silver=dict(model='hair_short',color='#9eafc2',light='#d8e1ed'),wave=dict(model='hair_wave',color='#795034',light='#ac774e')),
-    top=dict(forest='#53818a',sky='#82c7ec',rose='#df95ac'),bottom=dict(navy='#485870',sand='#b99f75'),
+    models=['hair_short','hair_bob','hair_wave','top','bottom','shoes','boots'],
+    hair=dict(brown=dict(model='hair_short',color='#68422f',light='#9a6846'),silver=dict(model='hair_bob',color='#9eafc2',light='#d8e1ed'),wave=dict(model='hair_wave',color='#795034',light='#ac774e')),
+    top=dict(forest='#9bcbb6',sky='#82c7ec',rose='#df95ac'),bottom=dict(navy='#485870',sand='#b99f75'),
     shoes=dict(brown=dict(model='shoes',color='#62432c'),blue=dict(model='shoes',color='#405e88'),boots=dict(model='boots',color='#64816b')),
     faces=dict(clear='face_clear.png',gentle='face_gentle.png'))
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')

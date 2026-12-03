@@ -1,0 +1,122 @@
+[
+  {
+    "stage": "1 · 이슬 발끝 숲",
+    "finished": true,
+    "time": 24.074999999999275,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "west"
+  },
+  {
+    "stage": "1 · 이슬 발끝 숲",
+    "finished": true,
+    "time": 24.03333333333261,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "east"
+  },
+  {
+    "stage": "1 · 이슬 발끝 숲",
+    "finished": true,
+    "time": 24.024999999999277,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "north"
+  },
+  {
+    "stage": "1 · 이슬 발끝 숲",
+    "finished": true,
+    "time": 24.09166666666594,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "south"
+  },
+  {
+    "stage": "2 · 가시 박자 숲",
+    "finished": true,
+    "time": 25.391666666665866,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "east"
+  },
+  {
+    "stage": "2 · 가시 박자 숲",
+    "finished": true,
+    "time": 23.899999999999284,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "west"
+  },
+  {
+    "stage": "2 · 가시 박자 숲",
+    "finished": true,
+    "time": 23.924999999999283,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "south"
+  },
+  {
+    "stage": "2 · 가시 박자 숲",
+    "finished": true,
+    "time": 23.849999999999287,
+    "hits": 0,
+    "respawns": 0,
+    "routes": 4,
+    "gaps": [
+      2.4,
+      2.4,
+      2.4,
+      2.4
+    ],
+    "direction": "north"
+  }
+]

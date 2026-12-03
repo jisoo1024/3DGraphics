@@ -1,0 +1,382 @@
+{
+  "report": [
+    {
+      "scene": "creation",
+      "resolution": [
+        1280,
+        720
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 130V GPU (8GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "timings": {
+        "frames": {
+          "mean_ms": 16.664444444444445,
+          "p95_ms": 16.899999999999864,
+          "p99_ms": 17,
+          "max_ms": 17,
+          "count": 90
+        },
+        "tick": {
+          "mean_ms": 0.007777777645323012,
+          "p95_ms": 0.10000002384185791,
+          "p99_ms": 0.10000002384185791,
+          "max_ms": 0.20000004768371582,
+          "count": 180
+        },
+        "draw": {
+          "mean_ms": 3.193333343664805,
+          "p95_ms": 4.200000047683716,
+          "p99_ms": 6.600000023841858,
+          "max_ms": 6.600000023841858,
+          "count": 90
+        },
+        "render": {
+          "mean_ms": 2.806666666931576,
+          "p95_ms": 3.700000047683716,
+          "p99_ms": 6.299999952316284,
+          "max_ms": 6.299999952316284,
+          "count": 90
+        },
+        "ui": null,
+        "inputs": null
+      },
+      "long_tasks": [],
+      "gl_stalls": [],
+      "resource_requests_during_measurement": 0,
+      "dom_mutations": 0,
+      "render_info": {
+        "frame": 126,
+        "calls": 125,
+        "triangles": 102922,
+        "points": 0,
+        "lines": 0
+      },
+      "gpu_resources": {
+        "geometries": 61,
+        "textures": 7
+      },
+      "actors": 1,
+      "blocks": [
+        {
+          "mean_ms": 16.663333333333334,
+          "p95_ms": 16.899999999999864,
+          "p99_ms": 17,
+          "max_ms": 17,
+          "count": 60
+        },
+        {
+          "mean_ms": 16.666666666666668,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 16.90000000000009,
+          "max_ms": 16.90000000000009,
+          "count": 30
+        }
+      ],
+      "memory": {
+        "initial": {
+          "Documents": 1,
+          "JSEventListeners": 38,
+          "Nodes": 169,
+          "JSHeapUsedSize": 7003776
+        },
+        "retained": {
+          "Documents": 1,
+          "JSEventListeners": 38,
+          "Nodes": 169,
+          "JSHeapUsedSize": 7602256
+        },
+        "afterGC": {
+          "Documents": 1,
+          "JSEventListeners": 38,
+          "Nodes": 169,
+          "JSHeapUsedSize": 7006720
+        }
+      }
+    },
+    {
+      "scene": "town",
+      "resolution": [
+        1280,
+        720
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 130V GPU (8GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "timings": {
+        "frames": {
+          "mean_ms": 16.66703296703297,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 16.900000000000546,
+          "max_ms": 16.900000000000546,
+          "count": 91
+        },
+        "tick": {
+          "mean_ms": 0.08956043733345283,
+          "p95_ms": 0.20000004768371582,
+          "p99_ms": 0.30000007152557373,
+          "max_ms": 0.3999999761581421,
+          "count": 182
+        },
+        "draw": {
+          "mean_ms": 3.383516483254485,
+          "p95_ms": 4.5,
+          "p99_ms": 6.899999976158142,
+          "max_ms": 6.899999976158142,
+          "count": 91
+        },
+        "render": {
+          "mean_ms": 2.847252744894761,
+          "p95_ms": 3.899999976158142,
+          "p99_ms": 6.100000023841858,
+          "max_ms": 6.100000023841858,
+          "count": 91
+        },
+        "ui": {
+          "mean_ms": 0.18181817098097366,
+          "p95_ms": 0.40000009536743164,
+          "p99_ms": 0.40000009536743164,
+          "max_ms": 0.40000009536743164,
+          "count": 11
+        },
+        "inputs": null
+      },
+      "long_tasks": [],
+      "gl_stalls": [],
+      "resource_requests_during_measurement": 0,
+      "dom_mutations": 22,
+      "render_info": {
+        "frame": 266,
+        "calls": 145,
+        "triangles": 108306,
+        "points": 0,
+        "lines": 0
+      },
+      "gpu_resources": {
+        "geometries": 61,
+        "textures": 7
+      },
+      "actors": 1,
+      "blocks": [
+        {
+          "mean_ms": 16.666666666666675,
+          "p95_ms": 16.800000000000182,
+          "p99_ms": 16.900000000000546,
+          "max_ms": 16.900000000000546,
+          "count": 60
+        },
+        {
+          "mean_ms": 16.667741935483864,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 16.899999999999636,
+          "max_ms": 16.899999999999636,
+          "count": 31
+        }
+      ],
+      "memory": {
+        "initial": {
+          "Documents": 1,
+          "JSEventListeners": 51,
+          "Nodes": 183,
+          "JSHeapUsedSize": 8090876
+        },
+        "retained": {
+          "Documents": 1,
+          "JSEventListeners": 51,
+          "Nodes": 194,
+          "JSHeapUsedSize": 8677016
+        },
+        "afterGC": {
+          "Documents": 1,
+          "JSEventListeners": 51,
+          "Nodes": 183,
+          "JSHeapUsedSize": 8225024
+        }
+      }
+    },
+    {
+      "scene": "stage2",
+      "resolution": [
+        1280,
+        720
+      ],
+      "renderer": "ANGLE (Intel, Intel(R) Arc(TM) 130V GPU (8GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "timings": {
+        "frames": {
+          "mean_ms": 17.197526501766788,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 17.100000000000364,
+          "max_ms": 166.60000000000036,
+          "count": 283
+        },
+        "tick": {
+          "mean_ms": 0.14897260090259656,
+          "p95_ms": 0.40000009536743164,
+          "p99_ms": 0.6999999284744263,
+          "max_ms": 1.600000023841858,
+          "count": 584
+        },
+        "draw": {
+          "mean_ms": 5.2625441719702195,
+          "p95_ms": 8.100000023841858,
+          "p99_ms": 11.600000023841858,
+          "max_ms": 175.39999997615814,
+          "count": 283
+        },
+        "render": {
+          "mean_ms": 4.471731447499548,
+          "p95_ms": 7.100000023841858,
+          "p99_ms": 10.600000023841858,
+          "max_ms": 174.40000009536743,
+          "count": 283
+        },
+        "ui": {
+          "mean_ms": 0.3200000013623919,
+          "p95_ms": 0.6000000238418579,
+          "p99_ms": 0.6999999284744263,
+          "max_ms": 0.6999999284744263,
+          "count": 35
+        },
+        "inputs": {
+          "mean_ms": 13.666666666666666,
+          "p95_ms": 14.599999904632568,
+          "p99_ms": 14.599999904632568,
+          "max_ms": 14.599999904632568,
+          "count": 3
+        }
+      },
+      "long_tasks": [
+        {
+          "start": 9328.600000023842,
+          "duration": 177
+        }
+      ],
+      "gl_stalls": [],
+      "resource_requests_during_measurement": 0,
+      "dom_mutations": 358,
+      "render_info": {
+        "frame": 596,
+        "calls": 131,
+        "triangles": 207418,
+        "points": 0,
+        "lines": 0
+      },
+      "gpu_resources": {
+        "geometries": 72,
+        "textures": 7
+      },
+      "actors": 1,
+      "blocks": [
+        {
+          "mean_ms": 16.66833333333334,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 16.900000000000546,
+          "max_ms": 16.900000000000546,
+          "count": 60
+        },
+        {
+          "mean_ms": 16.668333333333326,
+          "p95_ms": 16.800000000000182,
+          "p99_ms": 16.80000000000109,
+          "max_ms": 16.80000000000109,
+          "count": 60
+        },
+        {
+          "mean_ms": 19.164999999999996,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 166.60000000000036,
+          "max_ms": 166.60000000000036,
+          "count": 60
+        },
+        {
+          "mean_ms": 16.666666666666668,
+          "p95_ms": 17,
+          "p99_ms": 17.200000000000728,
+          "max_ms": 17.200000000000728,
+          "count": 60
+        },
+        {
+          "mean_ms": 16.66976744186049,
+          "p95_ms": 16.899999999999636,
+          "p99_ms": 17.100000000000364,
+          "max_ms": 17.100000000000364,
+          "count": 43
+        }
+      ],
+      "memory": {
+        "initial": {
+          "Documents": 1,
+          "JSEventListeners": 51,
+          "Nodes": 173,
+          "JSHeapUsedSize": 8844832
+        },
+        "retained": {
+          "Documents": 1,
+          "JSEventListeners": 51,
+          "Nodes": 243,
+          "JSHeapUsedSize": 9855644
+        },
+        "afterGC": {
+          "Documents": 1,
+          "JSEventListeners": 51,
+          "Nodes": 173,
+          "JSHeapUsedSize": 9024036
+        }
+      }
+    }
+  ],
+  "cycles": [
+    {
+      "heap": {
+        "Documents": 1,
+        "JSEventListeners": 51,
+        "Nodes": 173,
+        "JSHeapUsedSize": 9300268
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "heap": {
+        "Documents": 1,
+        "JSEventListeners": 51,
+        "Nodes": 173,
+        "JSHeapUsedSize": 9326172
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "heap": {
+        "Documents": 1,
+        "JSEventListeners": 51,
+        "Nodes": 173,
+        "JSHeapUsedSize": 9369708
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "heap": {
+        "Documents": 1,
+        "JSEventListeners": 51,
+        "Nodes": 173,
+        "JSHeapUsedSize": 9403964
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    }
+  ],
+  "errors": [],
+  "source_sha256": {
+    "src/main.js": "5027de33528afb15b409fc738a89ecb8babac50101ba5c10a9e2b5862163636c",
+    "src/render.js": "1a03435100791e0187b24643229e1afe3546eeff0e768bcec0c95af33c3f7889",
+    "src/assets.js": "421353ae740b6300c2b5bd25079ef5157840ec1fc1aa197320384632ed94a379",
+    "src/ui.js": "c16408104459f1cc1a4d82be70432c5e2f4f3e86aefadd5e20df0b57eda7d4a3",
+    "shared/course.json": "2a3ebf5d0d496eda4dd440febcd82a8faaae1dd8b575ecf93a64684d34e33a1b"
+  }
+}

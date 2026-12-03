@@ -1,0 +1,45 @@
+{
+  "cameras": [
+    {
+      "camera": [
+        0,
+        5,
+        9
+      ],
+      "mean_channel_difference": 3.616898148148148e-07,
+      "max_channel_difference": 1,
+      "changed_channels": 1
+    },
+    {
+      "camera": [
+        9,
+        5,
+        0
+      ],
+      "mean_channel_difference": 0.0,
+      "max_channel_difference": 0,
+      "changed_channels": 0
+    },
+    {
+      "camera": [
+        0,
+        5,
+        -9
+      ],
+      "mean_channel_difference": 0.0,
+      "max_channel_difference": 0,
+      "changed_channels": 0
+    },
+    {
+      "camera": [
+        -9,
+        5,
+        0
+      ],
+      "mean_channel_difference": 0.0,
+      "max_channel_difference": 0,
+      "changed_channels": 0
+    }
+  ],
+  "hud": "full, unchanged, partial region, resize: exact GPU texture bytes"
+}

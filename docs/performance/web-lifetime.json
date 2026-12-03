@@ -1,0 +1,98 @@
+{
+  "clock": {
+    "acc": 0,
+    "age": 0
+  },
+  "soak_seconds": 30,
+  "cycles": [
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 182,
+        "JSHeapUsedSize": 8923660
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 174,
+        "JSHeapUsedSize": 9172544
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 183,
+        "JSHeapUsedSize": 9108756
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 172,
+        "JSHeapUsedSize": 9185116
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 182,
+        "JSHeapUsedSize": 8819704
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 172,
+        "JSHeapUsedSize": 9081924
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 183,
+        "JSHeapUsedSize": 8832172
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    },
+    {
+      "metrics": {
+        "JSEventListeners": 50,
+        "Nodes": 172,
+        "JSHeapUsedSize": 9176552
+      },
+      "gpu": {
+        "geometries": 72,
+        "textures": 7
+      }
+    }
+  ],
+  "errors": []
+}

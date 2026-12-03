@@ -1,0 +1,48 @@
+{
+  "rig_rest_matches_git_HEAD": true,
+  "axis_aligned_flat_normals": true,
+  "greedy_volume_and_winding_verified": true,
+  "voxel_grid": 0.02,
+  "assets": {
+    "player_base": {
+      "triangles": 1140,
+      "draw_calls_per_pass": 6,
+      "materials": 1
+    },
+    "boots": {
+      "triangles": 136,
+      "draw_calls_per_pass": 2,
+      "materials": 1
+    },
+    "bottom": {
+      "triangles": 104,
+      "draw_calls_per_pass": 2,
+      "materials": 1
+    },
+    "hair_bob": {
+      "triangles": 862,
+      "draw_calls_per_pass": 1,
+      "materials": 1
+    },
+    "hair_short": {
+      "triangles": 814,
+      "draw_calls_per_pass": 1,
+      "materials": 1
+    },
+    "hair_wave": {
+      "triangles": 892,
+      "draw_calls_per_pass": 1,
+      "materials": 1
+    },
+    "shoes": {
+      "triangles": 136,
+      "draw_calls_per_pass": 2,
+      "materials": 1
+    },
+    "top": {
+      "triangles": 400,
+      "draw_calls_per_pass": 3,
+      "materials": 1
+    }
+  }
+}

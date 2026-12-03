@@ -38,7 +38,8 @@ class PlatformAssetTests(unittest.TestCase):
     def test_shared_model_and_landing_origin(self):
         renderer = Mock()
         resources = Resources(renderer)
-        boxes = STAGES[0].boxes[1:3]
+        # Test the original numeric platform API, independent of live route names.
+        boxes = course_colliders(BOXES)[1:3]
         a, b = [resources.platform(box) for box in boxes]
         self.assertIs(a.model, b.model)
         renderer.upload.assert_called_once()

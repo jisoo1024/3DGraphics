@@ -34,7 +34,8 @@ try{
   other.group.updateMatrixWorld(true);other.pose('Walk',0,0);const a=other.model.getObjectByName('LeftHandSocket').getWorldPosition(other.group.position.clone());other.pose('Walk',0,.4);const b=other.model.getObjectByName('LeftHandSocket').getWorldPosition(other.group.position.clone());check.animatedSocket=a.distanceTo(b)>.01;
   other.dispose();return check;
  });
- assert.equal(report.role,'PlayerBase');assert.equal(report.triangles,376);
+ assert.equal(report.role,'PlayerBase');assert.equal(report.triangles,await page.evaluate(()=>window.__forest.assets.meta('PlayerBase').triangle_count));
+ assert.ok(report.triangles<=4000);
  assert.deepEqual(report.meshNames,['Head','LeftArm','LeftLeg','RightArm','RightLeg','Torso']);
  for(const k of ['sockets','nearest','sharedGeometry','noCosmetics','boundsUnchanged','animatedSocket'])assert.equal(report[k],true,k);
  assert.equal(report.colliderMesh,false);assert.equal(report.scale,1);
@@ -49,5 +50,5 @@ try{
  await page.evaluate(()=>window.__forest.setWorld(0));await page.waitForFunction(()=>window.__forest.render.actors.get('self')?.role==='PlayerBase');
  await page.screenshot({path:`${out}/web-stage.png`});
  assert.deepEqual(errors,[]);writeFileSync(`${out}/web-report.json`,JSON.stringify(report,null,2));
- console.log('PASS base player: creation/town/stage, 376 triangles, six meshes, nine sockets, nearest, shared model, bare appearance, eight gameplay states, fixed collision, actual movement/crouch/jump; no browser errors');
+ console.log('PASS voxel base: creation/town/stage, six meshes, nine sockets, nearest, shared geometry, eight gameplay states, fixed collision, movement/crouch/jump; no browser errors');
 }finally{await browser.close();}

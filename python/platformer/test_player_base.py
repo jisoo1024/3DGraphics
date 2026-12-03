@@ -23,7 +23,9 @@ class PlayerBaseTests(unittest.TestCase):
         self.assertEqual(len(m.meshes),6)
         self.assertEqual(len(m.materials),1)
         self.assertTrue(m.materials[0]['nearest'])
-        self.assertEqual(sum(len(p.indices)//3 for mesh in m.meshes for p in mesh),376)
+        triangles=sum(len(p.indices)//3 for mesh in m.meshes for p in mesh)
+        self.assertEqual(triangles,self.kit.metadata['triangle_count'])
+        self.assertLessEqual(triangles,4000)
         self.assertEqual(set(m.clips),{'Idle','Walk','Jump','Fall','Land'})
         png = (Path(ROOT)/'assets/models/characters/player_base/player_base_albedo.png').read_bytes()
         self.assertEqual(struct.unpack_from('>II',png,16),(256,256))
@@ -33,6 +35,8 @@ class PlayerBaseTests(unittest.TestCase):
             for p in mesh:
                 self.assertTrue(np.isfinite(p.uv).all())
                 self.assertTrue(((p.uv>=0)&(p.uv<=1)).all())
+                # Geometry, rather than just the texture, must follow voxel axes.
+                np.testing.assert_allclose(np.abs(p.normal).sum(axis=1),1,atol=1e-6)
                 for tri in p.indices.reshape(-1,3):
                     a,b,c = p.position[tri]
                     self.assertGreater(np.linalg.norm(np.cross(b-a,c-a)),1e-8)

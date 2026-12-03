@@ -47,6 +47,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             return
         self.resize_surface(width, height)
         self.panel_cache.clear()
+        self._uploaded_pixels = None
         self.dim_surface = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
         self.dim_surface.fill((16, 25, 31, 152))
         if self.program is not None:
@@ -420,8 +421,25 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         texture = int(glGetIntegerv(GL_TEXTURE_BINDING_2D))
         try:
             glBindTexture(GL_TEXTURE_2D, self.texture)
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, self.width, self.height, GL_RGBA, GL_UNSIGNED_BYTE,
-                            pygame.image.tobytes(self.surface, 'RGBA'))
+            # SDL's native BGRA buffer avoids an entire channel-conversion pass.
+            # Other pixel layouts keep the portable RGBA conversion.
+            native=(self.surface.get_masks()==(0xff0000,0xff00,0xff,0xff000000)
+                    and self.surface.get_pitch()==self.width*4)
+            pixels = self.surface.get_buffer().raw if native else pygame.image.tobytes(self.surface,'RGBA')
+            pixel_format=GL_BGRA if native else GL_RGBA
+            previous = getattr(self,'_uploaded_pixels',None)
+            if pixels != previous:
+                if previous is None or len(previous)!=len(pixels):
+                    glTexSubImage2D(GL_TEXTURE_2D,0,0,0,self.width,self.height,pixel_format,GL_UNSIGNED_BYTE,pixels)
+                else:
+                    current=np.frombuffer(pixels,np.uint32).reshape(self.height,self.width)
+                    old=np.frombuffer(previous,np.uint32).reshape(self.height,self.width)
+                    changed=current!=old
+                    rows=np.flatnonzero(np.any(changed,axis=1));cols=np.flatnonzero(np.any(changed,axis=0))
+                    y0,y1=int(rows[0]),int(rows[-1])+1;x0,x1=int(cols[0]),int(cols[-1])+1
+                    patch=np.ascontiguousarray(current[y0:y1,x0:x1]).view(np.uint8).reshape(y1-y0,x1-x0,4)
+                    glTexSubImage2D(GL_TEXTURE_2D,0,x0,y0,x1-x0,y1-y0,pixel_format,GL_UNSIGNED_BYTE,patch)
+                self._uploaded_pixels=pixels
             glViewport(0, 0, self.width, self.height)
             glDisable(GL_DEPTH_TEST)
             glDisable(GL_CULL_FACE)
