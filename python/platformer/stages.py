@@ -24,6 +24,7 @@ class Monkey:
     range: float = 7.5
     direction: tuple = (0, 0, 1)
     phase: float = 0
+    aimed: bool = False
 
     def __post_init__(self):
         if (not math.isfinite(self.interval) or self.interval<=0 or not math.isfinite(self.speed)
@@ -39,6 +40,22 @@ class Rope:
     z: float
     bottom: float
     top: float
+    anchor_height: float | None = None
+
+
+@dataclass(frozen=True)
+class CourseTree:
+    pos: tuple
+    mid_count: int
+    scale: float = 1
+    zone: str = 'grove'
+
+
+@dataclass(frozen=True)
+class FallenLog:
+    pos: tuple
+    heading: float = 0
+    length_scale: float = 1
 
 
 @dataclass(frozen=True)
@@ -64,7 +81,8 @@ class BoostGate:
 
 @dataclass(frozen=True)
 class CourseTuning:
-    rope_count: int = 4
+    forward_jump_spacing: float = 2.1
+    rope_count: int = 6
     rope_spacing: float = TUNING.metres(TUNING.rope_spacing_h)
     first_rope_climb: float = TUNING.metres(TUNING.first_rope_climb_h)
     rope_rise: float = TUNING.metres(TUNING.rope_rise_h)
@@ -102,6 +120,12 @@ class Stage:
     checkpoints: tuple = ()
     retry_drop: float = 2.5
     hints: tuple = ()
+    interior_trees: tuple = ()
+    fallen_logs: tuple = ()
+    scenery_colliders: tuple = ()
+    sections: tuple = ()
+    shortcut: tuple = ()
+    rope_landings: tuple = ()
 
 
 def platform(name,pos,width=PLATFORM_BASE_WIDTH,depth=PLATFORM_BASE_WIDTH,color='#638b42'):
@@ -211,7 +235,7 @@ def make_stage(name,route,second=False):
     x,y,z=route[-1]
     goal=StaticBox('Portal' if not second else 'Flowers',(x-.55,y,z-.45),(x+.55,y+1.5,z+.45))
     hazards=tuple(PulseSpike('예고 가시 '+str(i),(route[i][0],route[i][1],route[i][2]),
-                              period=4.8+offset,phase=phase,model_role='Spear' if i==7 else 'Fixed_Spike')
+                              period=4.8+offset,phase=phase,model_role='Root_Thorn',permanent=True)
                   for i,offset,phase in ((4,0,1.8),(7,.4,.7),(10,.2,2.9))) if second else ()
     monkeys=(Monkey(retune_point((-22.6,8,-8.6)),interval=5.2,speed=3.7,phase=1.1,range=5.8),
              Monkey(retune_point((22.6,8,-8.6)),interval=5.8,speed=4,phase=2.4,range=5.8)) if second else ()
@@ -227,26 +251,129 @@ BRANCH_STAGES=(make_stage('1 · 이슬 발끝 숲',ROUTE_1),make_stage('2 · 가
 
 
 def rope_stage():
-    stage=BRANCH_STAGES[0];t=COURSE_TUNING;x,y,z=stage.route[-1]
-    ropes=tuple(Rope(x+i*t.rope_spacing,z,
+    stage=BRANCH_STAGES[0];t=COURSE_TUNING
+    # Walk out of the lower grove before the rope forest begins. Each new step
+    # is a regular forward jump; all four branches share this open approach.
+    x,y,z=stage.route[-1]
+    forward_offsets=tuple((0,-t.forward_jump_spacing*i) for i in range(1,7))
+    approach=tuple((x+dx,round(y+.18*i,4),round(z+dz,4)) for i,(dx,dz) in enumerate(forward_offsets,1))
+    approach_boxes=tuple(platform('Rope entry' if i==len(approach)-1 else 'Forward jump '+str(i+1),p,1.6,1.6)
+                         for i,p in enumerate(approach))
+    stage=replace(stage,boxes=tuple(replace(b,name='Forward launch') if b.name=='Summit' else b for b in stage.boxes)+approach_boxes,
+                  route=stage.route+approach,routes=tuple(path+approach for path in stage.routes))
+    x,y,z=stage.route[-1]
+    ropes=tuple(Rope(x+i*t.rope_spacing,z+(0 if i==0 else .22 if i%2 else -.22),
                     y-t.rope_retry_depth if i==0 else y+t.first_rope_climb+(i-1)*t.rope_rise-t.rope_overlap,
-                    y+t.first_rope_climb+i*t.rope_rise) for i in range(t.rope_count))
-    last=ropes[-1];finish=(last.x+t.rope_spacing,last.top,z)
+                    y+t.first_rope_climb+i*t.rope_rise,
+                    y+t.first_rope_climb+i*t.rope_rise+2.9) for i in range(t.rope_count))
+    last=ropes[-1];finish=(last.x+t.rope_spacing,last.top,last.z)
     tail=tuple((r.x,r.top,r.z) for r in ropes)+(finish,)
-    goal=StaticBox('Portal',(finish[0]-.55,finish[1],z-.45),(finish[0]+.55,finish[1]+1.5,z+.45))
+    goal=StaticBox('Portal',(finish[0]-.55,finish[1],finish[2]-.45),(finish[0]+.55,finish[1]+1.5,finish[2]+.45))
     retry=platform('Rope retry deck',((x+last.x)/2,y-t.rope_retry_depth,z),last.x-x+2.4,2.2,'#668c74')
-    boxes=tuple(replace(b,name='Rope entry') if b.name=='Summit' else b for b in stage.boxes)
+    boxes=stage.boxes
     boxes+=(retry,platform('Summit',finish,2.2,2.2,'#91b870'))
     # Offset the hand's lateral attachment so each stream stays in its own rope lane.
-    monkeys=tuple(Monkey((r.x+(.3 if i%2==0 else -.3),r.top+.7,z+(-3.4 if i%2==0 else 3.4)),
+    monkeys=tuple(Monkey((r.x+(.3 if i%2==0 else -.3),r.top+(1.25 if i==0 else .7),z+(-3.4 if i%2==0 else 3.4)),
                          interval=t.monkey_interval+i*.35,speed=t.banana_speed,
                          direction=(0,0,1 if i%2==0 else -1),phase=.4+i*.63)
                   for i,r in enumerate(ropes))
+    # Keep the lower jumps open: just two small trees, below most sightlines.
+    trees=[];solids=[];logs=[]
+    for path in stage.routes[::2]:
+        cx=sum(p[0] for p in path[4:15])/11;cz=sum(p[2] for p in path[4:15])/11
+        trees.append(CourseTree((round(cx,4),0,round(cz,4)),4,.5))
+    grove=tuple(trees)
+    # Each transfer hangs from a fallen trunk resting across two live trees.
+    # The fastening sits above the highest possible jumping head position.
+    for rope_index,r in enumerate(ropes):
+        def clearance(heading,length_scale):
+            ends=[(r.x+side*2.1*length_scale*math.sin(heading),r.z+side*2.1*length_scale*math.cos(heading)) for side in (-1,1)]
+            distances=[]
+            for tx,tz in ends:
+                for path in stage.routes:
+                    for a,b in zip(path,path[1:]):
+                        dx,dz=b[0]-a[0],b[2]-a[2];length=dx*dx+dz*dz
+                        u=max(0,min(1,((tx-a[0])*dx+(tz-a[2])*dz)/length)) if length else 0
+                        distances.append(math.hypot(tx-a[0]-u*dx,tz-a[2]-u*dz))
+                distances.extend(math.hypot(tx-q.x,tz-q.z) for q in ropes)
+                distances.extend(math.hypot(tx-q.pos[0],tz-q.pos[2])-.4 for q in grove)
+            return min(distances)
+        def beam_clear(heading,length_scale):
+            dx,dz=math.sin(heading),math.cos(heading);half=2.2*length_scale
+            for point in tail[rope_index+1:]:
+                if point[1]>r.anchor_height+.8 or point[1]+2.5<r.anchor_height:continue
+                steps=math.ceil(half*2/.9)
+                for j in range(steps):
+                    a=-half+j*half*2/steps;b=-half+(j+1)*half*2/steps
+                    ax,bx=r.x+a*dx,r.x+b*dx;az,bz=r.z+a*dz,r.z+b*dz
+                    if (min(ax,bx)-.74<point[0]<max(ax,bx)+.74
+                            and min(az,bz)-.74<point[2]<max(az,bz)+.74):return False
+            return True
+        candidates=[(i*math.pi/36,scale) for scale in (1,1.25,1.5,1.75,2,2.5,3,3.5,4) for i in range(36)]
+        safe=[q for q in candidates if clearance(*q)>=1.25 and beam_clear(*q)]
+        heading,length_scale=min(safe,key=lambda q:q[1]-.01*clearance(*q)) if safe else max(candidates,key=lambda q:clearance(*q))
+        logs.append(FallenLog((r.x,r.anchor_height+.4,r.z),heading,length_scale))
+        # Segment the oriented log collider rather than filling its large AABB.
+        half=2.2*length_scale;steps=math.ceil(half*2/.9)
+        for j in range(steps):
+            a=-half+j*half*2/steps;b=-half+(j+1)*half*2/steps
+            ax=r.x+a*math.sin(heading);az=r.z+a*math.cos(heading)
+            bx=r.x+b*math.sin(heading);bz=r.z+b*math.cos(heading)
+            solids.append(StaticBox('collision:fallen_log:'+str(rope_index)+':'+str(j),
+                          (min(ax,bx)-.3,r.anchor_height+.1,min(az,bz)-.3),
+                          (max(ax,bx)+.3,r.anchor_height+.7,max(az,bz)+.3)))
+        for side in (-1,1):
+            count=math.ceil((r.anchor_height+.7-.8*.55)/(1.5*.55))
+            trees.append(CourseTree((r.x+side*2.1*length_scale*math.sin(heading),0,r.z+side*2.1*length_scale*math.cos(heading)),count,.55,'rope_support'))
+    # Fill unused parts of the map, leaving the approach and landing corridors open.
+    for i,(tx,tz) in enumerate(((-17,-18),(-16,-7),(-17,8),(16,-18),(17,-7),(17,9),
+                                (-9,14),(5,15),(14,16),(-18,17),(-12,-24),(12,-24))):
+        trees.append(CourseTree((tx,0,tz),7+i%4,.65+(i%3)*.1,'infill'))
+    for i,tree in enumerate(trees):
+        tx,ty,tz=tree.pos;s=tree.scale
+        solids.append(StaticBox('collision:course_tree:'+str(i),
+                      (tx-.55*s,ty,tz-.35*s),(tx+.55*s,ty+(.8+1.5*tree.mid_count)*s,tz+.35*s)))
+    # Fire through an open lane to each rope, rather than into a support trunk.
+    # Retain fixed straight shots and the existing speed and attack cadence.
+    import numpy as np
+    from .world import monkey_hand, sweep_fraction
+    from .config import DEFAULTS
+    aimed=[]
+    for i,(base,r) in enumerate(zip(monkeys,ropes)):
+        preferred=0 if i%2==0 else math.pi
+        offsets=(0,)+tuple(side*step*math.pi/12 for step in range(1,13) for side in (1,-1))
+        candidates=[]
+        for distance in (3.4,2.8,4.2,1.8,1.3):
+            for offset in offsets:
+                angle=preferred+offset;direction=(math.sin(angle),0,math.cos(angle))
+                probe=replace(base,pos=(0,base.pos[1],0),direction=direction)
+                hand=monkey_hand(probe,np.asarray(probe.pos)+direction)
+                pos=(r.x-direction[0]*distance-hand[0],base.pos[1],r.z-direction[2]*distance-hand[2])
+                candidate=replace(base,pos=pos,direction=direction)
+                source=monkey_hand(candidate,np.asarray(pos)+direction)
+                target=np.array((r.x,source[1],r.z))
+                # A longer-lived stream must not sweep across neighbouring
+                # ropes' waiting positions; keep each attack in its own lane.
+                crosses_neighbour=False
+                for other in ropes:
+                    if other is r:continue
+                    px,pz=other.x-source[0],other.z-source[2]
+                    along=px*direction[0]+pz*direction[2]
+                    if along>=0 and abs(px*direction[2]-pz*direction[0])<.9:
+                        crosses_neighbour=True;break
+                if crosses_neighbour:continue
+                if not any(sweep_fraction(source,target,np.array(b.lo)-DEFAULTS.banana_radius,
+                                          np.array(b.hi)+DEFAULTS.banana_radius) is not None for b in (*boxes,*solids)):
+                    candidates.append(candidate);break
+            if candidates:break
+        assert candidates, 'No clear banana lane to rope '+str(i)
+        aimed.append(candidates[0])
+    monkeys=tuple(aimed)
     return replace(stage,boxes=boxes,goal=goal,route=stage.route+tail,
                    routes=tuple(path+tail for path in stage.routes),ropes=ropes,monkeys=monkeys,
+                   interior_trees=tuple(trees),fallen_logs=tuple(logs),scenery_colliders=tuple(solids),
                    rope_route_start=len(stage.route),
-                   hints=(('E 로프 잡기 · Shift 오르기 · Space + 방향키 갈아타기',(x,y+2,z)),
-                          ('노란 예고 때 아래에서 대기 · 바나나가 지나가면 이동',(last.x,last.top+2,z))))
+                   hints=())
 
 
 def boost_stage():
@@ -258,21 +385,33 @@ def boost_stage():
            (1.8,second+.9,-8.2),(3.7,third,-8.2),(5.9,third+.45,-8.2))
     route=tuple((x*TUNING.second_stage_horizontal_scale,y,z*TUNING.second_stage_horizontal_scale) for x,y,z in route)
     gates=(BoostGate(2,3,0),BoostGate(5,6,1),BoostGate(8,9,2))
+    directions=((1,0,0),(0,0,-1),(1,0,0))
+    # Keep each root on the outgoing rim, leaving the landing side open. Move
+    # the following section by the same amount to retain root-to-target reach.
+    root_half=TUNING.metres(TUNING.spike_width_h)/2
+    root_offset=1.1*TUNING.platform_plan_scale-root_half-.04
+    route=list(route)
+    root_positions=[]
+    for gate,direction in zip(gates,directions):
+        shift=tuple(v*root_offset for v in direction)
+        root_positions.append(tuple(v+d for v,d in zip(route[gate.takeoff_index],shift)))
+        for index in range(gate.landing_index,len(route)):
+            route[index]=tuple(v+d for v,d in zip(route[index],shift))
+    route=tuple(route)
     floor=BRANCH_STAGES[0].boxes[0];boxes=[floor]
     for i,pos in enumerate(route[1:],1):
         width,depth=(2.8,2.4) if i==3 else (2.2,2.2) if i in (2,5,8) else (2.4,2.4) if i==10 else (1.6,1.6) if i==9 else (1.8,1.8)
         boxes.append(platform('Summit' if i==10 else 'Boost pad '+str(i) if i in (2,5,8) else 'Step '+str(i),pos,width,depth,
                               '#e4b268' if i in (2,5,8) else '#8dbb86' if i==3 else '#7199ac'))
-    directions=((1,0,0),(0,0,-1),(1,0,0))
-    hazards=tuple(PulseSpike('Boost '+str(i+1),route[g.takeoff_index],period=3.6+i*.4,
+    hazards=tuple(PulseSpike('Boost '+str(i+1),root_positions[i],period=3.6+i*.4,
                              phase=.2+i*.5,warning=.8,extending=.15,holding=.45,retracting=.2,
                              size=(TUNING.metres(TUNING.spike_width_h),TUNING.metres(TUNING.spike_height_h),TUNING.metres(TUNING.spike_width_h)),launch_direction=directions[i],
-                             model_role='Spear' if i==1 else 'Fixed_Spike') for i,g in enumerate(gates))
+                             model_role='Root_Thorn',permanent=True) for i,g in enumerate(gates))
     x,y,z=route[-1];goal=StaticBox('Flowers',(x-.55,y,z-.45),(x+.55,y+1.5,z+.45))
     return Stage('2 · 가시 도약 숲',(0,0,2),tuple(boxes),goal,route,hazards=hazards,
                  precision=True,routes=(route,),route_names=('zigzag',),boosts=gates,
-                 hints=(('주황 발판의 가시를 밟아 넓은 초록 발판으로 도약',tuple(v+(1.6 if i==1 else 0) for i,v in enumerate(route[2]))),
-                        ('화살표 방향으로 반동 · 추락하면 아래 발판이나 바닥으로',tuple(v+(1.6 if i==1 else 0) for i,v in enumerate(route[5])))))
+                 hints=(('나무뿌리를 향해 이동하며 점프하면 추가 도약',tuple(v+(1.6 if i==1 else 0) for i,v in enumerate(route[2]))),
+                        ('뿌리는 항상 노출 · 상승 중 접촉하면 진행 방향으로 반동',tuple(v+(1.6 if i==1 else 0) for i,v in enumerate(route[5])))))
 
 
 def resize_challenge_platforms(stage):
@@ -292,4 +431,38 @@ def resize_challenge_platforms(stage):
     return replace(stage,boxes=boxes,recoveries=tuple(by_name[b.name] for b in stage.recoveries),gaps=gaps)
 
 
-STAGES=tuple(resize_challenge_platforms(stage) for stage in (rope_stage(),boost_stage()))
+def patience_stage():
+    import json
+    from pathlib import Path
+    d=json.loads((Path(__file__).resolve().parents[2]/'assets/platformer/stage2.json').read_text(encoding='utf8'))
+    scale=d.get('platform_scale',1.0)
+    main=tuple(platform(n,p,w*scale,h*scale) for n,p,w,h,_ in d['platforms'])
+    retry=tuple(platform(n,p,w*scale,h*scale) for n,p,w,h,_ in d.get('retry_platforms',[]))
+    boxes=(BRANCH_STAGES[0].boxes[0],)+main[:-1]+retry+main[-1:]
+    positions={n:tuple(p) for n,p,*_ in d['platforms']}
+    hazards=[PulseSpike(**t,**d['trap_timing']) for t in d['traps']]
+    b=d['boost']
+    gates=[]
+    names=[None]+[n for n,*_ in d['platforms']]
+    for i,(pad,target) in enumerate(zip(b['pads'],b['targets'])):
+        a=positions[pad];end=positions[target];delta=(end[0]-a[0],0,end[2]-a[2])
+        length=math.hypot(delta[0],delta[2]);root=tuple(a[j]+delta[j]/length*b['root_offset'] for j in range(3))
+        gates.append(BoostGate(names.index(pad),names.index(target),len(hazards)))
+        hazards.append(PulseSpike('도약 가시 '+str(i+1),root,size=tuple(b['size']),
+            permanent=True,launch_direction=delta,model_role='Root_Thorn'))
+    x,y,z=d['flowers']['pos'];w,h,depth=d['flowers']['size']
+    goal=StaticBox('Flowers',(x-w/2,y,z-depth/2),(x+w/2,y+h,z+depth/2))
+    route=(tuple(d['spawn']),)+tuple(tuple(p) for _,p,*_ in d['platforms'])
+    return Stage(d['name'],tuple(d['spawn']),boxes,goal,route,precision=True,
+        hazards=tuple(hazards),ropes=tuple(Rope(**r) for r in d['ropes']),
+        monkeys=tuple(Monkey(**m,aimed=False,interval=COURSE_TUNING.monkey_interval,
+                           speed=COURSE_TUNING.banana_speed) for m in d['monkeys']),
+        routes=(route,),route_names=('ascent',),sections=tuple(d['sections']),boosts=tuple(gates),
+        rope_landings=tuple((names.index(n),index) for n,index in d['rope_landings']),
+        shortcut=(d['shortcut']['start'],d['shortcut']['end']),
+        interior_trees=tuple(CourseTree(**t) for t in d['trees']),
+        fallen_logs=tuple(FallenLog(**t) for t in d['logs']),
+        scenery_colliders=tuple(StaticBox(**b) for b in d['walls']))
+
+
+STAGES=(resize_challenge_platforms(rope_stage()),patience_stage())

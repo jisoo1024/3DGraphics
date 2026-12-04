@@ -30,8 +30,8 @@ class HazardTests(unittest.TestCase):
         self.assertGreater(p.velocity[0], 0)
         np.testing.assert_array_equal(p.pos, p.spawn)
         self.assertEqual(p.respawn_count, 0)
-        self.assertTrue(p.grounded)
-        self.assertEqual(p.invulnerability_left, 1)
+        self.assertFalse(p.grounded)
+        self.assertEqual(p.invulnerability_left, 1.5)
 
     def test_turnaround_path_detected_when_both_endpoints_miss(self):
         h = MovingHazard("turn", (-3, 0.7, 0), (3, 0.7, 0), (0.2, 1, 0.2), period=0.008)
@@ -57,7 +57,7 @@ class HazardTests(unittest.TestCase):
         self.assertEqual(p.hit_count, 1)
         self.assertTrue(p.grounded)
         self.assertEqual(p.velocity[1], 0)  # a press during knockback is not buffered
-        p.advance(0.6)
+        p.advance(1.1)
         self.assertEqual(p.hit_count, 2)
 
     def test_slow_render_frame_does_not_skip_a_hit(self):
@@ -87,7 +87,9 @@ class HazardTests(unittest.TestCase):
         p.advance(0.25, (-1, 0))
         self.assertGreater(p.pos[0], 2)
         self.assertLess(p.pos[0], 3)  # slight push, under one metre
-        self.assertLess(p.velocity[0], 0)  # control has returned after 0.18s
+        self.assertEqual(p.knockback_left,0)
+        p.advance(.3,(-1,0))
+        self.assertLess(p.velocity[0],0)
         self.assertTrue(p.grounded)
 
     def test_knockback_cannot_pass_through_wall(self):
@@ -108,7 +110,7 @@ class HazardTests(unittest.TestCase):
         self.assertEqual(p.hit_count, 1)
         self.assertGreater(p.pos[1], 0.9)
         self.assertFalse(p.grounded)
-        self.assertAlmostEqual(p.velocity[1], -2 - p.settings.gravity * p.settings.fall_gravity_multiplier / 120)
+        self.assertAlmostEqual(p.velocity[1],p.settings.knockback_vertical_speed)
         self.assertGreater(p.velocity[0], 0)
 
     def test_push_over_ledge_falls_and_only_then_respawns(self):

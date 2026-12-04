@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 import unittest
+from dataclasses import replace
 import numpy as np
 from .config import DEFAULTS
 from .controller import MovementSettings
@@ -11,11 +12,37 @@ from .world import StageWorld, Banana
 
 
 class StageMechanicsTests(unittest.TestCase):
+    def test_legacy_aim_flag_never_redirects_forward_shots(self):
+        monkey=Monkey((0,5,0),interval=1,phase=.999,speed=3.6,
+                      direction=(2,0,0),aimed=True)
+        for position in ((20,0,-10),(-20,10,20)):
+            world=self.fixture((monkey,));world.player.pos[:]=position
+            world._monkeys(1/120)
+            self.assertEqual(len(world.projectiles),1)
+            np.testing.assert_allclose(world.projectiles[0].velocity,(3.6,0,0))
+
+    def test_banana_survives_a_long_unobstructed_flight(self):
+        world=self.fixture()
+        world.projectiles=[Banana(np.array((0.,10.,0.)),np.array((3.6,0.,0.)))]
+        world.update(8)
+        self.assertEqual(len(world.projectiles),1)
+        self.assertGreater(world.projectiles[0].distance,28)
+        world.update(3)
+        self.assertFalse(world.projectiles)
+
+    def test_each_rope_can_be_hit_without_a_tree_swallowing_the_shot(self):
+        stage=STAGES[0]
+        for monkey,rope in zip(stage.monkeys,stage.ropes):
+            world=StageWorld(replace(stage,monkeys=(replace(monkey,phase=monkey.interval-.01),)))
+            p=world.player;p.pos[:]=(rope.x,rope.top,rope.z);p.rope=rope;p.grounded=False
+            world.update(1.5)
+            self.assertGreaterEqual(p.hit_count,1,(monkey.pos,rope))
+
     def test_no_checkpoints_change_spawn_or_interrupt_falls(self):
         for stage in STAGES:
             self.assertFalse(stage.checkpoints)
             w=StageWorld(stage);p=w.player
-            box=next(b for b in stage.boxes if b.name in ('Rope entry','Boost pad 5'))
+            box=next(b for b in stage.boxes if b.name in ('Rope entry','Section 3 safe'))
             p.pos[:]=[(box.lo[a]+box.hi[a])/2 if a!=1 else box.hi[1] for a in range(3)]
             w.update(1/120)
             np.testing.assert_array_equal(p.spawn,stage.spawn)
@@ -46,6 +73,13 @@ class StageMechanicsTests(unittest.TestCase):
                  for y in (metadata['render_bounds']['min'][1],metadata['render_bounds']['max'][1])
                  for z in (metadata['render_bounds']['min'][2],metadata['render_bounds']['max'][2])]
         self.assertGreaterEqual(DEFAULTS.banana_radius,max(np.linalg.norm(v) for v in corners)*DEFAULTS.banana_scale)
+
+    def test_banana_grazes_miss_but_fast_direct_hits_still_register(self):
+        for z,hit in ((.65,False),(.5,True),(0,True)):
+            w=self.fixture();w.player.pos[:]=(0,0,0)
+            w.projectiles=[Banana(np.array((-2.,.7,z)),np.array((40.,0.,0.)))]
+            w._bananas(.1,w.player.pos.copy())
+            self.assertEqual(w.player.hit_count,int(hit))
 
     def test_distance_and_lifetime_dispose_projectiles(self):
         w=self.fixture()

@@ -45,12 +45,12 @@ class HUDTests(unittest.TestCase):
         self.assertEqual(activated, action)
         self.ui.activate(self.session, activated)
 
-    def test_minimap_is_blank_and_both_windows_fold_independently(self):
+    def test_minimap_renders_and_both_windows_fold_independently(self):
         self.draw()
         inner = self.ui.layout['minimap_inner'].inflate(-2, -2)
         pixels = pygame.surfarray.array3d(self.ui.surface.subsurface(inner))
-        self.assertEqual(len(np.unique(pixels.reshape(-1, 3), axis=0)), 1)
-        self.assertEqual(tuple(pixels[0, 0]), (34, 43, 48))
+        self.assertGreater(len(np.unique(pixels.reshape(-1, 3), axis=0)), 5)
+        self.assertEqual(self.ui.minimap.builds, 1)
         self.click('hud:minimap')
         self.draw()
         self.assertNotIn('minimap_inner', self.ui.layout)
@@ -183,8 +183,9 @@ class HUDTests(unittest.TestCase):
                 for rect in drawn_text:
                     self.assertTrue(bounds.contains(rect), (width, height, rect))
 
-    def test_status_preview_does_not_change_player_and_caches_are_reused(self):
+    def test_health_display_does_not_change_player_and_caches_are_reused(self):
         p = self.session.world.player
+        p.hp = 73
         position, velocity = p.pos.copy(), p.velocity.copy()
         self.draw()
         panels = {key: id(value) for key, value in self.ui.panel_cache.items()}
@@ -195,7 +196,7 @@ class HUDTests(unittest.TestCase):
         np.testing.assert_array_equal(p.pos, position)
         np.testing.assert_array_equal(p.velocity, velocity)
         self.assertEqual(self.ui.hud.preview.hp, 100)
-        self.assertFalse(hasattr(p, 'hp'))
+        self.assertEqual(p.hp, 73)
         self.assertIn('assets', self.ui.font_path)
         self.assertTrue(all(metric is not None for metric in self.ui.font(14).metrics('한글 표시')))
         for i in range(600):

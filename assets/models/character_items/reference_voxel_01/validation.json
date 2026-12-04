@@ -1,0 +1,200 @@
+{
+  "count": 30,
+  "all_valid": true,
+  "checks": [
+    "GLB parse",
+    "standalone buffers",
+    "joint bindings",
+    "voxel grid",
+    "finite coordinates",
+    "unit normals",
+    "triangle winding",
+    "nondegenerate triangles",
+    "GLB/OBJ bounds parity",
+    "metadata bounds",
+    "triangle counts",
+    "no game integration"
+  ],
+  "items": [
+    {
+      "id": "rabbit_hood",
+      "triangles": 820,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "cat_ear_band",
+      "triangles": 510,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "aviator_goggles",
+      "triangles": 912,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "mint_beanie",
+      "triangles": 824,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "captain_cap",
+      "triangles": 814,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "forest_beret",
+      "triangles": 784,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "straw_hat",
+      "triangles": 684,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "flower_crown",
+      "triangles": 528,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "golden_spikes",
+      "triangles": 1788,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "crimson_spikes",
+      "triangles": 1788,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "teal_spikes",
+      "triangles": 1788,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "raven_bob",
+      "triangles": 1484,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "chestnut_swept",
+      "triangles": 1412,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "golden_curls",
+      "triangles": 2224,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "pink_twin_buns",
+      "triangles": 3364,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "silver_long",
+      "triangles": 2224,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "sailor_mint",
+      "triangles": 558,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "navy_captain",
+      "triangles": 558,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "rose_dress",
+      "triangles": 786,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "forest_ranger",
+      "triangles": 582,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "red_cape_tunic",
+      "triangles": 588,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "striped_summer",
+      "triangles": 576,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "cream_pajamas",
+      "triangles": 548,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "sky_wizard_robe",
+      "triangles": 740,
+      "parts": 5,
+      "valid": true
+    },
+    {
+      "id": "blue_clear",
+      "triangles": 168,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "violet_soft",
+      "triangles": 180,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "emerald_calm",
+      "triangles": 180,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "amber_bright",
+      "triangles": 168,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "crimson_sharp",
+      "triangles": 184,
+      "parts": 1,
+      "valid": true
+    },
+    {
+      "id": "smile_arc",
+      "triangles": 120,
+      "parts": 1,
+      "valid": true
+    }
+  ]
+}

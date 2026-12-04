@@ -1,0 +1,28 @@
+{
+  "name": "Fallen_Log",
+  "axis": "Z",
+  "render_bounds": {
+    "min": [
+      -0.4,
+      -0.4,
+      -2.2
+    ],
+    "max": [
+      0.6,
+      0.5,
+      2.2
+    ]
+  },
+  "dimensions": [
+    1.0,
+    0.9,
+    4.4
+  ],
+  "triangle_count": 832,
+  "rope_attachment": [
+    0,
+    -0.4,
+    0
+  ],
+  "length": 4.4
+}

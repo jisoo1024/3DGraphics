@@ -58,6 +58,7 @@ in vec4 v_color;
 uniform sampler2D u_tex;
 uniform sampler2DShadow u_shadow;
 uniform vec4 u_color;
+uniform float u_emission;
 uniform vec3 u_sun_dir, u_sun_color, u_sky, u_ground, u_eye, u_fog;
 uniform float u_fog_density;
 uniform vec3 u_highlight;      // selection glow color, zero when not selected
@@ -92,13 +93,13 @@ void main() {
     vec3 spec_color = mix(vec3(0.12), albedo, clamp(u_metallic, 0.0, 1.0));
     vec3 spec = pow(max(dot(n, h), 0.0), gloss) * spec_color * u_sun_color;
     diffuse *= 1.0 - clamp(u_metallic, 0.0, 1.0) * 0.75;
-    vec3 c = ambient + sh * (diffuse + spec);
+    vec3 c = ambient + sh * (diffuse + spec) + albedo * u_emission;
     float rim = pow(1.0 - max(dot(n, v), 0.0), 2.0);       // bright edges facing away from us
     c += u_highlight * (0.25 + 1.5 * rim);
     float d = length(u_eye - v_world);
     c = mix(u_fog, c, exp(-pow(d * u_fog_density, 2.0)));
     c = clamp((c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);  // ACES tone map
-    frag = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);              // linear -> sRGB
+    frag = vec4(pow(c, vec3(1.0 / 2.2)), u_color.a);         // linear -> sRGB
 }
 """
 
@@ -296,7 +297,9 @@ class Renderer:
 
     def _draw_instances(self, prog, instances, selected=None, view_proj=None):
         for inst in instances:
+            if prog is self.depth and not getattr(inst,'casts_shadow',True):continue
             if prog is self.main:
+                prog.f('u_emission',getattr(inst,'emission',0.0))
                 prog.vec3("u_highlight", (0.9, 0.7, 0.1) if inst is selected else (0, 0, 0))
             m = inst.model
             world = inst.node_world()
@@ -339,6 +342,8 @@ class Renderer:
                         color = g['color']
                         if instance_tint is not None:color=color*instance_tint
                         if tint is not None:color=color*tint
+                        if getattr(inst,'opacity',1.0)<1:
+                            color=color.copy();color[3]*=inst.opacity
                         prog.vec4("u_color",color)
                         prog.f("u_metallic", g.get("metallic", 0) if self.materials_enabled else 0)
                         prog.f("u_roughness", g.get("roughness", 0.45) if self.materials_enabled else 80 / 124)
@@ -393,7 +398,17 @@ class Renderer:
         glActiveTexture(GL_TEXTURE1)
         glBindTexture(GL_TEXTURE_2D, self.shadow_tex)
         glActiveTexture(GL_TEXTURE0)
-        self._draw_instances(p, instances, selected, proj @ view)
+        opaque=[i for i in instances if getattr(i,'opacity',1.0)>=1]
+        transparent=[i for i in instances if getattr(i,'opacity',1.0)<1]
+        self._draw_instances(p, opaque, selected, proj @ view)
+        if transparent:
+            transparent.sort(key=lambda i:np.linalg.norm((np.asarray(i.aabb()[0])+i.aabb()[1])/2-eye),reverse=True)
+            glEnable(GL_BLEND)
+            glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA)
+            glDepthMask(GL_FALSE)
+            self._draw_instances(p,transparent,selected,proj @ view)
+            glDepthMask(GL_TRUE)
+            glDisable(GL_BLEND)
 
     def begin_inset(self, x, y, w, h, border=3, border_color=(0.12, 0.16, 0.14)):
         """Start drawing into a small rectangle of the window (pixels, origin bottom-left).

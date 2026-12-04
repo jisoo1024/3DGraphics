@@ -90,6 +90,11 @@ class PulseSpike:
     color: str = '#b9dbd5'
     model_role: str = 'Fixed_Spike'
     launch_direction: tuple | None = None
+    permanent: bool = False
+    axis: int = 1
+    contact_boost: bool = False
+    boost_horizontal: float = 3.7
+    boost_vertical: float = 10.6
 
     def __post_init__(self):
         if self.period<=self.warning+self.extending+self.holding+self.retracting:
@@ -100,6 +105,7 @@ class PulseSpike:
                 raise ValueError('Spike launch direction must be a nonzero finite horizontal vector')
 
     def state(self,time):
+        if self.permanent:return 'extended',1.0
         t=(time+self.phase)%self.period
         if t<self.warning:return 'warning',0.0
         t-=self.warning
@@ -110,15 +116,20 @@ class PulseSpike:
         if t<self.retracting:return 'retracting',1-t/self.retracting
         return 'safe',0.0
 
-    def position(self,time):
-        return np.asarray(self.base)+np.array((0,self.size[1]*self.state(time)[1]/2,0))
-
     def bounds(self,time):
         half=np.asarray(self.size)/2
-        return (np.asarray(self.base)-[half[0],0,half[2]],
-                np.asarray(self.base)+[half[0],self.size[1]*self.state(time)[1],half[2]])
+        lo=np.asarray(self.base,dtype=float)-half
+        hi=np.asarray(self.base,dtype=float)+half
+        lo[self.axis]=self.base[self.axis]
+        hi[self.axis]=self.base[self.axis]+self.size[self.axis]*self.state(time)[1]
+        return lo,hi
 
-    def hits(self,before,after,player_size,start_time,end_time):
+    def position(self,time):
+        lo,hi=self.bounds(time)
+        return (lo+hi)/2
+
+    def hits(self,before,after,player_size,start_time,end_time,*,rising_only=False):
+        # Piecewise linear tip and swept player: clip against six moving planes.
         cuts=[start_time,end_time]
         offsets=(0,self.warning,self.warning+self.extending,self.warning+self.extending+self.holding,
                  self.warning+self.extending+self.holding+self.retracting)
@@ -127,11 +138,18 @@ class PulseSpike:
         cuts=sorted(set(cuts));size=np.asarray(player_size);offset=np.array((0,size[1]/2,0))
         duration=max(end_time-start_time,1e-12)
         for t0,t1 in zip(cuts,cuts[1:]):
-            exposure=max(self.state(t0)[1],self.state(t1)[1],self.state((t0+t1)/2)[1])
-            if exposure<=1e-9:continue
-            lo,hi=self.bounds(t0);hi[1]=self.base[1]+self.size[1]*exposure
-            center=(lo+hi)/2;extent=(hi-lo+size)/2
-            p0=np.asarray(before)+(np.asarray(after)-before)*((t0-start_time)/duration)+offset
-            p1=np.asarray(before)+(np.asarray(after)-before)*((t1-start_time)/duration)+offset
-            if segment_box(p0-center,p1-center,extent):return True
+            if rising_only and not self.permanent and self.state((t0+t1)/2)[0]!='extending':continue
+            if max(self.state(t0)[1],self.state(t1)[1],self.state((t0+t1)/2)[1])<=1e-9:continue
+            a=np.asarray(before)+(np.asarray(after)-before)*((t0-start_time)/duration)+offset
+            b=np.asarray(before)+(np.asarray(after)-before)*((t1-start_time)/duration)+offset
+            lo0,hi0=self.bounds(t0);lo1,hi1=self.bounds(t1)
+            if rising_only:hi0[self.axis]=hi1[self.axis]=self.base[self.axis]+self.size[self.axis]
+            enter,leave=0.,1.
+            for v0,v1 in zip(np.r_[a-lo0+size/2,hi0+size/2-a],np.r_[b-lo1+size/2,hi1+size/2-b]):
+                dv=v1-v0
+                if abs(dv)<1e-12:
+                    if v0<0:leave=-1;break
+                elif dv>0:enter=max(enter,-v0/dv)
+                else:leave=min(leave,-v0/dv)
+            if enter<=leave:return True
         return False

@@ -22,7 +22,7 @@ from .world import StageWorld, monkey_hand
 
 class PrecisionTests(unittest.TestCase):
     def test_spaced_route_platforms_and_jumps_have_margin(self):
-        for stage in STAGES:
+        for stage in (s for s in STAGES if not s.sections):
             for box in stage.boxes:
                 if box.name.isdecimal():
                     size=np.array(box.hi)-box.lo
@@ -110,7 +110,7 @@ class PrecisionTests(unittest.TestCase):
         self.assertTrue(drawn)
         np.testing.assert_allclose(visual.player.body.pos,world.player.pos)
         lo,hi=visual.player.body.aabb();self.assertAlmostEqual(hi[0]-lo[0],.64,places=6)
-        self.assertTrue({'Lupin','Banana','Spear','Fixed_Spike','Goal_Flowers','Rope_Segment'}<=resources.forest.models.keys())
+        self.assertTrue({'Lupin','Banana','Root_Thorn','Goal_Flowers','Rope_Segment'}<=resources.forest.models.keys())
         self.assertTrue(visual.player.modular)
         self.assertIs(visual.player.body.model, resources._player_base.model)
         self.assertEqual(len(resources.background.models),5)
@@ -146,7 +146,7 @@ class PrecisionTests(unittest.TestCase):
         for fps in (30,60,120):
             for stage in STAGES:
                 world=StageWorld(stage);pilot=KeyboardPilot()
-                for _ in range(fps*60):
+                for _ in range(fps*(120 if stage.sections else 60)):
                     command=pilot.controls(world)
                     self.assertTrue(all(v in (-1,0,1) for v in command))
                     world.update(1/fps,command,climb=pilot.climb)

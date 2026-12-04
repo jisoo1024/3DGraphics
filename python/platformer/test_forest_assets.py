@@ -73,7 +73,8 @@ class ForestAssetTests(unittest.TestCase):
                     self.assertFalse(Path(mtl).is_absolute());self.assertTrue((base.parent/mtl).exists())
                 for material in model.materials:
                     self.assertIsNone(material['image']);self.assertGreaterEqual(material['roughness'],.9)
-                self.assertTrue(all(m.get('alphaMode','OPAQUE')=='OPAQUE' for m in model.json['materials']))
+                expected_alpha='BLEND' if name=='Portal' else 'OPAQUE'
+                self.assertTrue(all(m.get('alphaMode','OPAQUE')==expected_alpha for m in model.json['materials']))
                 if name not in ('Lupin','Player'):self.assertEqual(len(model.meshes),1)
 
     def test_old_assets_unchanged_and_source_qa(self):

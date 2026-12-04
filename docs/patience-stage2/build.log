@@ -1,0 +1,4 @@
+Final expanded stage build: PASS (npm.cmd run build).
+Vite 7.3.8; 28 modules transformed; 976ms.
+dist/assets/index-1PF0T_4h.js 738.68 kB (gzip 193.97 kB).
+Existing warnings: runtime font paths; JS chunk exceeds 650 kB.

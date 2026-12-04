@@ -8,6 +8,7 @@ from scene import Instance, srgb_hex_to_linear
 from .inventory import CATALOG
 from .hazards import PulseSpike
 from .character import appearance_bindings
+from .portal_visual import portal_instance
 
 
 class HeldBanana(Instance):
@@ -49,6 +50,10 @@ class PlayerVisual:
         self.heading = 0.0
 
     def sync(self, player, dt, profile):
+        drawn=self._sync_visual(player,dt,profile)
+        return [] if player.invulnerability_left>0 and int(player.invulnerability_left*10)%2==0 else drawn
+
+    def _sync_visual(self, player, dt, profile):
         if self.modular:
             return self._sync_base(player, dt, profile)
         height=player.body_height
@@ -229,15 +234,11 @@ class StageVisual(LegacyStageVisual):
         self.kit=resources.forest
         self.static=[]
         for box in stage.boxes:
+            if box.name=='collision:trap_wall':
+                self.static.append(resources.instance('trap_wall',np.array(box.hi)-box.lo,box.color,(np.array(box.lo)+box.hi)/2))
+            if box.name.startswith('collision:'):continue
             pieces=resources.precision_platform(box)
             self.static.extend(resources.batch_floor(pieces) if box.name=='Forest floor' else pieces)
-            if box.name.startswith('Broken bridge'):
-                x=(box.lo[0]+box.hi[0])/2;y=box.hi[1];z=(box.lo[2]+box.hi[2])/2
-                axis=0 if box.hi[0]-box.lo[0]>box.hi[2]-box.lo[2] else 2
-                for i in range(7):
-                    size=[.18,.035,.18];size[2 if axis==0 else 0]=(box.hi[2 if axis==0 else 0]-box.lo[2 if axis==0 else 0])/7;size[axis]=(box.hi[axis]-box.lo[axis])-(i%2)*.10
-                    pos=[x,y-.0175,z];pos[2 if axis==0 else 0]+=(i-3)*(box.hi[2 if axis==0 else 0]-box.lo[2 if axis==0 else 0])/7
-                    self.static.append(resources.instance('bridge_plank',size,'#b28a59' if i%2 else '#8d653f',pos))
         self.monkeys=[];self.warning_art=[];self.held_bananas=[]
         for monkey in stage.monkeys:
             pos=np.array(monkey.pos)
@@ -251,19 +252,23 @@ class StageVisual(LegacyStageVisual):
             self.warning_art.append(resources.instance('monkey_warning',(.13,.25,.13),'#ffcc52',pos+(0,1.15,0)))
         self.movers=[];self.spike_warnings=[]
         for hazard in stage.hazards:
-            if self.kit and isinstance(hazard,PulseSpike):
+            if self.kit and isinstance(hazard,PulseSpike) and hazard.axis==1:
                 art=self.kit.instance(hazard.model_role,hazard.base)
-            else:art=resources.instance('obstacle',hazard.size,hazard.color)
+            else:
+                from .resources import FittedInstance
+                primitive=resources.instance('obstacle',hazard.size,hazard.color)
+                art=FittedInstance(primitive.model,hazard.size,hazard.position(0))
+            art.base_fit=art.fit.copy() if hasattr(art,'fit') else np.ones(3)
             self.movers.append(art)
             pos=np.array(hazard.base) if isinstance(hazard,PulseSpike) else hazard.position(0)
             self.spike_warnings.append(resources.instance('spike_warning',(.16,.09,.16),'#ffd24a',pos+(0,.85,0)))
-            if isinstance(hazard,PulseSpike) and hazard.launch_direction:
-                direction=np.asarray(hazard.launch_direction)
-                for distance in (.35,.55,.75):
-                    point=pos+direction*distance+(0,.025,0)
-                    self.static.append(resources.instance('launch_direction',(.12,.04,.12),'#ffe08a',point))
+        for h in stage.hazards:
+            if getattr(h,'contact_boost',False):
+                d=np.asarray(h.launch_direction);d=d/max(np.linalg.norm(d),1e-9)
+                for j in range(3):
+                    self.static.append(resources.instance('boost_direction',(.10,.035,.10),'#ffd25e',np.asarray(h.base)+d*(.28+j*.16)+(0,.025,0)))
         for rope in stage.ropes:
-            length=rope.top-rope.bottom+1.4
+            length=(rope.anchor_height if rope.anchor_height is not None else rope.top+1.4)-rope.bottom
             if self.kit:
                 pieces=self.kit.rope((rope.x,rope.bottom,rope.z),int(math.ceil(length)))
                 pieces[-1].fit[1]=length-math.floor(length) if length%1 else 1
@@ -271,14 +276,31 @@ class StageVisual(LegacyStageVisual):
             else:self.static.append(resources.instance('rope',(.1,length,.1),'#b18a51',
                   (rope.x,rope.bottom+length/2,rope.z)))
         goal=stage.goal;center=(np.array(goal.lo)+goal.hi)/2
+        self.portals=[]
         if self.kit:
             role='Portal' if stage.goal.name=='Portal' else 'Goal_Flowers'
-            self.static.append(self.kit.instance(role,(center[0],goal.lo[1],center[2])))
+            pos=(center[0],goal.lo[1],center[2])
+            if role=='Portal':self.portals.append(portal_instance(self.kit,pos))
+            else:self.static.append(self.kit.instance(role,pos))
         else:self.static.append(resources.instance('goal',(1,1.5,.15),'#a4e4e5',center))
         if resources.background:
+            self.view_trees=[]
+            def add_tree(pos,mid_count,scale,decorations=True):
+                parts=resources.background.assemble(pos,mid_count=mid_count,scale=scale,decorations=decorations)
+                if stage.fallen_logs:self.view_trees.extend(resources.batch_static(parts))
+                else:self.static.extend(parts)
+            for tree in stage.interior_trees:
+                add_tree(tree.pos,tree.mid_count,tree.scale,False)
             for x,z,scale in ((-28,-18,1.1),(28,-18,1.2),(-28,12,1.1),(28,12,1.2),
-                              (-12,-32,1.05),(12,-32,1.15),(-12,26,1.05),(12,26,1.15)):
-                self.static.extend(resources.background.assemble((x,-.8,z),mid_count=9,scale=scale))
+                              (-12,-32,1.05),(12,-32,1.15),(-12,26,1.05),(12,26,1.15),
+                              (-29,-3,1.15),(29,-3,1.1),(-22,-29,1.05),(22,-29,1.2),
+                              (0,-34,1.1),(-23,24,1.15),(23,24,1.05),(0,29,1.2)):
+                add_tree((x,-.8,z),13,scale)
+        for log in stage.fallen_logs:
+            if self.kit:
+                art=self.kit.instance('Fallen_Log',log.pos,math.degrees(log.heading));art.fit[2]=log.length_scale
+                if hasattr(self,'view_trees'):self.view_trees.extend(resources.batch_static([art]))
+                else:self.static.append(art)
         self.bananas=[self.kit.instance('Banana') if self.kit else
                       resources.instance('banana',(.4,.25,.1),'#f5cd42') for _ in range(world.settings.projectile_limit)]
         self.static_draw=resources.batch_static(self.static)
@@ -286,7 +308,7 @@ class StageVisual(LegacyStageVisual):
 
     def sync(self,dt,profile):
         if not self.precision:return super().sync(dt,profile)
-        world=self.world;drawn=list(self.static_draw)
+        world=self.world;drawn=list(self.static_draw)+getattr(self,'view_trees',[])+self.portals
         for i,(monkey,art) in enumerate(zip(world.stage.monkeys,self.monkeys)):
             delta=np.asarray(monkey.direction)
             art.heading=math.atan2(delta[0],delta[2])
@@ -306,10 +328,15 @@ class StageVisual(LegacyStageVisual):
                 state,exposure=hazard.state(world.time)
                 if state=='warning':drawn.append(warning)
                 if exposure>1e-5:
-                    if self.kit:
+                    if hazard.axis==0:
+                        art.pos[:]=hazard.position(world.time)
+                        art.fit=art.base_fit*np.array((exposure,1,1))
+                    elif self.kit:
                         size=np.asarray(art.metadata['dimensions'])
                         art.fit=np.asarray(hazard.size)/size*np.array((1,exposure,1))
-                    else:art.pos[:]=hazard.position(world.time)
+                    else:
+                        art.pos[:]=hazard.position(world.time)
+                        art.fit=art.base_fit*np.array((1,exposure,1))
                     drawn.append(art)
             else:
                 art.pos[:]=hazard.position(world.time);drawn.append(art)

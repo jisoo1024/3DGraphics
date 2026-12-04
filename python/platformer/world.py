@@ -67,7 +67,7 @@ class Banana:
 
 class StageWorld:
     def __init__(self, stage, movement=None, settings=DEFAULTS):
-        stage = replace(stage, boxes=course_colliders(stage.boxes))
+        stage = replace(stage, boxes=course_colliders(stage.boxes)+stage.scenery_colliders,scenery_colliders=())
         self.stage, self.settings = stage, settings
         self.player = PlatformerController(stage.boxes, stage.spawn, movement, stage.hazards)
         self.projectiles = []
@@ -159,12 +159,22 @@ class StageWorld:
                 contacts.add(index)
                 if index not in p.static_spike_contacts:p.damage(origin, "가시", spike=True)
         p.static_spike_contacts=contacts
-        if (self.stage.kind == 'challenge' and p.grounded
-                and (not self.stage.precision or abs(p.pos[1]-self.stage.goal.lo[1])<1e-6)
-                and overlap(p.bounds(), (self.stage.goal.lo, self.stage.goal.hi))):
-            self.completed = True
         self.events.extend(p.events)
         p.events.clear()
+
+    def at_goal(self):
+        p = self.player
+        return (self.stage.kind == 'challenge' and p.grounded and p.rope is None
+                and p.knockback_left <= p.EPS
+                and (not self.stage.precision or abs(p.pos[1]-self.stage.goal.lo[1])<1e-6)
+                and overlap(p.bounds(), (self.stage.goal.lo, self.stage.goal.hi)))
+
+    def activate_goal(self, key):
+        expected = 'SHIFT' if self.stage.goal.name == 'Portal' else 'E'
+        if self.completed or key != expected or not self.at_goal():
+            return False
+        self.completed = True
+        return True
 
     def _monkeys(self, dt):
         for i, monkey in enumerate(self.stage.monkeys):
@@ -198,8 +208,9 @@ class StageWorld:
                     terrain_hit = min(terrain_hit, fraction)
             relative_start = before - (player_before + offset)
             relative_end = banana.pos - (p.pos + offset)
-            player_hit = sweep_fraction(relative_start, relative_end, -half - banana.radius,
-                                        half + banana.radius)
+            hit_radius=banana.radius*self.settings.banana_hitbox_scale
+            player_hit = sweep_fraction(relative_start, relative_end, -half - hit_radius,
+                                        half + hit_radius)
             if player_hit is not None and player_hit <= terrain_hit:
                 origin = before + (banana.pos - before) * player_hit
                 p.damage(origin, "바나나")

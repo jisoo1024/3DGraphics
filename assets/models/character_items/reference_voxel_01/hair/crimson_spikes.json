@@ -1,0 +1,40 @@
+{
+  "id": "crimson_spikes",
+  "label": "레드 뾰족머리",
+  "category": "hair",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "Hair": "HairSocket"
+  },
+  "parts": [
+    {
+      "node": "Hair",
+      "joint": "HairSocket",
+      "triangles": 1788,
+      "voxels": 8781,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 1788,
+  "bounds": {
+    "min": [
+      -0.42,
+      0.98,
+      -0.34
+    ],
+    "max": [
+      0.42,
+      1.64,
+      0.34
+    ]
+  },
+  "inspiration": "소스 이미지의 레드 뾰족머리 실루엣을 2cm voxel로 단순화",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

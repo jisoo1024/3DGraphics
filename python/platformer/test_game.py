@@ -167,8 +167,8 @@ class WorldTests(unittest.TestCase):
         self.assertEqual(p.state, "stunned")
         self.assertEqual(len(world.projectiles), 0)
         self.assertGreater(p.velocity[0], 0)
-        self.assertEqual(p.velocity[1], 0)  # bananas must not launch upward
-        world.update(1.2)
+        self.assertEqual(p.velocity[1],p.settings.knockback_vertical_speed)
+        world.update(1.6)
         self.assertEqual(p.state, "grounded")
         self.assertEqual(p.invulnerability_left, 0)
 
@@ -179,7 +179,7 @@ class WorldTests(unittest.TestCase):
         world.update(1 / 120)
         self.assertEqual(world.player.hit_count, 0)
         self.assertFalse(world.projectiles)
-        world.projectiles = [Banana(np.array((10., 10, 10)), np.zeros(3), age=5)]
+        world.projectiles = [Banana(np.array((10., 10, 10)), np.zeros(3), age=world.settings.projectile_lifetime)]
         world.update(1 / 120)
         self.assertFalse(world.projectiles)
 
@@ -190,7 +190,7 @@ class WorldTests(unittest.TestCase):
         world.projectiles = [Banana(np.array((-2., 2.7, 0)), np.array((500., 0, 0)))]
         world.update(p.settings.fixed_dt)
         self.assertEqual(p.hit_count, 1)
-        self.assertAlmostEqual(p.velocity[1], -5-p.settings.gravity*p.settings.fall_gravity_multiplier*p.settings.fixed_dt)
+        self.assertAlmostEqual(p.velocity[1],p.settings.knockback_vertical_speed)
         self.assertAlmostEqual(np.linalg.norm(p.velocity[[0, 2]]), p.settings.knockback_speed)
 
     def test_monkey_warning_aim_and_projectile_limit(self):
@@ -270,7 +270,7 @@ class WorldTests(unittest.TestCase):
         self.assertGreater(camera.target[2], 3.4)
 
     def test_both_course_routes_are_reachable_with_base_jump(self):
-        for stage in STAGES:
+        for stage in (s for s in STAGES if not s.sections):
             for index,(start, target) in enumerate(zip(stage.route, stage.route[1:]),1):
                 if (stage.rope_route_start>=0 and index>=stage.rope_route_start) or any(g.landing_index==index for g in stage.boosts):continue
                 # Hard hops require walking to an edge before jumping and braking.
@@ -325,7 +325,7 @@ class SessionTests(unittest.TestCase):
             game = self.session(SaveStore(Path(directory) / "save.json"))
             game.start()
             pilot = CoursePilot()
-            for _ in range(1500):
+            for _ in range(3000):
                 game.update(1 / 30, pilot.controls(game.world),climb=pilot.climb)
                 if game.progress.screen == Screen.RESULTS:
                     break

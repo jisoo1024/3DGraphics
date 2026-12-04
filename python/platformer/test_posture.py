@@ -35,7 +35,7 @@ class RopeAndPostureTests(unittest.TestCase):
     def test_rope_shift_ctrl_both_neither_and_both_ends(self):
         w = world(ropes=(Rope(0, 0, 0, 3),))
         controls = MovementInput()
-        key(controls, w, pygame.K_e)
+        key(controls, w, pygame.K_LSHIFT)
         self.assertIsNotNone(w.player.rope)
         key(controls, w, pygame.K_LSHIFT)
         w.update(.5, climb=controls.climb)
@@ -64,7 +64,7 @@ class RopeAndPostureTests(unittest.TestCase):
     def test_rope_ctrl_space_is_rope_jump_and_never_drop_or_crouch(self):
         w = world(spawn=(0, 4, 0), boxes=(FLOOR, UPPER), ropes=(Rope(0, 0, 0, 5),))
         controls = MovementInput()
-        key(controls, w, pygame.K_e)
+        key(controls, w, pygame.K_LSHIFT)
         key(controls, w, pygame.K_LCTRL)
         key(controls, w, pygame.K_SPACE)
         w.update(DT, climb=controls.climb)
@@ -321,30 +321,21 @@ class ModelAndFloorTests(unittest.TestCase):
         self.assertFalse(p.crouching)
         self.assertEqual(art.body.fit[1], 1)
 
-    def test_floor_tiles_share_actual_model_and_cover_exact_bounds_without_overlap(self):
+    def test_floor_is_one_separate_closed_block_with_exact_collision_bounds(self):
         resources = Resources(Mock())
         for stage in STAGES:
             floor = stage.boxes[0]
-            tiles = resources.precision_platform(floor)
+            pieces = resources.precision_platform(floor)
+            self.assertEqual(len(pieces), 1)
+            ground = pieces[0]
             art, _ = resources.precision_platform(stage.boxes[1])
-            self.assertGreater(len(tiles), 2)
-            cap = tiles[-1]
-            np.testing.assert_allclose(cap.aabb()[0][[0, 2]], np.array(floor.lo)[[0, 2]])
-            np.testing.assert_allclose(cap.aabb()[1], floor.hi)
-            bounds = []
-            for tile in tiles[:-1]:
-                self.assertIs(tile.model, art.model)
-                lo, hi = tile.aabb()
-                self.assertAlmostEqual(hi[1], floor.hi[1]-.04)
-                bounds.append((lo, hi))
-            area = sum(np.prod((hi-lo)[[0, 2]]) for lo, hi in bounds)
-            self.assertAlmostEqual(area, np.prod((np.array(floor.hi)-floor.lo)[[0, 2]]), places=5)
-            for i, (lo, hi) in enumerate(bounds):
-                self.assertTrue(np.all(lo[[0, 2]] >= np.array(floor.lo)[[0, 2]]-1e-6))
-                self.assertTrue(np.all(hi[[0, 2]] <= np.array(floor.hi)[[0, 2]]+1e-6))
-                for low, high in bounds[i+1:]:
-                    overlap = np.minimum(hi, high)-np.maximum(lo, low)
-                    self.assertFalse(np.all(overlap[[0, 2]] > 1e-6))
+            self.assertIsNot(ground.model, art.model)
+            self.assertEqual(ground.model.name, 'continuous-ground-block')
+            np.testing.assert_allclose(ground.aabb(), (floor.lo, floor.hi), atol=1e-6)
+            self.assertEqual(sum(len(p.indices)//3 for mesh in ground.model.meshes for p in mesh), 12)
+            self.assertTrue(ground.model.materials[0]['image'][1].endswith('wood-ivy-ground.png'))
+            self.assertTrue(ground.model.materials[1]['image'][1].endswith('wood-ivy-bark.png'))
+            self.assertEqual(len(ground.model.meshes[0][0].indices), 6)
 
     def test_tile_placement_honours_off_centre_pivot(self):
         bounds = (np.array((2, -3, 5)), np.array((4, -2, 6)))
@@ -354,20 +345,21 @@ class ModelAndFloorTests(unittest.TestCase):
         np.testing.assert_allclose(np.max([b[1] for b in boxes], 0)[[0, 2]], np.array(FLOOR.hi)[[0, 2]])
         self.assertTrue(all(abs(hi[1]+.04) < 1e-8 for _, hi in boxes))
 
-    def test_floor_batch_keeps_every_original_triangle_material_and_tile_placement(self):
+    def test_floor_batch_keeps_the_single_block_and_reuses_its_model(self):
         resources = Resources(Mock())
         pieces = resources.precision_platform(STAGES[0].boxes[0])
-        batch, cap = resources.batch_floor(pieces)
-        source = pieces[0].model
-        self.assertIs(batch.model.source_model, source)
-        self.assertIs(batch.model.materials, source.materials)
-        self.assertIs(cap, pieces[-1])
-        count = lambda model: sum(len(p.indices) for mesh in model.meshes for p in mesh)
-        self.assertEqual(count(batch.model), count(source)*(len(pieces)-1))
-        lows, highs = zip(*(p.aabb() for p in pieces[:-1]))
-        np.testing.assert_allclose(batch.aabb(), (np.min(lows, axis=0), np.max(highs, axis=0)), atol=1e-6)
-        again, _ = resources.batch_floor(resources.precision_platform(STAGES[1].boxes[0]))
-        self.assertIs(again.model, batch.model)
+        self.assertIs(resources.batch_floor(pieces), pieces)
+        again = resources.precision_platform(STAGES[1].boxes[0])
+        self.assertIs(again[0].model, pieces[0].model)
+
+    def test_bridge_uses_the_same_grass_model_and_landing_height(self):
+        resources = Resources(Mock())
+        bridge = next(b for b in STAGES[0].boxes if b.name.startswith('Broken bridge'))
+        art, cap = resources.precision_platform(bridge)
+        self.assertTrue(cap.model.materials[0]['image'][1].endswith('wood-ivy-top.png'))
+        self.assertGreater(sum(len(p.indices)//3 for mesh in cap.model.meshes for p in mesh),12)
+        self.assertAlmostEqual(cap.aabb()[1][1],bridge.hi[1])
+        self.assertLessEqual(art.aabb()[1][1],cap.aabb()[1][1]-.039)
 
     def test_floor_collision_is_single_solid_and_walking_across_visual_seams_never_falls(self):
         for stage in STAGES:

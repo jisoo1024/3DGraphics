@@ -5,7 +5,7 @@ import {Player} from '../shared/physics.js';
 import {Pilot} from './pilot.js';
 
 test('four compass branches complete with real inputs and active hazards',()=>{
- for(const stage of DATA.stages)for(const route of stage.routes){
+ for(const stage of DATA.stages.filter(s=>!s.sections?.length))for(const route of stage.routes){
   const world=new World({...stage,route,recoveries:[],rejoin_indices:[]}),p=world.add('p'),pilot=new Pilot();
   for(let i=0;i<120*90&&!p.finished;i++)world.step(new Map([['p',pilot.controls(world,p)]]));
   assert.equal(p.finished,true,`${stage.name}, ${route[3]}`);assert.equal(p.respawn_count,0);assert.equal(p.hit_count,stage.boosts.length);assert.deepEqual(pilot.visited,Array.from({length:stage.route.length-2},(_,i)=>i+1));

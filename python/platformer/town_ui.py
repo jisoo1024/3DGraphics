@@ -144,7 +144,8 @@ class TownScreens:
     def preview_profile(self, session):
         if session.progress.screen != Screen.CREATE:
             return session.profile
-        return {**session.profile, 'character': {'nickname': self.editor.text, 'appearance': self.creation_appearance}}
+        return {**session.profile, 'equipped': {},
+                'character': {'nickname': self.editor.text, 'appearance': self.creation_appearance}}
 
     def town_action(self, session, action):
         if action.startswith('appearance:'):

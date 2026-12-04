@@ -1,0 +1,828 @@
+{
+  "name": "2 · 인내의 숲",
+  "spawn": [
+    0,
+    0,
+    2
+  ],
+  "sections": [
+    "투사체와 로프 등반",
+    "주기적 함정과 숙이기",
+    "가시 반동 연속 발판",
+    "세 줄 로프와 지름길",
+    "정상 꽃무더기"
+  ],
+  "platform_scale": 0.8,
+  "platforms": [
+    [
+      "Entry",
+      [
+        0,
+        0.65,
+        0.6
+      ],
+      1.4,
+      1.4,
+      1
+    ],
+    [
+      "First rope foot",
+      [
+        0,
+        1.2,
+        -0.8
+      ],
+      1.4,
+      1.4,
+      1
+    ],
+    [
+      "Section 1 safe",
+      [
+        0.7,
+        4,
+        -0.8
+      ],
+      2.2,
+      2,
+      1
+    ],
+    [
+      "Upper grove 1",
+      [
+        0.7,
+        4.65,
+        -2.4
+      ],
+      1.7,
+      1.7,
+      1
+    ],
+    [
+      "Upper grove 2",
+      [
+        -0.6,
+        5.3,
+        -3.6
+      ],
+      1.7,
+      1.7,
+      1
+    ],
+    [
+      "Second rope foot",
+      [
+        -0.6,
+        5.95,
+        -5.1
+      ],
+      1.7,
+      1.7,
+      1
+    ],
+    [
+      "Section 1 upper safe",
+      [
+        0.1,
+        8,
+        -5.1
+      ],
+      2.2,
+      2,
+      1
+    ],
+    [
+      "Floor trap deck",
+      [
+        2.3,
+        8.65,
+        -5.1
+      ],
+      1.8,
+      1.8,
+      2
+    ],
+    [
+      "Crouch corridor",
+      [
+        3.9,
+        9.3,
+        -6.1
+      ],
+      2,
+      3.6,
+      2
+    ],
+    [
+      "Floor trap deck 2",
+      [
+        3.9,
+        9.95,
+        -8.9
+      ],
+      1.8,
+      1.8,
+      2
+    ],
+    [
+      "Crouch corridor 2",
+      [
+        2.3,
+        10.6,
+        -10
+      ],
+      2,
+      3.6,
+      2
+    ],
+    [
+      "Section 2 safe",
+      [
+        2.3,
+        11.25,
+        -12.7
+      ],
+      2,
+      2,
+      2
+    ],
+    [
+      "Boost landing 1",
+      [
+        0.4,
+        12.5,
+        -12.7
+      ],
+      1.7,
+      1.7,
+      3
+    ],
+    [
+      "Boost landing 2",
+      [
+        -1.5,
+        13.75,
+        -12.7
+      ],
+      1.7,
+      1.7,
+      3
+    ],
+    [
+      "Boost landing 3",
+      [
+        -3.4,
+        15.0,
+        -12.7
+      ],
+      1.7,
+      1.7,
+      3
+    ],
+    [
+      "Boost landing 4",
+      [
+        -5.3,
+        16.25,
+        -12.7
+      ],
+      1.7,
+      1.7,
+      3
+    ],
+    [
+      "Boost landing 5",
+      [
+        -7.2,
+        17.5,
+        -12.7
+      ],
+      1.7,
+      1.7,
+      3
+    ],
+    [
+      "Boost landing 6",
+      [
+        -9.1,
+        18.75,
+        -12.7
+      ],
+      1.7,
+      1.7,
+      3
+    ],
+    [
+      "Section 3 safe",
+      [
+        -9.1,
+        19.4,
+        -14.4
+      ],
+      2,
+      2,
+      3
+    ],
+    [
+      "Rope approach 1",
+      [
+        -7.1,
+        20.05,
+        -15.7
+      ],
+      1.7,
+      1.7,
+      4
+    ],
+    [
+      "Rope approach 2",
+      [
+        -7.1,
+        20.7,
+        -17.4
+      ],
+      1.7,
+      1.7,
+      4
+    ],
+    [
+      "Right rope foot",
+      [
+        -5.1,
+        20.7,
+        -17.4
+      ],
+      1.4,
+      1.8,
+      4
+    ],
+    [
+      "Right upper",
+      [
+        -5.4,
+        25.35,
+        -17.4
+      ],
+      1.6,
+      2,
+      4
+    ],
+    [
+      "Middle upper",
+      [
+        -6.95,
+        26.6,
+        -17.4
+      ],
+      1.4,
+      2,
+      4
+    ],
+    [
+      "Left upper",
+      [
+        -8.8,
+        26,
+        -17.4
+      ],
+      1.6,
+      2,
+      4
+    ],
+    [
+      "Section 4 safe",
+      [
+        -8.8,
+        26.65,
+        -19.1
+      ],
+      2,
+      1.6,
+      4
+    ],
+    [
+      "Canopy step 1",
+      [
+        -7.4,
+        27.3,
+        -20.4
+      ],
+      1.7,
+      1.7,
+      4
+    ],
+    [
+      "Canopy step 2",
+      [
+        -8.8,
+        27.95,
+        -21.7
+      ],
+      1.7,
+      1.7,
+      4
+    ],
+    [
+      "Summit approach",
+      [
+        -8.8,
+        28.6,
+        -23.4
+      ],
+      1.6,
+      1.6,
+      5
+    ],
+    [
+      "Flower path 1",
+      [
+        -7.4,
+        29.25,
+        -24.6
+      ],
+      1.7,
+      1.7,
+      5
+    ],
+    [
+      "Flower path 2",
+      [
+        -6,
+        29.9,
+        -25.8
+      ],
+      1.7,
+      1.7,
+      5
+    ],
+    [
+      "Flower path 3",
+      [
+        -4.6,
+        30.55,
+        -27
+      ],
+      1.7,
+      1.7,
+      5
+    ],
+    [
+      "Flower path 4",
+      [
+        -3.2,
+        31.2,
+        -28.2
+      ],
+      1.7,
+      1.7,
+      5
+    ],
+    [
+      "Summit",
+      [
+        -4.6,
+        31.85,
+        -29.4
+      ],
+      4,
+      3,
+      5
+    ]
+  ],
+  "ropes": [
+    {
+      "x": 0,
+      "z": -0.8,
+      "bottom": 1.2,
+      "top": 4,
+      "anchor_height": 6.8
+    },
+    {
+      "x": -0.6,
+      "z": -5.1,
+      "bottom": 5.95,
+      "top": 8,
+      "anchor_height": 10.8
+    },
+    {
+      "x": -5.1,
+      "z": -17.4,
+      "bottom": 20.7,
+      "top": 25.35,
+      "anchor_height": 29
+    },
+    {
+      "x": -6.95,
+      "z": -17.4,
+      "bottom": 25.15,
+      "top": 26.6,
+      "anchor_height": 30
+    },
+    {
+      "x": -8.8,
+      "z": -17.4,
+      "bottom": 25.35,
+      "top": 26,
+      "anchor_height": 29.6
+    }
+  ],
+  "monkeys": [
+    {
+      "pos": [
+        -2.5,
+        3,
+        -0.8
+      ],
+      "phase": 0.4
+    },
+    {
+      "pos": [
+        -3.1,
+        7,
+        -5.1
+      ],
+      "phase": 1
+    },
+    {
+      "pos": [
+        -2.5,
+        24.35,
+        -20
+      ],
+      "phase": 1.4
+    },
+    {
+      "pos": [
+        -11.1,
+        25.35,
+        -20
+      ],
+      "phase": 2.4
+    }
+  ],
+  "traps": [
+    {
+      "name": "바닥 솟는 가시",
+      "base": [
+        2.3,
+        8.65,
+        -5.1
+      ],
+      "size": [
+        0.28,
+        0.7,
+        0.28
+      ],
+      "period": 4.8,
+      "phase": 0
+    },
+    {
+      "name": "숙이기 창살",
+      "base": [
+        2.9,
+        10.23,
+        -6.1
+      ],
+      "size": [
+        2,
+        0.23,
+        0.3
+      ],
+      "axis": 0,
+      "period": 5.6,
+      "phase": 1.2
+    },
+    {
+      "name": "Floor spikes 2",
+      "base": [
+        3.9,
+        9.95,
+        -8.9
+      ],
+      "size": [
+        0.28,
+        0.7,
+        0.28
+      ],
+      "period": 5.2,
+      "phase": 0.7
+    },
+    {
+      "name": "Crouch spears 2",
+      "base": [
+        1.3,
+        11.53,
+        -10
+      ],
+      "size": [
+        2,
+        0.23,
+        0.3
+      ],
+      "axis": 0,
+      "period": 6,
+      "phase": 2
+    }
+  ],
+  "trap_timing": {
+    "warning": 0.8,
+    "extending": 0.25,
+    "holding": 0.8,
+    "retracting": 0.35
+  },
+  "boost": {
+    "pads": [
+      "Section 2 safe",
+      "Boost landing 1",
+      "Boost landing 2",
+      "Boost landing 3",
+      "Boost landing 4",
+      "Boost landing 5"
+    ],
+    "targets": [
+      "Boost landing 1",
+      "Boost landing 2",
+      "Boost landing 3",
+      "Boost landing 4",
+      "Boost landing 5",
+      "Boost landing 6"
+    ],
+    "size": [
+      0.364,
+      0.392,
+      0.364
+    ],
+    "root_offset": 0.32,
+    "mode": "rising_jump_travel"
+  },
+  "shortcut": {
+    "start": "Right upper",
+    "end": "Left upper"
+  },
+  "flowers": {
+    "pos": [
+      -4.6,
+      31.85,
+      -29.4
+    ],
+    "size": [
+      1.1,
+      1.5,
+      0.9
+    ]
+  },
+  "trees": [
+    {
+      "pos": [
+        -1,
+        0,
+        -20
+      ],
+      "mid_count": 30,
+      "scale": 0.55,
+      "zone": "rope_support"
+    },
+    {
+      "pos": [
+        -13,
+        0,
+        -20
+      ],
+      "mid_count": 30,
+      "scale": 0.55,
+      "zone": "rope_support"
+    },
+    {
+      "pos": [
+        -8,
+        0,
+        2
+      ],
+      "mid_count": 39,
+      "scale": 0.5,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        7,
+        0,
+        3
+      ],
+      "mid_count": 36,
+      "scale": 0.6,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        -7,
+        0,
+        -4
+      ],
+      "mid_count": 36,
+      "scale": 0.65,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        8,
+        0,
+        -3
+      ],
+      "mid_count": 38,
+      "scale": 0.55,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        -9,
+        0,
+        -9
+      ],
+      "mid_count": 39,
+      "scale": 0.5,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        8,
+        0,
+        -10
+      ],
+      "mid_count": 36,
+      "scale": 0.6,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        -13,
+        0,
+        -12
+      ],
+      "mid_count": 36,
+      "scale": 0.65,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        6,
+        0,
+        -15
+      ],
+      "mid_count": 38,
+      "scale": 0.55,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        8,
+        0,
+        -21
+      ],
+      "mid_count": 39,
+      "scale": 0.5,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        0,
+        0,
+        -23
+      ],
+      "mid_count": 36,
+      "scale": 0.6,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        -15,
+        0,
+        -25
+      ],
+      "mid_count": 36,
+      "scale": 0.65,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        2,
+        0,
+        -27.5
+      ],
+      "mid_count": 38,
+      "scale": 0.55,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        10,
+        0,
+        -26
+      ],
+      "mid_count": 39,
+      "scale": 0.5,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        -17,
+        0,
+        -6
+      ],
+      "mid_count": 36,
+      "scale": 0.6,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        15,
+        0,
+        -14
+      ],
+      "mid_count": 36,
+      "scale": 0.65,
+      "zone": "grove"
+    },
+    {
+      "pos": [
+        -16,
+        0,
+        4
+      ],
+      "mid_count": 38,
+      "scale": 0.55,
+      "zone": "grove"
+    }
+  ],
+  "logs": [
+    {
+      "pos": [
+        -7,
+        31.4,
+        -20
+      ],
+      "heading": 1.5707963267948966,
+      "length_scale": 2.8
+    }
+  ],
+  "walls": [
+    {
+      "name": "collision:trap_wall",
+      "lo": [
+        2.55,
+        9.3,
+        -6.38
+      ],
+      "hi": [
+        2.9,
+        10.85,
+        -5.82
+      ],
+      "color": "#665846"
+    },
+    {
+      "name": "collision:trap_wall",
+      "lo": [
+        0.95,
+        10.6,
+        -10.28
+      ],
+      "hi": [
+        1.3,
+        12.15,
+        -9.72
+      ],
+      "color": "#665846"
+    }
+  ],
+  "rope_landings": [
+    [
+      "Section 1 safe",
+      0
+    ],
+    [
+      "Section 1 upper safe",
+      1
+    ],
+    [
+      "Right upper",
+      2
+    ],
+    [
+      "Middle upper",
+      3
+    ]
+  ],
+  "retry_platforms": [
+    [
+      "Rope retry deck",
+      [
+        -6.95,
+        19.5,
+        -17.2
+      ],
+      6.4,
+      4,
+      4
+    ]
+  ]
+}

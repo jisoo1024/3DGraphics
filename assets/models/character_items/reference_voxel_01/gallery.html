@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reference Voxel Wardrobe 01</title>
+<script type="importmap">{"imports":{"three":"/web/node_modules/three/build/three.module.js","three/addons/":"/web/node_modules/three/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8e6da;color:#2b4033;font:14px 'Malgun Gothic',sans-serif}
+header,main,footer{max-width:1120px;margin:auto}header{padding:32px 16px 24px}h1{font-size:28px;margin:5px 0 10px;letter-spacing:-1px}header small{font-size:11px;letter-spacing:3px;color:#687d62}header p{margin:0;color:#63715e;line-height:1.7}main{position:relative;padding:0 12px}canvas{position:absolute;inset:0;pointer-events:none;z-index:0}section{position:relative;margin-bottom:25px}h2{position:relative;z-index:1;font-size:17px;margin:0;padding:13px 5px;border-bottom:1px solid #b6c2ad}h2 span{font-size:11px;color:#75816d;margin-left:10px;letter-spacing:1px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:10px}.card{position:relative;border:1px solid #c7cdbd;border-radius:9px;overflow:hidden;box-shadow:0 3px 8px #293c2d09}.face{height:228px;cursor:grab}.face:active{cursor:grabbing}.label{position:relative;z-index:1;background:#f6f4ea;padding:9px 12px 10px;min-height:57px}.label b{font-size:13px}.label code{display:block;margin-top:3px;color:#71816a;font-size:10px}.status{float:right;color:#8b997f;font-size:10px}footer{padding:0 18px 25px;color:#74816d;font-size:11px;line-height:1.7}.error{color:#a73538}
+</style></head><body>
+<header><small>FOREST COLLECTION / ASSET STUDY 01</small><h1>Reference Voxel Wardrobe</h1><p>모자 8 · 머리카락 8 · 의상 8 · 눈 6 &nbsp; | &nbsp; 2cm voxel · player_base_v1 기준<br>드래그하여 회전 · 휠로 확대 &nbsp; / &nbsp; 착용 모습은 미리보기이며 게임에는 연결되지 않았습니다.</p><p id="status">모델을 불러오는 중…</p></header>
+<main id="gallery"><canvas></canvas></main>
+<footer>사용자가 제공한 코디 이미지에서 형태와 색 조합을 골라 voxel로 재구성했습니다. 무기·펫·날개·이펙트는 제외했습니다.<br>바탕 캐릭터는 기존 player_base이며 미리보기용으로만 사용됩니다. 실제 아이템 파일은 카테고리별로 독립되어 있습니다.</footer>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const baseURL=new URL('.',location.href),manifest=await fetch(new URL('manifest.json',baseURL)).then(r=>r.json());
+const loader=new GLTFLoader(),cache=new Map();
+async function model(url){url=new URL(url,baseURL).href;if(!cache.has(url))cache.set(url,loader.loadAsync(url).then(g=>g.scene));return (await cache.get(url)).clone(true);}
+const base=await model('../../characters/player_base/player_base.glb');
+const root=document.querySelector('#gallery'),canvas=root.querySelector('canvas');
+const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const cards=[],labels={hats:['모자','HATS / 08'],hair:['머리카락','HAIRSTYLES / 08'],outfits:['의상','OUTFITS / 08'],eyes:['눈','EYES / 06']};
+async function attach(actor,url){
+ const item=await model(url),parts=[];item.traverse(o=>{if(o.userData.bind_joint)parts.push(o);});
+ for(const part of parts){const socket=actor.getObjectByName(part.userData.bind_joint);if(!socket)throw Error('Missing joint '+part.userData.bind_joint);part.position.set(0,0,0);socket.add(part);}
+}
+for(const category of Object.keys(labels)){
+ const section=document.createElement('section');section.id=category;section.innerHTML=`<h2>${labels[category][0]}<span>${labels[category][1]}</span></h2><div class="grid"></div>`;root.append(section);
+ for(const item of manifest.items.filter(x=>x.category===category)){
+  const card=document.createElement('div');card.className='card';card.dataset.id=item.id;
+  card.innerHTML=`<div class="face"></div><div class="label"><span class="status">${item.triangles} tris</span><b>${item.label}</b><code>${item.id}</code></div>`;section.querySelector('.grid').append(card);
+  const scene=new T.Scene();scene.background=new T.Color(category==='eyes'?'#e4e7db':'#dce4d3');
+  scene.add(new T.HemisphereLight('#fff3d6','#516246',2.5));const sun=new T.DirectionalLight('#fff1dd',3.1);sun.position.set(-3,7,5);scene.add(sun);
+  const actor=base.clone(true);scene.add(actor);
+  if(category!=='outfits')await attach(actor,'outfits/sailor_mint.glb');
+  if(category!=='hair')await attach(actor,'hair/chestnut_swept.glb');
+  if(category!=='eyes')await attach(actor,'eyes/blue_clear.glb');
+  await attach(actor,item.model);
+  const camera=new T.OrthographicCamera(-1,1,1,-1,.01,30),face=card.querySelector('.face');
+  const entry={item,card,face,scene,actor,camera,yaw:category==='eyes'?0:.28,pitch:category==='eyes'?.02:.10,zoom:1};cards.push(entry);
+  let down=null;
+  face.onpointerdown=e=>{down=[e.clientX,e.clientY,entry.yaw,entry.pitch];face.setPointerCapture(e.pointerId);};
+  face.onpointermove=e=>{if(!down)return;entry.yaw=down[2]+(e.clientX-down[0])*.012;entry.pitch=Math.max(-.6,Math.min(.6,down[3]+(e.clientY-down[1])*.008));render(entry);};
+  face.onpointerup=()=>down=null;
+  face.onwheel=e=>{e.preventDefault();entry.zoom=Math.max(.7,Math.min(1.8,entry.zoom*Math.exp(-e.deltaY*.001)));render(entry);};
+ }
+}
+function render(entry){
+ const rect=entry.face.getBoundingClientRect(),bounds=root.getBoundingClientRect(),camera=entry.camera;
+ const category=entry.item.category,height=(category==='eyes'?1.02:category==='hair'?2.10:category==='hats'?2.28:1.92)/entry.zoom;
+ camera.left=-height*rect.width/rect.height/2;camera.right=-camera.left;camera.top=height/2;camera.bottom=-camera.top;camera.updateProjectionMatrix();
+ const target=category==='eyes'?1.08:category==='hats'?1.02:.88;
+ camera.position.set(Math.sin(entry.yaw)*4,target+entry.pitch*4,Math.cos(entry.yaw)*4);camera.lookAt(0,target,0);
+ renderer.setViewport(rect.left-bounds.left,root.clientHeight-(rect.top-bounds.top+rect.height),rect.width,rect.height);
+ renderer.setScissor(rect.left-bounds.left,root.clientHeight-(rect.top-bounds.top+rect.height),rect.width,rect.height);renderer.setScissorTest(true);renderer.render(entry.scene,camera);
+}
+function renderAll(){renderer.setSize(root.clientWidth,root.clientHeight,false);for(const entry of cards)render(entry);}
+renderAll();window.addEventListener('resize',renderAll);document.querySelector('#status').textContent='30종 로딩 완료 · GLB / OBJ / MTL / JSON';
+window.__wardrobe={ready:true,cards,renderAll,renderer,manifest};
+</script></body></html>

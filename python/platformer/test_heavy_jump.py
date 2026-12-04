@@ -53,4 +53,6 @@ class HeavyJumpTests(unittest.TestCase):
             floor=StaticBox('floor',(x-2,height-1,z-2),(x+2,height,z+2))
             world=StageWorld(replace(stage,boxes=(floor,),spawn=(x,height,z),hazards=(),monkeys=()))
             world.update(1/120)
+            self.assertFalse(world.completed)
+            self.assertEqual(world.activate_goal('SHIFT'),expected)
             self.assertEqual(world.completed,expected)

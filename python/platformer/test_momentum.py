@@ -11,12 +11,13 @@ from .stages import jump_metrics
 
 
 FLOOR = StaticBox('floor', (-30, -1, -30), (30, 0, 30))
-SPIKE = PulseSpike('pulse', (0, 0, 0), phase=.9)
+SPIKE = PulseSpike('pulse', (0, 0, 0), phase=.9,contact_boost=True,launch_direction=(1,0,0),boost_horizontal=MovementSettings().spike_horizontal_speed,boost_vertical=MovementSettings().spike_vertical_speed)
 
 
 class MomentumTests(unittest.TestCase):
     def player(self, spawn=(.2, 0, 0), boxes=(FLOOR,), settings=None):
-        return PlatformerController(boxes, spawn, settings, hazards=(SPIKE,))
+        direction=(float(np.sign(spawn[0])),0,0) if spawn[0] else (0,0,1)
+        return PlatformerController(boxes, spawn, settings, hazards=(replace(SPIKE,launch_direction=direction),))
 
     def test_ground_accelerates_stops_and_reverses_without_sliding(self):
         p = PlatformerController((FLOOR,), (0, 0, 0))
@@ -50,7 +51,8 @@ class MomentumTests(unittest.TestCase):
         np.testing.assert_array_equal(a.velocity, b.velocity)
         p = self.player((0, 0, 0))
         p.velocity[0] = 2
-        p.advance(p.settings.fixed_dt)
+        p.hazards=()
+        p.damage(p.pos.copy())
         self.assertLess(p.velocity[0], 0)  # centred contact opposes incoming velocity
 
     def test_stun_ignores_input_and_jump_then_air_steering_is_bounded(self):

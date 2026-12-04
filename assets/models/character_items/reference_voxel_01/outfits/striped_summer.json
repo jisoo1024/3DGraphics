@@ -1,0 +1,88 @@
+{
+  "id": "striped_summer",
+  "label": "파랑 줄무늬 여름옷",
+  "category": "outfits",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "OutfitTorso": "TorsoJoint",
+    "LeftSleeve": "LeftArmJoint",
+    "LeftBottom": "LeftLegJoint",
+    "RightSleeve": "RightArmJoint",
+    "RightBottom": "RightLegJoint"
+  },
+  "parts": [
+    {
+      "node": "OutfitTorso",
+      "joint": "TorsoJoint",
+      "triangles": 256,
+      "voxels": 2976,
+      "rest_translation": [
+        0,
+        0.35,
+        0
+      ]
+    },
+    {
+      "node": "LeftSleeve",
+      "joint": "LeftArmJoint",
+      "triangles": 112,
+      "voxels": 944,
+      "rest_translation": [
+        0.245,
+        0.66,
+        0
+      ]
+    },
+    {
+      "node": "LeftBottom",
+      "joint": "LeftLegJoint",
+      "triangles": 48,
+      "voxels": 676,
+      "rest_translation": [
+        0.115,
+        0.35,
+        0
+      ]
+    },
+    {
+      "node": "RightSleeve",
+      "joint": "RightArmJoint",
+      "triangles": 112,
+      "voxels": 944,
+      "rest_translation": [
+        -0.245,
+        0.66,
+        0
+      ]
+    },
+    {
+      "node": "RightBottom",
+      "joint": "RightLegJoint",
+      "triangles": 48,
+      "voxels": 676,
+      "rest_translation": [
+        -0.115,
+        0.35,
+        0
+      ]
+    }
+  ],
+  "triangles": 576,
+  "bounds": {
+    "min": [
+      -0.365,
+      0.10999999999999999,
+      -0.16
+    ],
+    "max": [
+      0.365,
+      0.73,
+      0.18
+    ]
+  },
+  "inspiration": "참고 코디의 파랑 줄무늬 여름옷 색 조합과 칼라·장식, 무기 제외",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

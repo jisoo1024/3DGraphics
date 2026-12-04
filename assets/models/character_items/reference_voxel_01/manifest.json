@@ -1,0 +1,308 @@
+{
+  "name": "Reference Voxel Wardrobe 01",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "game_connected": false,
+  "counts": {
+    "hats": 8,
+    "hair": 8,
+    "outfits": 8,
+    "eyes": 6
+  },
+  "rest_joints": {
+    "HairSocket": [
+      0,
+      1.4,
+      0
+    ],
+    "HatSocket": [
+      0,
+      1.4,
+      0
+    ],
+    "FaceSocket": [
+      0,
+      1.05,
+      0.281
+    ],
+    "TorsoJoint": [
+      0,
+      0.35,
+      0
+    ],
+    "LeftArmJoint": [
+      0.245,
+      0.66,
+      0
+    ],
+    "RightArmJoint": [
+      -0.245,
+      0.66,
+      0
+    ],
+    "LeftLegJoint": [
+      0.115,
+      0.35,
+      0
+    ],
+    "RightLegJoint": [
+      -0.115,
+      0.35,
+      0
+    ]
+  },
+  "items": [
+    {
+      "id": "rabbit_hood",
+      "label": "토끼 귀 후드",
+      "category": "hats",
+      "model": "hats/rabbit_hood.glb",
+      "metadata": "hats/rabbit_hood.json",
+      "triangles": 820
+    },
+    {
+      "id": "cat_ear_band",
+      "label": "갈색 고양이 귀 머리띠",
+      "category": "hats",
+      "model": "hats/cat_ear_band.glb",
+      "metadata": "hats/cat_ear_band.json",
+      "triangles": 510
+    },
+    {
+      "id": "aviator_goggles",
+      "label": "고글 비행 모자",
+      "category": "hats",
+      "model": "hats/aviator_goggles.glb",
+      "metadata": "hats/aviator_goggles.json",
+      "triangles": 912
+    },
+    {
+      "id": "mint_beanie",
+      "label": "민트 니트 모자",
+      "category": "hats",
+      "model": "hats/mint_beanie.glb",
+      "metadata": "hats/mint_beanie.json",
+      "triangles": 824
+    },
+    {
+      "id": "captain_cap",
+      "label": "흰색 선장 모자",
+      "category": "hats",
+      "model": "hats/captain_cap.glb",
+      "metadata": "hats/captain_cap.json",
+      "triangles": 814
+    },
+    {
+      "id": "forest_beret",
+      "label": "숲빛 베레모",
+      "category": "hats",
+      "model": "hats/forest_beret.glb",
+      "metadata": "hats/forest_beret.json",
+      "triangles": 784
+    },
+    {
+      "id": "straw_hat",
+      "label": "숲 소풍 밀짚모자",
+      "category": "hats",
+      "model": "hats/straw_hat.glb",
+      "metadata": "hats/straw_hat.json",
+      "triangles": 684
+    },
+    {
+      "id": "flower_crown",
+      "label": "파스텔 꽃 화관",
+      "category": "hats",
+      "model": "hats/flower_crown.glb",
+      "metadata": "hats/flower_crown.json",
+      "triangles": 528
+    },
+    {
+      "id": "golden_spikes",
+      "label": "골드 뾰족머리",
+      "category": "hair",
+      "model": "hair/golden_spikes.glb",
+      "metadata": "hair/golden_spikes.json",
+      "triangles": 1788
+    },
+    {
+      "id": "crimson_spikes",
+      "label": "레드 뾰족머리",
+      "category": "hair",
+      "model": "hair/crimson_spikes.glb",
+      "metadata": "hair/crimson_spikes.json",
+      "triangles": 1788
+    },
+    {
+      "id": "teal_spikes",
+      "label": "청록 스파이크",
+      "category": "hair",
+      "model": "hair/teal_spikes.glb",
+      "metadata": "hair/teal_spikes.json",
+      "triangles": 1788
+    },
+    {
+      "id": "raven_bob",
+      "label": "검은 단발",
+      "category": "hair",
+      "model": "hair/raven_bob.glb",
+      "metadata": "hair/raven_bob.json",
+      "triangles": 1484
+    },
+    {
+      "id": "chestnut_swept",
+      "label": "밤색 가르마",
+      "category": "hair",
+      "model": "hair/chestnut_swept.glb",
+      "metadata": "hair/chestnut_swept.json",
+      "triangles": 1412
+    },
+    {
+      "id": "golden_curls",
+      "label": "금빛 웨이브",
+      "category": "hair",
+      "model": "hair/golden_curls.glb",
+      "metadata": "hair/golden_curls.json",
+      "triangles": 2224
+    },
+    {
+      "id": "pink_twin_buns",
+      "label": "분홍 양갈래 번",
+      "category": "hair",
+      "model": "hair/pink_twin_buns.glb",
+      "metadata": "hair/pink_twin_buns.json",
+      "triangles": 3364
+    },
+    {
+      "id": "silver_long",
+      "label": "은빛 긴 머리",
+      "category": "hair",
+      "model": "hair/silver_long.glb",
+      "metadata": "hair/silver_long.json",
+      "triangles": 2224
+    },
+    {
+      "id": "sailor_mint",
+      "label": "민트 세일러",
+      "category": "outfits",
+      "model": "outfits/sailor_mint.glb",
+      "metadata": "outfits/sailor_mint.json",
+      "triangles": 558
+    },
+    {
+      "id": "navy_captain",
+      "label": "남색 선장 제복",
+      "category": "outfits",
+      "model": "outfits/navy_captain.glb",
+      "metadata": "outfits/navy_captain.json",
+      "triangles": 558
+    },
+    {
+      "id": "rose_dress",
+      "label": "장미 리본 원피스",
+      "category": "outfits",
+      "model": "outfits/rose_dress.glb",
+      "metadata": "outfits/rose_dress.json",
+      "triangles": 786
+    },
+    {
+      "id": "forest_ranger",
+      "label": "숲 여행자",
+      "category": "outfits",
+      "model": "outfits/forest_ranger.glb",
+      "metadata": "outfits/forest_ranger.json",
+      "triangles": 582
+    },
+    {
+      "id": "red_cape_tunic",
+      "label": "붉은 망토 튜닉",
+      "category": "outfits",
+      "model": "outfits/red_cape_tunic.glb",
+      "metadata": "outfits/red_cape_tunic.json",
+      "triangles": 588
+    },
+    {
+      "id": "striped_summer",
+      "label": "파랑 줄무늬 여름옷",
+      "category": "outfits",
+      "model": "outfits/striped_summer.glb",
+      "metadata": "outfits/striped_summer.json",
+      "triangles": 576
+    },
+    {
+      "id": "cream_pajamas",
+      "label": "크림 잠옷",
+      "category": "outfits",
+      "model": "outfits/cream_pajamas.glb",
+      "metadata": "outfits/cream_pajamas.json",
+      "triangles": 548
+    },
+    {
+      "id": "sky_wizard_robe",
+      "label": "하늘 마법사 로브",
+      "category": "outfits",
+      "model": "outfits/sky_wizard_robe.glb",
+      "metadata": "outfits/sky_wizard_robe.json",
+      "triangles": 740
+    },
+    {
+      "id": "blue_clear",
+      "label": "맑은 파란 눈",
+      "category": "eyes",
+      "model": "eyes/blue_clear.glb",
+      "metadata": "eyes/blue_clear.json",
+      "triangles": 168
+    },
+    {
+      "id": "violet_soft",
+      "label": "부드러운 보라 눈",
+      "category": "eyes",
+      "model": "eyes/violet_soft.glb",
+      "metadata": "eyes/violet_soft.json",
+      "triangles": 180
+    },
+    {
+      "id": "emerald_calm",
+      "label": "차분한 초록 눈",
+      "category": "eyes",
+      "model": "eyes/emerald_calm.glb",
+      "metadata": "eyes/emerald_calm.json",
+      "triangles": 180
+    },
+    {
+      "id": "amber_bright",
+      "label": "반짝이는 호박 눈",
+      "category": "eyes",
+      "model": "eyes/amber_bright.glb",
+      "metadata": "eyes/amber_bright.json",
+      "triangles": 168
+    },
+    {
+      "id": "crimson_sharp",
+      "label": "또렷한 붉은 눈",
+      "category": "eyes",
+      "model": "eyes/crimson_sharp.glb",
+      "metadata": "eyes/crimson_sharp.json",
+      "triangles": 184
+    },
+    {
+      "id": "smile_arc",
+      "label": "웃는 초승달 눈",
+      "category": "eyes",
+      "model": "eyes/smile_arc.glb",
+      "metadata": "eyes/smile_arc.json",
+      "triangles": 120
+    }
+  ],
+  "omitted": [
+    "pets",
+    "weapons",
+    "wings",
+    "floating effects",
+    "exact sprite replication"
+  ],
+  "notes": [
+    "Reference-inspired adaptations; original sprites remain untouched.",
+    "Static rigid joint pieces, no skinning or animations.",
+    "Large hairstyles and enclosing hats may need hair hiding when integrated."
+  ]
+}

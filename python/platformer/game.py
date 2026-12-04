@@ -120,11 +120,14 @@ def run(args):
                         session.action("back")
                     elif screen == Screen.RESULTS:
                         session.lobby()
+                elif (event.type == pygame.KEYDOWN and event.key in (pygame.K_i,pygame.K_u)
+                      and not getattr(event,'repeat',False)):
+                    session.action('inventory' if event.key==pygame.K_i else 'equipment')
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
                     debug = not debug
                 elif screen in WORLD_SCREENS:
                     mouse.handle(event)
-                    movement_input.handle(event, session.world, session.interact)
+                    movement_input.handle(event, session.world, session.interact, session.portal)
             if not running:
                 break
             screen = session.progress.screen
@@ -194,6 +197,9 @@ def run(args):
             else:
                 drawn = visual.sync(dt if screen in WORLD_SCREENS or screen == Screen.CREATE else 0, ui.preview_profile(session))
                 view, proj = camera.view(), camera.proj(width / height)
+                if getattr(visual,'view_trees',None):
+                    from .tree_visibility import update_tree_visibility
+                    update_tree_visibility(visual.view_trees,camera.eye,view_world.player.pos+(0,.9,0))
             p = view_world.player
             selected = visual.player.body if p.invulnerability_left > 0 else None
             old_fog=renderer.fog.copy()

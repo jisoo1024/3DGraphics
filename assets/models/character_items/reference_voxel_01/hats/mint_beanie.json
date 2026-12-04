@@ -1,0 +1,40 @@
+{
+  "id": "mint_beanie",
+  "label": "민트 니트 모자",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "Beanie": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "Beanie",
+      "joint": "HatSocket",
+      "triangles": 824,
+      "voxels": 16443,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 824,
+  "bounds": {
+    "min": [
+      -0.46,
+      1.3199999999999998,
+      -0.36
+    ],
+    "max": [
+      0.46,
+      1.8199999999999998,
+      0.36
+    ]
+  },
+  "inspiration": "민트색 둥근 니트 모자",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

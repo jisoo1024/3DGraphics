@@ -3,20 +3,20 @@
   "model_path": "assets/models/interactables/portal.glb",
   "obj_path": "assets/models/interactables/portal.obj",
   "dimensions": [
-    1.1,
-    1.8,
-    0.4
+    2.15,
+    2.6,
+    1.55
   ],
   "render_bounds": {
     "min": [
-      -0.5,
-      0.0,
-      -0.2
+      -1.05,
+      0.05,
+      -0.75
     ],
     "max": [
-      0.6,
-      1.8,
-      0.2
+      1.1,
+      2.65,
+      0.8
     ]
   },
   "origin": [
@@ -24,8 +24,8 @@
     0,
     0
   ],
-  "vertex_count": 80,
-  "triangle_count": 132,
+  "vertex_count": 11456,
+  "triangle_count": 5728,
   "collider_min": [
     -0.7,
     0,
@@ -40,39 +40,109 @@
   "forward_axis": "+Z",
   "up_axis": "+Y",
   "attachment_points": {},
-  "voxel_size": 0.1,
-  "triangle_budget": 200,
+  "voxel_size": 0.05,
+  "triangle_budget": 12000,
   "budget_met": true,
   "materials": [
     {
-      "name": "Forest_white",
-      "base_color_linear": [
-        0.9130986332893372,
-        0.8962693810462952,
-        0.7083757519721985,
-        1.0
-      ],
-      "texture": null
+      "name": "Portal_Pearl",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.846873231509858,
+          0.9301108583754237,
+          1.0,
+          0.55
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.7621859083588722,
+        0.8370997725378814,
+        0.9
+      ]
     },
     {
-      "name": "Forest_blue",
-      "base_color_linear": [
-        0.23074005544185638,
-        0.7083757519721985,
-        0.7991027235984802,
-        1.0
-      ],
-      "texture": null
+      "name": "Portal_Ice",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.4851499400560704,
+          0.6724431569576875,
+          1.0,
+          0.22
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.4366349460504633,
+        0.6051988412619188,
+        0.9
+      ]
     },
     {
-      "name": "Forest_blue_light",
-      "base_color_linear": [
-        0.5647115111351013,
-        0.8796223998069763,
-        0.8549926280975342,
-        1.0
-      ],
-      "texture": null
+      "name": "Portal_Veil",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.4793201831008268,
+          0.5840784178911641,
+          0.7835377915261935,
+          0.035
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.43138816479074416,
+        0.5256705761020477,
+        0.7051840123735742
+      ]
+    },
+    {
+      "name": "Portal_Spark",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1.0,
+          1.0,
+          1.0,
+          0.95
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "name": "Portal_Foot",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          0.7011018919329731,
+          0.8227857543962835,
+          1.0,
+          0.4
+        ],
+        "metallicFactor": 0,
+        "roughnessFactor": 1
+      },
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "emissiveFactor": [
+        0.6309917027396759,
+        0.7405071789566552,
+        0.9
+      ]
     }
   ],
   "collision_is_separate_from_render_geometry": true

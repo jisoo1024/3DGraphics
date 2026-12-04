@@ -1,0 +1,40 @@
+{
+  "id": "flower_crown",
+  "label": "파스텔 꽃 화관",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "FlowerCrown": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "FlowerCrown",
+      "joint": "HatSocket",
+      "triangles": 528,
+      "voxels": 1804,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 528,
+  "bounds": {
+    "min": [
+      -0.44,
+      1.3599999999999999,
+      -0.32
+    ],
+    "max": [
+      0.44,
+      1.5999999999999999,
+      0.4
+    ]
+  },
+  "inspiration": "꽃 화관, 이마 위 작은 꽃과 잎",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

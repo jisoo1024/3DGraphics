@@ -33,10 +33,20 @@ class CoursePilot:
             self.last_control_time=world.time-world.player.settings.fixed_dt
             self.respawns=None
         p=world.player;route=world.stage.route
+        if world.at_goal():
+            world.activate_goal('SHIFT' if world.stage.goal.name == 'Portal' else 'E')
+            return np.zeros(2)
         previous=getattr(self,'last_control_time',world.time-p.settings.fixed_dt)
         self.step_ticks=max(1,round((world.time-previous)/p.settings.fixed_dt))
         self.last_control_time=world.time
         self.climb=0
+        if world.stage.sections:
+            from .patience_pilot import controls
+            command=controls(self,world)
+            self.climb=command['climb']
+            if command['grab']:world.grab_rope()
+            p.set_jump_held(command['jump'])
+            return command['move']
         special=special_controls(self,world)
         if special is not None:
             self.climb=special['climb']
@@ -76,6 +86,12 @@ class CoursePilot:
                 return np.zeros(2)
             else:return delta*5/p.settings.move_speed
         target=np.array(route[self.index])
+        gate=next((g for g in world.stage.boosts if g.takeoff_index==self.index
+                   and world.stage.hazards[g.spike_index].permanent),None)
+        if gate is not None:
+            hazard=world.stage.hazards[gate.spike_index]
+            direction=np.asarray(hazard.launch_direction)[[0,2]]
+            target[[0,2]]=np.asarray(hazard.base)[[0,2]]-direction/np.linalg.norm(direction)*.72
         if not p.grounded:
             self.jumping=True
             return self.air_controls(p,target)
@@ -100,6 +116,8 @@ class CoursePilot:
                      and b.lo[a]<=max(p.pos[a],target[a])+2 for a in (0,2)))
         q=PlatformerController(nearby,p.spawn,s)
         best=[];score=float('inf')
+        root_landing=any(h.permanent and not getattr(h,'contact_boost',False) and np.linalg.norm((np.asarray(h.base)-target)[[0,2]])<.8
+                         for h in world.stage.hazards)
         for speed in (.25,.4,.55,.7,.85,1):
             move=direction*speed
             for run in range(0,max(2,45//self.step_ticks),max(1,2//self.step_ticks)):
@@ -128,11 +146,15 @@ class CoursePilot:
                 while not q.grounded and ticks<150 and q.pos[1]>target[1]-1.5:
                     advance();ticks+=1
                 if not q.grounded or abs(q.pos[1]-target[1])>.01:continue
-                if not any(all(b.lo[a]<=target[a]<=b.hi[a] for a in (0,2)) for b in q.supports()):continue
+                margin=s.half_width if root_landing else 0
+                if not any(all(b.lo[a]-margin<=target[a]<=b.hi[a]+margin for a in (0,2)) for b in q.supports()):continue
                 error=np.linalg.norm(q.pos[[0,2]]-target[[0,2]])
                 if error>.48:continue
+                if root_landing and any(h.permanent and h.hits(q.pos,q.pos,
+                        (2*s.half_width+.14,q.body_height,2*s.half_width+.14),0,s.fixed_dt)
+                        for h in world.stage.hazards):continue
                 flight=(run+ticks)*s.fixed_dt*self.step_ticks
-                if any(np.linalg.norm((np.array(h.base)-target)[[0,2]])<.8
+                if any(not h.permanent and np.linalg.norm((np.array(h.base)-target)[[0,2]])<.8
                        and any(h.state(world.time+flight+dt)[0]!='safe' for dt in (-.08,0,.25))
                        for h in world.stage.hazards):continue
                 value=error+run*.001

@@ -1,0 +1,40 @@
+{
+  "id": "captain_cap",
+  "label": "흰색 선장 모자",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "CaptainCap": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "CaptainCap",
+      "joint": "HatSocket",
+      "triangles": 814,
+      "voxels": 15398,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 814,
+  "bounds": {
+    "min": [
+      -0.46,
+      1.3199999999999998,
+      -0.36
+    ],
+    "max": [
+      0.46,
+      1.68,
+      0.58
+    ]
+  },
+  "inspiration": "흰색 제복 모자와 금색 문장",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "aviator_goggles",
+  "label": "고글 비행 모자",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "AviatorCap": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "AviatorCap",
+      "joint": "HatSocket",
+      "triangles": 912,
+      "voxels": 14818,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 912,
+  "bounds": {
+    "min": [
+      -0.46,
+      1.3399999999999999,
+      -0.36
+    ],
+    "max": [
+      0.46,
+      1.68,
+      0.44
+    ]
+  },
+  "inspiration": "갈색 비행 모자와 큰 둥근 고글의 각진 재해석",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

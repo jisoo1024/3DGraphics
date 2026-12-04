@@ -27,15 +27,19 @@ class MovementInput:
             player._jump_pending = player._drop_pending = False
             player.climb_input = 0
 
-    def handle(self, event, world, interact=None):
+    def handle(self, event, world, interact=None, portal=None):
         if event.type not in (pygame.KEYDOWN, pygame.KEYUP):
             return
+        shift_down = bool(self.held.intersection(self.SHIFT))
         if event.key in self.CTRL+self.SHIFT:
             if event.type == pygame.KEYDOWN:
                 self.held.add(event.key)
             else:
                 self.held.discard(event.key)
         self.apply(world.player)
+        if (event.key in self.SHIFT and event.type == pygame.KEYDOWN
+                and not shift_down and not getattr(event, 'repeat', False)):
+            (portal or (lambda: world.grab_rope() or world.activate_goal('SHIFT')))()
         if event.key == pygame.K_SPACE:
             world.player.set_jump_held(event.type == pygame.KEYDOWN)
         elif event.key == pygame.K_e:
@@ -43,7 +47,7 @@ class MovementInput:
                 self.interact_down = False
             elif not self.interact_down and not getattr(event, 'repeat', False):
                 self.interact_down = True
-                (interact or world.grab_rope)()
+                if interact:interact()
 
 
 class MouseLook:

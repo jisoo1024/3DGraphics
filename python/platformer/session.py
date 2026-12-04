@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from .character import make_character, nickname
 from .economy import debit
-from .inventory import purchase, toggle_equip
+from .inventory import purchase, toggle_equip, equip_item, unequip_item, CATALOG, SERVICE_SLOTS
 from .progress import Progress, Screen
 from .ranking import LocalRanking
 from .stages import STAGES
@@ -16,6 +16,7 @@ from .roster import selected_profile, update_profile, add_character, select_char
 RENAME_COST = 1500
 WORLD_SCREENS = (Screen.PLAYING, Screen.TOWN)
 MODALS = (Screen.SHOP, Screen.HELP, Screen.SETTINGS, Screen.RANKING, Screen.RENAME, Screen.DIALOGUE)
+MODALS += (Screen.SALON,Screen.CLINIC,Screen.INVENTORY,Screen.EQUIPMENT)
 
 
 class Session:
@@ -151,15 +152,27 @@ class Session:
 
     def interact(self):
         target = self.interaction_target()
-        if target is None:
+        if target is None or target.key != 'E':
             return False
-        if target.action == 'rope':
-            return self.world.grab_rope()
+        if target.action == 'flowers':
+            return self.world.activate_goal('E')
         if target.action == 'dialogue':
             facility = next(f for f in FACILITIES if f.id == target.id)
             self.dialogue = (facility.name, facility.dialogue)
         self.action(target.action)
         return True
+
+    def portal(self):
+        target = self.interaction_target()
+        if target is None or target.key != 'SHIFT':
+            return False
+        if target.action == 'rope':
+            return self.world.grab_rope()
+        if target.action == 'portal':
+            return self.world.activate_goal('SHIFT')
+        if target.action == 'start':
+            return self.start()
+        return False
 
     def prepare_rename(self, value):
         if self.progress.screen != Screen.RENAME:
@@ -213,6 +226,22 @@ class Session:
 
     def action(self, action):
         progress = self.progress
+        if action in ('inventory','equipment'):
+            if not self.world or not self.profile.get('character'):return False
+            if progress.screen not in (*WORLD_SCREENS,Screen.SHOP,Screen.SALON,Screen.CLINIC,Screen.INVENTORY,Screen.EQUIPMENT):return False
+            if progress.screen==Screen(action):return self.action('back')
+            if progress.screen in WORLD_SCREENS:progress.return_screen=progress.screen
+            progress.screen=Screen(action);self.message='';return True
+        if action.startswith('unequip:'):
+            if progress.screen not in (Screen.EQUIPMENT,Screen.INVENTORY):return False
+            return self._transaction(lambda p:unequip_item(p,action.split(':',1)[1]))
+        if action.startswith('style-reset:'):
+            slot=action.split(':',1)[1]
+            expected=Screen.SALON if slot=='hair' else Screen.CLINIC if slot=='eyes' else None
+            if progress.screen!=expected:return False
+            def reset(p):
+                p['equipped'].pop(slot,None);return True,'기본 외형으로 돌아왔습니다.'
+            return self._transaction(reset)
         if action == 'character-select':return self.character_selection()
         if action == 'create':
             progress.screen=Screen.CREATE;self.message='';return True
@@ -241,8 +270,8 @@ class Session:
             self.lobby()
         elif action == 'resume':
             progress.resume()
-        elif action in ('shop', 'help', 'settings', 'ranking', 'rename', 'dialogue'):
-            if action in ('shop', 'ranking', 'rename', 'dialogue') and not self.profile.get('character'):
+        elif action in ('shop', 'salon', 'clinic', 'help', 'settings', 'ranking', 'rename', 'dialogue'):
+            if action in ('shop', 'salon', 'clinic', 'ranking', 'rename', 'dialogue') and not self.profile.get('character'):
                 return False
             progress.return_screen = progress.screen
             progress.screen = Screen(action)
@@ -257,11 +286,17 @@ class Session:
         elif action.startswith('rename:confirm:'):
             return self.confirm_rename(action.split(':', 2)[2])
         elif action.startswith('buy:'):
-            if progress.screen != Screen.SHOP:return False
+            item=CATALOG.get(action.split(':',1)[1])
+            if item is None or progress.screen.value!=item.shop:return False
             return self._transaction(lambda p: purchase(p, action.split(':', 1)[1]))
         elif action.startswith('equip:'):
-            if progress.screen != Screen.SHOP:return False
-            return self._transaction(lambda p: toggle_equip(p, action.split(':', 1)[1]))
+            id=action.split(':',1)[1];item=CATALOG.get(id)
+            if item is None:return False
+            if progress.screen in (Screen.INVENTORY,Screen.EQUIPMENT):
+                if item.slot in SERVICE_SLOTS:return False
+                return self._transaction(lambda p:equip_item(p,id))
+            if progress.screen.value!=item.shop:return False
+            return self._transaction(lambda p:equip_item(p,id) if item.slot in SERVICE_SLOTS else toggle_equip(p,id))
         elif action.startswith('option:'):
             _, key, amount = action.split(':')
             if key not in self.profile['options']:

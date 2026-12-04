@@ -1,0 +1,40 @@
+{
+  "id": "smile_arc",
+  "label": "웃는 초승달 눈",
+  "category": "eyes",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "Eyes": "FaceSocket"
+  },
+  "parts": [
+    {
+      "node": "Eyes",
+      "joint": "FaceSocket",
+      "triangles": 120,
+      "voxels": 12,
+      "rest_translation": [
+        0,
+        1.05,
+        0.281
+      ]
+    }
+  ],
+  "triangles": 120,
+  "bounds": {
+    "min": [
+      -0.22,
+      1.07,
+      0.281
+    ],
+    "max": [
+      0.22,
+      1.1300000000000001,
+      0.30100000000000005
+    ]
+  },
+  "inspiration": "도트 윤곽·홍채·하이라이트를 독립된 얇은 voxel 메시로 제작",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

@@ -1,0 +1,133 @@
+{
+  "count": 30,
+  "counts": {
+    "hats": 8,
+    "hair": 8,
+    "outfits": 8,
+    "eyes": 6
+  },
+  "triangles": [
+    {
+      "id": "rabbit_hood",
+      "triangles": 820
+    },
+    {
+      "id": "cat_ear_band",
+      "triangles": 510
+    },
+    {
+      "id": "aviator_goggles",
+      "triangles": 912
+    },
+    {
+      "id": "mint_beanie",
+      "triangles": 824
+    },
+    {
+      "id": "captain_cap",
+      "triangles": 814
+    },
+    {
+      "id": "forest_beret",
+      "triangles": 784
+    },
+    {
+      "id": "straw_hat",
+      "triangles": 684
+    },
+    {
+      "id": "flower_crown",
+      "triangles": 528
+    },
+    {
+      "id": "golden_spikes",
+      "triangles": 1788
+    },
+    {
+      "id": "crimson_spikes",
+      "triangles": 1788
+    },
+    {
+      "id": "teal_spikes",
+      "triangles": 1788
+    },
+    {
+      "id": "raven_bob",
+      "triangles": 1484
+    },
+    {
+      "id": "chestnut_swept",
+      "triangles": 1412
+    },
+    {
+      "id": "golden_curls",
+      "triangles": 2224
+    },
+    {
+      "id": "pink_twin_buns",
+      "triangles": 3364
+    },
+    {
+      "id": "silver_long",
+      "triangles": 2224
+    },
+    {
+      "id": "sailor_mint",
+      "triangles": 558
+    },
+    {
+      "id": "navy_captain",
+      "triangles": 558
+    },
+    {
+      "id": "rose_dress",
+      "triangles": 786
+    },
+    {
+      "id": "forest_ranger",
+      "triangles": 582
+    },
+    {
+      "id": "red_cape_tunic",
+      "triangles": 588
+    },
+    {
+      "id": "striped_summer",
+      "triangles": 576
+    },
+    {
+      "id": "cream_pajamas",
+      "triangles": 548
+    },
+    {
+      "id": "sky_wizard_robe",
+      "triangles": 740
+    },
+    {
+      "id": "blue_clear",
+      "triangles": 168
+    },
+    {
+      "id": "violet_soft",
+      "triangles": 180
+    },
+    {
+      "id": "emerald_calm",
+      "triangles": 180
+    },
+    {
+      "id": "amber_bright",
+      "triangles": 168
+    },
+    {
+      "id": "crimson_sharp",
+      "triangles": 184
+    },
+    {
+      "id": "smile_arc",
+      "triangles": 120
+    }
+  ],
+  "errors": [],
+  "failedRequests": []
+}

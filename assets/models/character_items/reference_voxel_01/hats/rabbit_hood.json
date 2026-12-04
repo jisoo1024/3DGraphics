@@ -1,0 +1,40 @@
+{
+  "id": "rabbit_hood",
+  "label": "토끼 귀 후드",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "RabbitHood": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "RabbitHood",
+      "joint": "HatSocket",
+      "triangles": 820,
+      "voxels": 12532,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 820,
+  "bounds": {
+    "min": [
+      -0.5,
+      1.3399999999999999,
+      -0.36
+    ],
+    "max": [
+      0.5,
+      2.1399999999999997,
+      0.36
+    ]
+  },
+  "inspiration": "흰 토끼 모자와 분홍 귀 안쪽",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

@@ -239,13 +239,14 @@ class VillageTests(unittest.TestCase):
             p.pos[:] = (0, 0, 10)
             self.assertIsNone(nearest_interaction(session.world))
 
-    def test_village_portal_requires_e_and_keeps_existing_challenge_and_return(self):
+    def test_village_portal_requires_shift_and_keeps_existing_challenge_and_return(self):
         session = self.character_session()
         session.world.player.pos[:] = FACILITIES[3].pos
         session.update(.1)
         self.assertFalse(session.world.completed)
         self.assertEqual(session.progress.screen, Screen.TOWN)
-        self.assertTrue(session.interact())
+        self.assertFalse(session.interact())
+        self.assertTrue(session.portal())
         self.assertEqual(session.progress.screen, Screen.PLAYING)
         self.assertEqual(session.world.stage.kind, 'challenge')
         session.action('town')

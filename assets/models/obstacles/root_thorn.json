@@ -1,0 +1,77 @@
+{
+  "name": "Root_Thorn",
+  "model_path": "assets/models/obstacles/root_thorn.glb",
+  "obj_path": "assets/models/obstacles/root_thorn.obj",
+  "dimensions": [
+    0.9749999642372131,
+    1.125,
+    0.8999999761581421
+  ],
+  "render_bounds": {
+    "min": [
+      -0.48749998211860657,
+      0.0,
+      -0.44999998807907104
+    ],
+    "max": [
+      0.48749998211860657,
+      1.125,
+      0.44999998807907104
+    ]
+  },
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "origin_description": "ground-level root base",
+  "vertex_count": 475,
+  "triangle_count": 780,
+  "triangle_budget": 2000,
+  "budget_met": true,
+  "style": "voxel",
+  "voxel_size": 0.075,
+  "voxel_count": 395,
+  "optimization": "Exposed voxel union; welded vertices; coplanar material merging",
+  "collider_type": "AABB",
+  "collider_min": [
+    -0.48749998211860657,
+    0.0,
+    -0.44999998807907104
+  ],
+  "collider_max": [
+    0.48749998211860657,
+    1.125,
+    0.44999998807907104
+  ],
+  "collision_is_separate_from_render_geometry": true,
+  "forward_axis": "+Z",
+  "up_axis": "+Y",
+  "attachment_points": {},
+  "movement_states": [
+    "Extended"
+  ],
+  "permanent": true,
+  "materials": [
+    {
+      "name": "Root_Bark",
+      "color": "#70462c"
+    },
+    {
+      "name": "Root_Shadow",
+      "color": "#422c20"
+    },
+    {
+      "name": "Root_Ridge",
+      "color": "#98643c"
+    },
+    {
+      "name": "Root_Wood",
+      "color": "#bd8b53"
+    },
+    {
+      "name": "Root_Moss",
+      "color": "#52633b"
+    }
+  ]
+}

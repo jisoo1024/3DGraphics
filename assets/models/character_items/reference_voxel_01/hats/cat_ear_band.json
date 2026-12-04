@@ -1,0 +1,40 @@
+{
+  "id": "cat_ear_band",
+  "label": "갈색 고양이 귀 머리띠",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "CatEars": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "CatEars",
+      "joint": "HatSocket",
+      "triangles": 510,
+      "voxels": 2936,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 510,
+  "bounds": {
+    "min": [
+      -0.44,
+      1.3599999999999999,
+      -0.32
+    ],
+    "max": [
+      0.44,
+      1.66,
+      0.32
+    ]
+  },
+  "inspiration": "갈색 고양이 귀 장식",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

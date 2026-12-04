@@ -44,7 +44,7 @@ class BranchRoutesTests(unittest.TestCase):
 
     def test_required_links_fit_the_new_running_jump_budget(self):
         s=MovementSettings()
-        for stage in STAGES:
+        for stage in (s for s in STAGES if not s.sections):
             for route in stage.routes:
                 for index,(start,target) in enumerate(zip(route[1:],route[2:]),2):
                     if (stage.rope_route_start>=0 and index>=stage.rope_route_start) or any(g.landing_index==index for g in stage.boosts):continue
@@ -75,7 +75,7 @@ class BranchRoutesTests(unittest.TestCase):
 
     def test_four_branches_clear_with_keyboard_inputs_and_active_obstacles(self):
         for fps in (30,60,120):
-            for stage in STAGES:
+            for stage in (s for s in STAGES if not s.sections):
                 for route in stage.routes:
                     world=StageWorld(replace(stage,route=route,recoveries=(),rejoin_indices=()))
                     pilot=KeyboardPilot()

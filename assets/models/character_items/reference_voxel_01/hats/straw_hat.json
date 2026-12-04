@@ -1,0 +1,40 @@
+{
+  "id": "straw_hat",
+  "label": "숲 소풍 밀짚모자",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "StrawHat": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "StrawHat",
+      "joint": "HatSocket",
+      "triangles": 684,
+      "voxels": 11916,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 684,
+  "bounds": {
+    "min": [
+      -0.56,
+      1.3599999999999999,
+      -0.44
+    ],
+    "max": [
+      0.56,
+      1.5999999999999999,
+      0.44
+    ]
+  },
+  "inspiration": "넓은 챙의 갈색 밀짚모자",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

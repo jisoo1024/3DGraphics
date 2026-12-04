@@ -14,7 +14,8 @@ class GameCamera(FollowCamera):
         self.boxes = ()
 
     def rotate(self, dx, dy):
-        super().rotate(dx * self.sensitivity, dy * self.sensitivity)
+        self.yaw -= dx * self.sensitivity * .005
+        self.pitch = float(np.clip(self.pitch + dy * self.sensitivity * .005, -1.05, 1.35))
 
     def follow(self, p, dt, height=0.9):
         super().follow(p, dt, height)

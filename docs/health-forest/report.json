@@ -1,0 +1,9 @@
+{
+  "hp": 91,
+  "damage": 5,
+  "number": "5",
+  "trees": 18,
+  "grounded": true,
+  "health": "HP 91 / 100",
+  "drawCalls": 190
+}

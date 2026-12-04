@@ -13,6 +13,7 @@ from .platform_asset import load_platform, placement, tiled_placements
 from .forest_assets import ForestAssets
 from .background_trees import BackgroundTrees
 from .player_base import PlayerBaseAssets
+from .platform_patterns import landing_model, decorate_bark, ground_model
 
 
 class FittedInstance(Instance):
@@ -114,21 +115,29 @@ class Resources:
         """
         lo,hi=np.asarray(box.lo),np.asarray(box.hi)
         size=hi-lo;center=(lo+hi)/2
-        cap=self.instance('landing_cap',(size[0],.04,size[2]),box.color,
-                          (center[0],hi[1]-.02,center[2]))
+        if box.name=='Forest floor':
+            key=('continuous_ground',tuple(size))
+            if key not in self.primitives:
+                model=ground_model(size,self.root)
+                self.renderer.upload(model);self.primitives[key]=model
+            return [Instance(self.primitives[key],center)]
+        cap_size=(size[0],.04,size[2])
+        surface='top'
+        cap_key=('wood_ivy_landing',surface,tuple(cap_size))
+        if cap_key not in self.primitives:
+            model=landing_model(cap_size,self.root,surface)
+            self.renderer.upload(model);self.primitives[cap_key]=model
+        cap=Instance(self.primitives[cap_key],(center[0],hi[1]-.02,center[2]))
         path=self.root/'models/platforms/platform_single.glb'
         if not path.exists():
-            return [self.instance('landing_body',size,'#795034',center),cap]
+            body_size=size.copy();body_size[1]=max(.001,size[1]-.04)
+            body_center=center.copy();body_center[1]-=.02
+            return [self.instance('landing_body',body_size,'#795034',body_center),cap]
         role='precision_log'
         if role not in self.models:
-            model=gltf.Model(str(path));self.renderer.upload(model);self.models[role]=model
+            model=gltf.Model(str(path));decorate_bark(model,self.root)
+            self.renderer.upload(model);self.models[role]=model
         model=self.models[role];low,high=model.bounds
-        if box.name=='Forest floor':
-            # Identical shared mesh/materials to aerial platforms, but the
-            # physical floor stays a continuous non-droppable AABB. The same
-            # existing landing cap closes the model's decorative edge cutouts.
-            return [LandingInstance(model,fit,origin)
-                    for fit,origin in tiled_placements(box,model.bounds)]+[cap]
         fit=size/np.maximum(high-low,.001)
         fit[1]=max(.001,size[1]-.04)/max(high[1]-low[1],.001)
         origin=lo-np.asarray(low)*fit

@@ -1,0 +1,43 @@
+{
+  "appearance": {
+    "equipped": {
+      "hair": "style_raven_bob",
+      "eyes": "style_violet_soft",
+      "outfit": "style_sailor_mint",
+      "hat": "style_rabbit_hood"
+    },
+    "owned": [
+      "style_golden_spikes",
+      "style_raven_bob",
+      "style_violet_soft",
+      "style_rabbit_hood",
+      "style_mint_beanie",
+      "style_sailor_mint"
+    ],
+    "meso": 9219,
+    "referenceRoots": [
+      "Hair",
+      "Eyes",
+      "OutfitTorso",
+      "LeftSleeve",
+      "LeftBottom",
+      "RightSleeve",
+      "RightBottom",
+      "RabbitHood"
+    ],
+    "clothingMeshes": 22
+  },
+  "errors": [],
+  "failed": [],
+  "verified": [
+    "service buildings",
+    "separate shop stock",
+    "free owned style selection",
+    "I/U shortcuts",
+    "bag/equipment exclusivity",
+    "slot replacement",
+    "unequip return",
+    "actual model bindings",
+    "reload persistence"
+  ]
+}

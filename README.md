@@ -1,5 +1,7 @@
 # P3 Starter Pack
 
+2스테이지의 Python·웹 공통 5구간 구현, 배치표와 검증 결과: [인내의 숲 2단계](docs/patience-stage2/README.md).
+
 P3에서 3D 작품을 만들 때 출발점으로 쓰는 팩입니다. 들어 있는 것:
 
 - **에셋:** Kenney 키트 7개(모델 622개), HDRI 3장, PBR 텍스처 4세트, 효과음 22개(게임에 사용)와 효과음 라이브러리 489개(`assets/sounds/library/SOUNDS.md`)

@@ -14,8 +14,8 @@ from camera import translate
 from scene import Instance, ROOT
 
 
-PATHS={'Rope_Segment':'interactables/rope_segment','Banana':'obstacles/banana',
-       'Spear':'obstacles/spear','Fixed_Spike':'obstacles/fixed_spike',
+PATHS={'Fallen_Log':'background/fallen_log','Rope_Segment':'interactables/rope_segment','Banana':'obstacles/banana',
+       'Spear':'obstacles/spear','Fixed_Spike':'obstacles/fixed_spike','Root_Thorn':'obstacles/root_thorn',
        'Lupin':'characters/lupin','Player':'characters/player',
        'Portal':'interactables/portal','Goal_Flowers':'interactables/goal_flowers'}
 

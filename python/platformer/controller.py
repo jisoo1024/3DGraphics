@@ -4,6 +4,7 @@ Positions refer to the centre of the feet. Solid boxes must not overlap the
 spawn; one-way platforms may overlap the head. Fixed steps plus swept axis clipping prevent tunnelling through boxes;
 there is deliberately no step-up, slope handling or moving-platform support.
 """
+from .health import init_health,reset_health,take_damage,update_health
 from dataclasses import dataclass
 import math
 
@@ -26,12 +27,13 @@ class MovementSettings:
     half_width: float = 0.32
     height: float = TUNING.avatar_height
     fixed_dt: float = 1 / 120
-    hit_invulnerability: float = 1.0
-    knockback_speed: float = 3.5  # m/s, horizontal impulse away from the hazard
-    knockback_duration: float = 0.18  # seconds of input/jump lockout
+    hit_invulnerability: float = TUNING.hit_invulnerability
+    knockback_speed: float = TUNING.knockback_speed  # m/s, horizontal impulse away from the hazard
+    knockback_vertical_speed: float = TUNING.knockback_vertical_speed
+    knockback_duration: float = TUNING.knockback_duration  # seconds of input/jump lockout
     spike_horizontal_speed: float = TUNING.spike_horizontal_speed
     spike_vertical_speed: float = TUNING.spike_speed
-    crouch_height: float = 0.4  # m, fits the lowest step's 0.41m floor clearance
+    crouch_height: float = TUNING.avatar_height / 2  # m, half standing height; feet stay fixed
     stance_duration: float = 0.12  # seconds for a full crouch/stand transition
 
     def __post_init__(self):
@@ -44,7 +46,7 @@ class MovementSettings:
         if any(not math.isfinite(x) or x < 0 for x in
                (self.ground_acceleration, self.ground_deceleration,
                 self.air_acceleration, self.air_deceleration,
-                self.knockback_speed, self.knockback_duration,
+                self.knockback_speed, self.knockback_vertical_speed, self.knockback_duration,
                 self.hit_invulnerability, self.spike_horizontal_speed,
                 self.spike_vertical_speed)):
             raise ValueError("Movement and hit settings must be finite and nonnegative")
@@ -79,8 +81,10 @@ class PlatformerController:
         self.spawn = np.array(spawn, dtype=float)
         self.pos = self.spawn.copy()
         self.velocity = np.zeros(3)
+        self.move_direction = np.zeros(2)
         self.grounded = False
         self._accumulator = 0.0
+        self.jump_active = False
         self._jump_down = False
         self._jump_pending = False
         self.respawn_count = 0
@@ -103,6 +107,7 @@ class PlatformerController:
         self.checkpoint_index = -1
         self.rope_regrab_left = 0.0
         self.grounded = self._supported()
+        init_health(self)
 
     def bounds(self):
         s = self.settings
@@ -136,6 +141,7 @@ class PlatformerController:
         if self.crouching and not self.can_stand():
             wants_crouch = True
         target = s.crouch_height if wants_crouch else s.height
+        if target>self.body_height and not self.can_stand():target=self.body_height
         amount = (s.height-s.crouch_height)*dt/s.stance_duration
         self.body_height += max(-amount, min(amount, target-self.body_height))
 
@@ -165,6 +171,8 @@ class PlatformerController:
         self._jump_down = bool(held)
 
     def respawn(self):
+        reset_health(self)
+        self.jump_active = False
         self.pos[:] = self.spawn
         self.velocity[:] = 0
         self.grounded = False
@@ -203,22 +211,30 @@ class PlatformerController:
         if np.linalg.norm(away) <= self.EPS:
             away = -self.velocity[[0, 2]]
         if np.linalg.norm(away) <= self.EPS:
+            away = -self.move_direction.copy()
+        if np.linalg.norm(away) <= self.EPS:
             away = np.array((0.0, 1.0))
         self._apply_hit(away, name, spike=spike)
         return True
 
     def _apply_hit(self, away, name, *, spike=False):
         s = self.settings
+        self.jump_active = False
+        take_damage(self)
         self.hit_count += 1
         self.last_hit = name
         self.invulnerability_left = s.hit_invulnerability
         self.knockback_left = s.knockback_duration
+        if self.rope is not None:
+            self.released_rope=self.rope
+            from .config import DEFAULTS
+            self.rope_regrab_left=DEFAULTS.rope_regrab_delay
         self.rope = None
         speed = s.spike_horizontal_speed if spike else s.knockback_speed
-        self.velocity[[0, 2]] = away / np.linalg.norm(away) * speed
-        if spike:
-            self.velocity[1] = s.spike_vertical_speed
-            self.grounded = False
+        length = np.linalg.norm(away)
+        self.velocity[[0, 2]] = away / length * speed if length > self.EPS else 0
+        self.velocity[1] = s.spike_vertical_speed if spike else s.knockback_vertical_speed
+        self.grounded = False
         self._jump_pending = False
         self._drop_pending = False
         self.events.append("hit")
@@ -228,16 +244,29 @@ class PlatformerController:
         # already crossed to the other side by the end of this physics tick.
         away = (before - hazard.position(start_time))[[0, 2]]
         if np.linalg.norm(away) <= self.EPS:
-            away = (hazard.position(self.simulation_time)
-                    - hazard.position(start_time))[[0, 2]]
-        if np.linalg.norm(away) <= self.EPS:
             away = -self.velocity[[0, 2]]
+        if np.linalg.norm(away) <= self.EPS:
+            away = -self.move_direction.copy()
         if np.linalg.norm(away) <= self.EPS:
             away = np.array((0.0, 1.0))
         from .hazards import PulseSpike
-        if isinstance(hazard, PulseSpike) and hazard.launch_direction is not None:
-            away = np.asarray(hazard.launch_direction, dtype=float)[[0, 2]]
-        self._apply_hit(away, hazard.name, spike=isinstance(hazard, PulseSpike))
+        boost = (isinstance(hazard, PulseSpike) and hazard.axis==1 and self.jump_active
+                 and not self.grounded and self.velocity[1] > self.EPS
+                 and hazard.hits(before, self.pos,
+                     (2*self.settings.half_width, self.body_height, 2*self.settings.half_width),
+                     start_time, self.simulation_time, rising_only=True))
+        if getattr(hazard,"contact_boost",False):
+            boost=True
+            away=np.asarray(hazard.launch_direction)[[0,2]]
+        elif boost:
+            away = self.velocity[[0, 2]].copy()
+        vertical,grounded=self.velocity[1],self.grounded
+        self._apply_hit(away, hazard.name, spike=boost)
+        if isinstance(hazard,PulseSpike) and hazard.axis==1 and not boost:
+            self.velocity[1]=vertical;self.grounded=grounded
+        if getattr(hazard,"contact_boost",False):
+            self.velocity[[0,2]]=away/np.linalg.norm(away)*hazard.boost_horizontal
+            self.velocity[1]=hazard.boost_vertical
         # The next fixed steps resolve both impulse axes against terrain.
 
     def _move_axis(self, axis, distance):
@@ -279,10 +308,12 @@ class PlatformerController:
         length = float(np.linalg.norm(direction))
         if length > 1:
             direction /= length
+        self.move_direction=direction.copy()
         self._accumulator += dt
         step = self.settings.fixed_dt
         while self._accumulator + self.EPS >= step:
             self._accumulator = max(0, self._accumulator - step)
+            update_health(self,step)
             before = self.pos.copy()
             self.rope_regrab_left=max(0,self.rope_regrab_left-step)
             start_time = self.simulation_time
@@ -295,8 +326,12 @@ class PlatformerController:
             for index,hazard in enumerate(self.hazards):
                 touching=hazard.hits(before,self.pos,(2*s.half_width,self.body_height,2*s.half_width),
                                      start_time,self.simulation_time)
-                if not touching:continue
                 spike=isinstance(hazard,PulseSpike)
+                jumping_rise=(spike and self.jump_active and not self.grounded
+                    and self.velocity[1]>self.EPS and hazard.hits(before,self.pos,
+                        (2*s.half_width,self.body_height,2*s.half_width),
+                        start_time,self.simulation_time,rising_only=True))
+                if not touching and not jumping_rise:continue
                 if spike:contacts.add(index)
                 if self.invulnerability_left<=self.EPS and (not spike or index not in self.spike_contacts):
                     self._take_hit(hazard,before,start_time)
@@ -318,6 +353,7 @@ class PlatformerController:
                 self._jump_pending = False
                 self._drop_pending = False
                 rope_jump = True
+                self.jump_active = True
                 self.events.append("jump")
             else:
                 from .config import DEFAULTS
@@ -359,6 +395,7 @@ class PlatformerController:
                 self.body_height = s.height
                 self.velocity[1] = s.jump_speed
                 self.grounded = False
+                self.jump_active = True
                 self.events.append("jump")
         self._jump_pending = False
         self._drop_pending = False
@@ -368,10 +405,12 @@ class PlatformerController:
         dy, self.velocity[1] = vertical_step(self.velocity[1], dt, s)
         hit = self._move_axis(1, dy)
         self.grounded = bool(hit and dy < 0)
-        if self.grounded:self.released_rope=None
+        if self.grounded:
+            self.released_rope=None
+            self.jump_active=False
         if self.drop_platform is not None:
             lo, hi = self.bounds()
-            if (hi[1] < self.drop_platform.lo[1]-self.EPS
+            if (hi[1] < self.drop_platform.lo[1]-self.EPS or self.grounded
                     or not self._overlaps(lo, hi, self.drop_platform, (0, 2))):
                 self.drop_platform = None
         if self.grounded and not was_grounded and not rope_jump:

@@ -1,0 +1,40 @@
+{
+  "id": "crimson_sharp",
+  "label": "또렷한 붉은 눈",
+  "category": "eyes",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "Eyes": "FaceSocket"
+  },
+  "parts": [
+    {
+      "node": "Eyes",
+      "joint": "FaceSocket",
+      "triangles": 184,
+      "voxels": 82,
+      "rest_translation": [
+        0,
+        1.05,
+        0.281
+      ]
+    }
+  ],
+  "triangles": 184,
+  "bounds": {
+    "min": [
+      -0.26,
+      1.03,
+      0.281
+    ],
+    "max": [
+      0.26,
+      1.21,
+      0.30100000000000005
+    ]
+  },
+  "inspiration": "도트 윤곽·홍채·하이라이트를 독립된 얇은 voxel 메시로 제작",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

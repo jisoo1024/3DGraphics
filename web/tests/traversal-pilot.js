@@ -22,7 +22,23 @@ export function specialControls(pilot,world,p){
   if(pilot.index!==gate.landing_index)continue;
   const target=stage.route[gate.landing_index];
   if(p.grounded&&Math.abs(p.pos[1]-target[1])<.01){pilot.visited.push(pilot.index++);pilot.jumping=false;return null;}
-  if(p.grounded)return {...out,move:moveTo(p,h.base)};
+  if(p.grounded){
+   if(h.permanent){
+    const direction=[0,2].map(a=>target[a]-h.base[a]),n=Math.hypot(...direction),unit=direction.map(v=>v/n);
+    const start=h.base.map((v,a)=>v-(a===0?unit[0]:a===2?unit[1]:0)*.72);
+    if(pilot.rootRun!==gate.spike_index){
+     if(distance(p,start)>.025)return {...out,move:moveTo(p,start)};
+     if(p.invulnerability_left>0)return out;
+     pilot.rootRun=gate.spike_index;
+    }
+    return {...out,move:unit,jump:distance(p,h.base)<.59};
+   }
+   const phase=(world.time+h.phase)%h.period;
+   const ready=distance(p,h.base)<.08&&phase>=h.warning-.04&&phase<h.warning&&p.invulnerability_left<=0;
+   if(ready){pilot.boostTakeoff=gate.spike_index;return {...out,jump:true,move:moveTo(p,target)};}
+   return {...out,move:moveTo(p,h.base)};
+  }
+  if(pilot.boostTakeoff===gate.spike_index&&p.jump_active)return {...out,move:moveTo(p,target)};
   return {...out,move:air(p,target)};
  }
  if(stage.rope_route_start<0||pilot.index<stage.rope_route_start)return null;
@@ -39,10 +55,11 @@ export function specialControls(pilot,world,p){
   });
   if(!safe){const y=p.rope.top-1.1;return {...out,climb:p.pos[1]>y+.025?-1:p.pos[1]<y-.025?1:0};}
   if(p.pos[1]<p.rope.top-.015)return {...out,climb:1};
-  return {...out,move:[1,0],jump:true};
+  const delta=[target[0]-p.pos[0],target[2]-p.pos[2]],length=Math.hypot(...delta);return {...out,move:delta.map(v=>v/Math.max(length,1e-9)),jump:true};
  }
  if(p.grounded&&index>0&&p.pos[1]<ropes[index-1].top-.1){pilot.index=stage.rope_route_start;index=0;}
- if(index>=ropes.length)return {...out,move:[1,0]};
+ if(index>=ropes.length)return {...out,move:moveTo(p,stage.route.at(-1))};
  const r=ropes[index],grab=distance(p,[r.x,0,r.z])<=G.rope_reach&&p.pos[1]>=r.bottom-.2&&p.pos[1]<=r.top+.2;
+ if(index===0&&p.grounded&&grab&&stage.monkeys.length&&!(world.monkey_clocks[0]>=1.25&&world.monkey_clocks[0]<stage.monkeys[0].interval-1))return out;
  return {...out,move:grab?[0,0]:moveTo(p,[r.x,0,r.z]),grab};
 }

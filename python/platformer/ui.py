@@ -5,23 +5,26 @@ from OpenGL.GL import *  # noqa: F401,F403
 
 from renderer import Program
 from .hud import Canvas, HUDState, THEME, height_progress, hud_layout
-from .inventory import ITEMS
+from .inventory import ITEMS, inventory_items, equipment_items, shop_items, SLOT_NAMES, SERVICE_SLOTS
 from .progress import Screen
 from .config import DEFAULT_OPTIONS
 from .town_ui import TownScreens
 from .character import display_name
 from .session import WORLD_SCREENS
 from .village import FACILITIES
+from .minimap import Minimap
+from .equipment_ui import EquipmentPopups
 
 
 def format_time(seconds):
     return f'{int(seconds // 60):02d}:{int(seconds % 60):02d}'
 
 
-class UI(TownScreens, Canvas):
+class UI(EquipmentPopups, TownScreens, Canvas):
     def __init__(self, renderer, width, height, theme=THEME):
         super().__init__(width, height, theme)
         self.hud = HUDState(theme)
+        self.minimap = Minimap()
         self.init_town_ui()
         self.unmuted = None
         self.program = None
@@ -67,6 +70,8 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         """Consume UI events before MouseLook can capture or rotate the camera."""
         if event.type not in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION, pygame.MOUSEWHEEL):
             return False, None
+        popup=self.equipment_pointer(event)
+        if popup is not None:return popup
         position = getattr(event, 'pos', pygame.mouse.get_pos())
         over = any(rect.collidepoint(position) for rect in self.regions)
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -102,6 +107,9 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         return action
 
     def draw(self, session, world, fps=0, debug=False):
+        self.equipment_visible=False
+        if session.progress.screen not in (Screen.INVENTORY,Screen.EQUIPMENT):
+            self.item_drag=None;self.popup_drag=None;self.item_last_click=None
         self.buttons.clear()
         self.regions.clear()
         self.hover = pygame.mouse.get_pos()
@@ -118,6 +126,9 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.buttons.clear()
             self.regions[:] = [self.surface.get_rect()]
             self.draw_creation(session)
+        elif session.progress.screen in (Screen.INVENTORY,Screen.EQUIPMENT):
+            self.buttons.clear()
+            self.draw_equipment_popups(session)
         elif session.progress.screen not in WORLD_SCREENS:
             self.surface.blit(self.dim_surface, (0, 0))
             self.buttons.clear()
@@ -141,6 +152,22 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.text(text, rect.center, size, color, center=True, width=width-8, bold=True)
         p = world.player
         label(display_name(session.profile), p.pos+(0, p.body_height+.23, 0), (255, 244, 204))
+        if p.last_damage and p.damage_age<.9:
+            clip=proj @ view @ np.r_[p.damage_pos+(0,p.damage_age*.85,0),1.]
+            if clip[3]>0:
+                ndc=clip[:3]/clip[3]
+                if np.all(abs(ndc)<1):
+                    font=self.font(34+int(max(0,1-p.damage_age/.12)*8),True)
+                    fill=font.render(str(p.last_damage),True,(216,77,244))
+                    edge=font.render(str(p.last_damage),True,(255,255,255))
+                    shadow=font.render(str(p.last_damage),True,(107,24,125))
+                    number=pygame.Surface((fill.get_width()+8,fill.get_height()+8),pygame.SRCALPHA)
+                    for radius,layer in ((3,shadow),(2,edge)):
+                        for dx,dy in ((-radius,0),(radius,0),(0,-radius),(0,radius),(-radius,-radius),(radius,radius)):
+                            number.blit(layer,(4+dx,4+dy))
+                    number.blit(fill,(4,4));number.set_alpha(int(min(1,(.9-p.damage_age)/.25)*255))
+                    rect=number.get_rect(midbottom=(int((ndc[0]+1)*self.width/2),int((1-ndc[1])*self.height/2)))
+                    self.surface.blit(number,rect)
         for text,position in world.stage.hints:
             if np.linalg.norm(p.pos-np.asarray(position))<7:
                 label(text,np.asarray(position),(255,231,168),13)
@@ -158,20 +185,19 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         if self.hud.minimap_open and mini.height > self.theme.title_height+6:
             inner = pygame.Rect(mini.x+5, mini.y+self.theme.title_height+3,
                                 mini.width-10, mini.height-self.theme.title_height-8)
-            # Intentionally empty: no map, terrain, markers or placeholder image.
-            pygame.draw.rect(self.surface, self.theme.minimap_background, inner)
+            self.minimap.draw(self.surface, inner, world, self.theme.minimap_background)
             pygame.draw.rect(self.surface, (72, 80, 82), inner, 1)
             self.layout['minimap_inner'] = inner
         town = world.stage.kind == 'town'
         self.window(quest, self.t('마을 안내' if town else '목표 알림', 'VILLAGE' if town else 'QUEST'), 'hud:quest')
         current, highest, goal, fraction = height_progress(world)
         if self.hud.quest_open and quest.height >= 130 and town:
-            for i, line in enumerate(('이끼바늘 상점 · 숲의 기록판', '이름의 샘 · 닉네임 변경', '숲 입구에서 기존 도전 시작', '가까운 대상에 E · TAB 커서')):
+            for i, line in enumerate(('이끼바늘 상점 · 숲의 기록판', '이름의 샘 · 닉네임 변경', '숲 입구에서 기존 도전 시작', '시설·꽃 E · 포털 SHIFT · TAB 커서')):
                 self.text(line, (quest.x+10, quest.y+37+i*23), 14, width=quest.width-20)
         elif self.hud.quest_open and quest.height >= 130:
             x, y, width = quest.x+10, quest.y+36, quest.width-20
             self.icon('quest', (x, y))
-            target = self.t('정상의 꽃에 도달', 'Reach the summit flowers') if session.progress.stage_index else self.t('정상 포털에 도달', 'Reach the summit portal')
+            target = self.t('정상 꽃에서 E로 상호작용', 'Press E at the summit flowers') if session.progress.stage_index else self.t('정상 포털에서 SHIFT로 이동', 'Press SHIFT at the summit portal')
             self.text(target, (x+25, y), 16, bold=True, width=width-25)
             self.text(self.t(f'현재 {current:.1f}m / 목표 {goal:.2f}m', f'Now {current:.1f}m / Goal {goal:.2f}m'),
                       (x, y+26), 14, width=width)
@@ -205,10 +231,10 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         for divider in (left_width+2, menu_x-9) if not compact else (left_width+2,):
             pygame.draw.line(self.surface, (151, 157, 154), (divider, bar.y+8), (divider, bar.bottom-10))
             pygame.draw.line(self.surface, (255, 255, 245), (divider+1, bar.y+8), (divider+1, bar.bottom-10))
-        self.text(self.t('능력치 미연동 · 임시 표시', 'Status preview · unlinked'),
+        self.text(self.t('HP 자동 회복 · 5초마다 +1', 'HP recovers +1 every 5 seconds'),
                   (gauges_x, bar.y+9), 13, self.theme.muted, width=gauges_width)
         for i, (name, value, maximum, colors) in enumerate((
-                ('HP', sample.hp, sample.max_hp, self.theme.hp_colors),
+                ('HP', p.hp, p.max_hp, self.theme.hp_colors),
                 ('MP', sample.mp, sample.max_mp, self.theme.mp_colors))):
             y = bar.y+29+i*21
             self.text(name, (gauges_x, y+1), 13, bold=True)
@@ -240,11 +266,11 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         key_x = menu_x if not compact else 12
         key_space = menus_width if not compact else menu_x-20
         labels = [('WASD', self.t('이동', 'Move')), ('SPACE', self.t('점프', 'Jump')),
-                  ('E', self.t('로프', 'Rope')), ('TAB', self.t('커서', 'Cursor'))]
+                  ('SHIFT', self.t('로프', 'Rope')), ('TAB', self.t('커서', 'Cursor'))]
         if not compact:
-            labels = [('WASD', ''), ('SPACE', ''), ('E', self.t('로프', 'Rope')), ('TAB', self.t('커서', 'Cursor'))]
+            labels = [('WASD', ''), ('SPACE', ''), ('SHIFT', self.t('로프', 'Rope')), ('TAB', self.t('커서', 'Cursor'))]
         if p.rope:
-            labels = [('SHIFT', ''), ('CTRL', ''), ('SPACE', ''), ('TAB', '')]
+            labels = [('SHIFT', self.t('상승', 'Up')), ('CTRL', self.t('하강', 'Down')), ('SPACE', self.t('이탈', 'Jump')), ('TAB', '')]
         if tiny:
             labels = ([('SHIFT', ''), ('CTRL', ''), ('SPACE', '')] if p.rope else
                       [('SPACE', ''), ('E', ''), ('TAB', '')])
@@ -266,7 +292,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             rect = pygame.Rect(0, bar.top-45, min(340, self.width-24), 32)
             rect.centerx = self.width//2
             self.panel(rect, top=(248, 235, 190, 245), bottom=(224, 209, 162, 245))
-            self.text('E  '+target.prompt, rect.center, 16, center=True, width=rect.width-16, bold=True)
+            self.text(target.key+'  '+target.prompt, rect.center, 16, center=True, width=rect.width-16, bold=True)
 
     def draw_messages(self, rect):
         recent = self.hud.recent()
@@ -302,7 +328,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             if session.message:self.wrapped(session.message,(x,panel.y+165),w,13)
             return
         if self.draw_service(session):return
-        if screen == Screen.SHOP:
+        if screen in (Screen.SHOP,Screen.SALON,Screen.CLINIC,Screen.INVENTORY,Screen.EQUIPMENT):
             self.draw_shop(session)
             return
         preferred = {Screen.PAUSED: (420, 420), Screen.SETTINGS: (500, 420),
@@ -341,13 +367,14 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         elif screen == Screen.HELP:
             lines = (('WASD  이동 / 마우스  시점 회전', 'WASD move / Mouse look'),
                      ('SPACE  점프 / 로프에서 놓고 점프', 'SPACE jump / release rope'),
-                     ('E  로프 잡기 / SHIFT 상승 / CTRL 하강', 'E grab rope / SHIFT up / CTRL down'),
+                     ('SHIFT  로프 잡기·상승 / CTRL 하강', 'SHIFT grab / climb rope / CTRL down'),
                      ('CTRL  지상에서 엎드리기 / 놓으면 일어서기', 'CTRL crouch / release to stand'),
                      ('CTRL + SPACE  현재 발판 한 층 내려가기', 'CTRL + SPACE drop one platform'),
+                     ('I 인벤토리 / U 장비창 · ESC 닫기', 'I inventory / U equipment'),
                      ('TAB  커서 해제·고정 / ESC  메뉴·재개', 'TAB cursor / ESC menu or resume'),
                      ('F3  디버그 / 메뉴에서 도전 처음부터', 'F3 debug / Restart from menu'),
                      ('가시는 위·옆으로 튕깁니다. 반대 입력으로 제동!', 'Spikes launch you. Opposite input brakes.'),
-                     ('정상 포털·꽃에 도달하면 스테이지 완료', 'Reach the summit portal or flowers.'),
+                     ('포털 SHIFT로 이동 · 마지막 꽃 E로 완료', 'SHIFT at portals / E at the final flowers.'),
                      ('HP·MP·레벨은 미연동 임시 표시입니다.', 'HP / MP / level are unlinked previews.'))
             spacing = min(35, (height-134)//len(lines))
             for i, line in enumerate(lines):
@@ -363,72 +390,57 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.button((panel.x+22, panel.y+offset+int(i*step), panel.width-44, int(step)-6), self.t(ko, en), action)
 
     def draw_shop(self, session):
-        # A small merchant window with item slots, rather than full-screen cards.
-        outer = pygame.Rect(0, 0, min(920, self.width-24), min(552, self.height-24))
-        outer.center = self.surface.get_rect().center
-        self.panel(outer)
-        self.caption((outer.x+7, outer.y+7, outer.width-14, 34), '이끼바늘 치장 상점', 'SHOP')
-        sidebar = 166 if outer.width >= 800 else 0
-        if sidebar:
-            portrait = pygame.Rect(outer.x+14, outer.y+53, sidebar-12, outer.height-120)
-            self.panel(portrait, top=(235, 241, 225, 255), bottom=(205, 220, 201, 255))
-            self.panel((portrait.x+12, portrait.y+18, portrait.width-24, 154),
-                       top=(246, 247, 230, 255), bottom=(193, 211, 193, 255))
-            self.art('portrait:merchant', (portrait.centerx-48, portrait.y+34, 96, 120), '#c69b5b')
-            self.text('이끼바늘', (portrait.centerx, portrait.y+192), 18, self.theme.blue, center=True, bold=True)
-            self.wrapped('숲에서 찾은 작은 멋을 골라 보세요.', (portrait.x+14, portrait.y+220), portrait.width-28, 14)
-            self.text('COSMETIC SHOP', (portrait.centerx, portrait.bottom-25), 13,
-                      self.theme.muted, center=True, width=portrait.width-12)
-        body_x = outer.x+14+sidebar
-        body_width = outer.right-14-body_x
-        self.panel((body_x, outer.y+51, body_width, 27),
-                   top=(250, 236, 194, 255), bottom=(230, 213, 168, 255), radius=3)
-        self.art('color', (body_x+5, outer.y+55, 14, 18), '#f6d56e')
-        self.text(f'보유 메소   {session.profile["meso"]:,}', (body_x+25, outer.y+58), 14,
-                  bold=True, width=body_width-34)
-        columns = 2 if outer.width >= 680 else 1
-        available = outer.height-153
-        minimum = 86 if outer.height >= 450 else 76
-        rows = max(1, min(4, available//minimum))
-        per_page = columns*rows
-        pages = (len(ITEMS)+per_page-1)//per_page
-        self.shop_page = min(self.shop_page, pages-1)
-        selected = ITEMS[self.shop_page*per_page:(self.shop_page+1)*per_page]
-        cell_width = (body_width-6*(columns-1))//columns
-        cell_height = available//rows
-        slots = {'hat': '머리', 'color': '전신 색', 'back': '등', 'cape': '망토', 'hair': '헤어 장식'}
-        for i, item in enumerate(selected):
-            rect = pygame.Rect(body_x+(i % columns)*(cell_width+6), outer.y+84+(i//columns)*cell_height,
-                               cell_width, cell_height-5)
-            self.panel(rect, top=(254, 253, 245, 255), bottom=(237, 236, 222, 255), radius=3)
-            slot = pygame.Rect(rect.x+8, rect.y+10, 42, 48)
-            self.panel(slot, top=(185, 198, 200, 255), bottom=(237, 240, 225, 255), radius=3)
-            self.art(item.shape, slot.inflate(-8, -8), item.color)
-            owned = item.id in session.profile['owned']
-            equipped = session.profile['equipped'].get(item.slot) == item.id
-            text_x = slot.right+8
-            button_width = 59
-            self.text(item.name, (text_x, rect.y+9), 14, bold=True,
-                      width=rect.right-text_x-8)
-            self.text(f'{slots.get(item.slot, item.slot)} · {item.price:,} 메소',
-                      (text_x, rect.y+29), 13, self.theme.muted,
-                      width=rect.right-text_x-button_width-14)
-            status = '장착 중' if equipped else '보유 중' if owned else '미보유'
-            if item.shape == 'pending':status += ' · 모델 준비중'
-            self.text(status, (text_x, rect.y+48), 13,
-                      self.theme.blue if owned else self.theme.muted,
-                      width=rect.right-text_x-button_width-14)
-            self.button((rect.right-button_width-7, rect.bottom-33, button_width, 26),
-                        '해제' if equipped else '장착' if owned else '구매',
-                        ('equip:' if owned else 'buy:')+item.id, small=True)
-        pygame.draw.line(self.surface, (171, 160, 135), (outer.x+12, outer.bottom-66), (outer.right-13, outer.bottom-66))
-        self.text(session.message or '치장 전용 · 능력치 영향 없음', (outer.x+15, outer.bottom-59), 13,
-                  self.theme.blue, width=outer.width-30)
-        self.button((outer.right-110, outer.bottom-38, 94, 27), '닫기', 'back', small=True)
-        centre = body_x+body_width//2
-        self.button((centre-66, outer.bottom-38, 30, 27), '<', 'shop:page:-1', small=True)
-        self.text(f'{self.shop_page+1} / {pages}', (centre, outer.bottom-24), 13, center=True)
-        self.button((centre+35, outer.bottom-38, 30, 27), '>', 'shop:page:1', small=True)
+        screen=session.progress.screen
+        inventory=screen==Screen.INVENTORY;equipment=screen==Screen.EQUIPMENT
+        service=screen in (Screen.SALON,Screen.CLINIC)
+        titles={Screen.SHOP:'이끼바늘 상점',Screen.SALON:'미용실',Screen.CLINIC:'성형외과',
+                Screen.INVENTORY:'인벤토리 · I',Screen.EQUIPMENT:'장비창 · U'}
+        items=inventory_items(session.profile) if inventory else equipment_items(session.profile) if equipment else shop_items(screen.value)
+        if getattr(self,'item_screen',None)!=screen:self.shop_page=0;self.item_screen=screen
+        outer=pygame.Rect(0,0,min(880,self.width-24),min(560,self.height-24));outer.center=self.surface.get_rect().center
+        self.panel(outer);self.caption((outer.x+7,outer.y+7,outer.width-14,34),titles[screen],screen.value.upper())
+        self.text(f'보유 메소 {session.profile["meso"]:,}',(outer.x+20,outer.y+51),15,bold=True,width=outer.width-40)
+        note='구매한 헤어와 눈은 해당 건물에서 다시 선택할 수 있습니다.' if service else '장착한 아이템은 장비창에만 표시됩니다. 같은 부위를 교체하면 이전 장비는 인벤토리로 돌아갑니다.'
+        self.text(note,(outer.x+20,outer.y+74),12,width=outer.width-40)
+        columns=2 if outer.width>=650 else 1;rows=max(1,min(4,(outer.height-174)//84));per_page=columns*rows
+        pages=max(1,(len(items)+per_page-1)//per_page);self.shop_page=max(0,min(self.shop_page,pages-1))
+        cell_width=(outer.width-40-8*(columns-1))//columns;cell_height=(outer.height-174)//rows
+        selected=items[self.shop_page*per_page:(self.shop_page+1)*per_page]
+        for i,item in enumerate(selected):
+            rect=pygame.Rect(outer.x+20+(i%columns)*(cell_width+8),outer.y+101+(i//columns)*cell_height,cell_width,cell_height-6)
+            self.panel(rect,top=(253,250,235,255),bottom=(230,231,211,255),radius=4)
+            slot=pygame.Rect(rect.x+7,rect.y+8,52,52);self.panel(slot,top=(207,221,197,255),bottom=(226,231,210,255),radius=3)
+            self.draw_item_icon(item,slot)
+            self.text(item.name,(slot.right+9,rect.y+9),14,bold=True,width=rect.width-80)
+            owned=item.id in session.profile['owned'];active=session.profile['equipped'].get(item.slot)==item.id
+            detail=SLOT_NAMES.get(item.slot,item.slot) if inventory or equipment else f'{item.price:,} 메소 · '+('선택 중' if active else '보유 중' if owned else '미구매')
+            self.text(detail,(slot.right+9,rect.y+31),12,width=rect.width-85)
+            if equipment:label,action='해제','unequip:'+item.id
+            elif inventory:label,action='장착','equip:'+item.id
+            elif service:label,action=('선택 중' if active else '선택' if owned else '구매'),('equip:' if owned else 'buy:')+item.id
+            else:label,action=('장비창' if active else '인벤토리' if owned else '구매'),('equipment' if active else 'inventory' if owned else 'buy:'+item.id)
+            if item.shape=='pending':self.text('준비 중',(rect.right-44,rect.bottom-17),12,self.theme.muted,center=True)
+            else:self.button((rect.right-80,rect.bottom-29,72,23),label,action,small=True)
+        if not selected:self.text('장착된 장비가 없습니다.' if equipment else '보관 중인 아이템이 없습니다.',(outer.centerx,outer.y+160),16,center=True)
+        self.text(session.message or ('헤어와 눈은 인벤토리에 보관되지 않습니다.' if service else 'I 인벤토리 · U 장비창'),(outer.x+20,outer.bottom-65),12,self.theme.blue,width=outer.width-40)
+        self.button((outer.right-105,outer.bottom-38,85,27),'닫기','back',small=True)
+        self.button((outer.centerx-68,outer.bottom-38,30,27),'<','shop:page:-1',small=True)
+        self.text(f'{self.shop_page+1} / {pages}',(outer.centerx,outer.bottom-24),13,center=True)
+        self.button((outer.centerx+38,outer.bottom-38,30,27),'>','shop:page:1',small=True)
+        if inventory or equipment:self.button((outer.x+20,outer.bottom-38,115,27),'장비창 U' if inventory else '인벤토리 I','equipment' if inventory else 'inventory',small=True)
+        elif service:self.button((outer.x+20,outer.bottom-38,115,27),'기본 외형','style-reset:'+('hair' if screen==Screen.SALON else 'eyes'),small=True)
+
+    def draw_item_icon(self,item,rect):
+        from pathlib import Path
+        from scene import ROOT
+        self.item_icons=getattr(self,'item_icons',{})
+        if item.model:
+            path=Path(ROOT)/'assets/models/character_items/reference_voxel_01/previews/icons'/(item.id.removeprefix('style_')+'.png')
+            if path.exists():
+                key=(item.id,rect.width,rect.height)
+                if key not in self.item_icons:self.item_icons[key]=pygame.transform.scale(pygame.image.load(str(path)),rect.size)
+                self.surface.blit(self.item_icons[key],rect);return
+        self.art(item.shape,rect.inflate(-10,-10),item.color)
 
     def upload(self):
         if self.program is None:

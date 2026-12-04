@@ -4,12 +4,14 @@ import numpy as np
 
 from .visuals import PlayerVisual
 from .village import HOUSES, TREES, FACILITIES
+from .portal_visual import portal_instance
 
 
 class VillageVisual:
     def __init__(self, resources, world):
         self.resources, self.world = resources, world
         self.static, self.residents, self.lights = [], [], []
+        self.portals=[]
         kit = resources.forest
         for box in world.stage.boxes:
             if box.name.startswith('collision:'):
@@ -43,6 +45,12 @@ class VillageVisual:
             for row in range(4):
                 box('leaf_roof', (3.4-row*.6, .24, 2.6), house.color, (x, y+2.3+row*.22, z))
             box('door', (.72, 1.5, .06), '#493a30', (x, y+.75, z+1.03))
+            if house.id=='salon':
+                for stripe in range(7):
+                    box('barber_pole',(.18,.16,.18),('#e1e4d5','#bf6667','#7393b9')[stripe%3],(x+1,y+.6+stripe*.16,z+1.18))
+            elif house.id=='clinic':
+                box('clinic_cross',(.55,.14,.08),'#f0eedc',(x,y+2,z+1.08))
+                box('clinic_cross',(.14,.55,.08),'#f0eedc',(x,y+2,z+1.09))
             for side in (-1, 1):
                 box('lit_window', (.42, .55, .07), '#c9e8df', (x+side*.9, y+1.3, z+1.04))
                 box('window_cross', (.05, .6, .08), '#59402c', (x+side*.9, y+1.3, z+1.06))
@@ -63,7 +71,7 @@ class VillageVisual:
             x, y, z = facility.pos
             if facility.id == 'challenge':
                 if kit:
-                    self.static.append(kit.instance('Portal', (x, y, z)))
+                    self.portals.append(portal_instance(kit,(x,y,z)))
                 continue
             box('sign_post', (.12, 1.7, .12), '#6a4f35', (x+.65, y+.85, z-.3))
             box('signboard', (1.4, .55, .12), facility.color, (x+.65, y+1.5, z-.3))
@@ -87,7 +95,7 @@ class VillageVisual:
         self.player = PlayerVisual(resources, world.player.settings)
 
     def sync(self, dt, profile):
-        drawn = list(self.static_draw)
+        drawn = list(self.static_draw)+self.portals
         for npc in self.residents:
             if hasattr(npc, 'update'):
                 npc.update(dt)

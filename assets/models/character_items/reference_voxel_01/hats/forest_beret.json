@@ -1,0 +1,40 @@
+{
+  "id": "forest_beret",
+  "label": "숲빛 베레모",
+  "category": "hats",
+  "rig_standard": "player_base_v1",
+  "voxel_grid": 0.02,
+  "coordinate_system": "Y-up, +Z front, metres",
+  "bindings": {
+    "ForestBeret": "HatSocket"
+  },
+  "parts": [
+    {
+      "node": "ForestBeret",
+      "joint": "HatSocket",
+      "triangles": 784,
+      "voxels": 22266,
+      "rest_translation": [
+        0,
+        1.4,
+        0
+      ]
+    }
+  ],
+  "triangles": 784,
+  "bounds": {
+    "min": [
+      -0.56,
+      1.3199999999999998,
+      -0.38
+    ],
+    "max": [
+      0.46,
+      1.74,
+      0.38
+    ]
+  },
+  "inspiration": "초록 베레모와 깃털 장식",
+  "game_connected": false,
+  "binding_note": "Mesh vertices are joint-local. Clear each node translation before parenting it to its bind_joint."
+}

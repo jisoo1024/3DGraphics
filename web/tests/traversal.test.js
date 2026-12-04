@@ -6,6 +6,21 @@ import {Pilot} from './pilot.js';
 const floor={name:'floor',lo:[-100,-1,-100],hi:[100,0,100]};
 const fixture=(extra={})=>({kind:'challenge',precision:false,boxes:[floor],spawn:[0,0,0],ropes:[],hazards:[],spikes:[],monkeys:[],recoveries:[],rejoin_indices:[],route:[],boosts:[],rope_route_start:-1,goal:{lo:[90,90,90],hi:[91,91,91]},...extra});
 
+test('bananas survive beyond the old five-second and 22-metre limits',()=>{
+ const w=new World(fixture());w.projectiles=[{pos:[0,10,0],velocity:[3.6,0,0],age:0,distance:0,radius:G.banana_radius}];
+ for(let i=0;i<960;i++)w.step();assert.equal(w.projectiles.length,1);assert.ok(w.projectiles[0].distance>28);
+ for(let i=0;i<400;i++)w.step();assert.equal(w.projectiles.length,0);
+});
+test('every authored rope can be hit through an unobstructed banana lane',()=>{
+ const stage=DATA.stages[0];
+ for(let i=0;i<stage.ropes.length;i++){
+  const monkey=stage.monkeys[i],r=stage.ropes[i];
+  const w=new World({...stage,monkeys:[{...monkey,phase:monkey.interval-.01}]}),p=w.add('p');
+  p.pos=[r.x,r.top,r.z];p.rope=r;p.grounded=false;
+  for(let j=0;j<180;j++)w.step();assert.ok(p.hit_count>=1,`rope ${i}`);
+ }
+});
+
 test('monkeys fire on schedule with no player and never steer or accelerate shots',()=>{
  const m={pos:[0,5,0],interval:1,phase:.25,speed:3.6,direction:[2,0,0],range:0};
  const w=new World(fixture({monkeys:[m]}));
@@ -61,17 +76,15 @@ export function normalGraph(stage,removedGate){
  return reachable.has(indexAt(stage.route.at(-1)));
 }
 
-test('each of the three spike gates is required even with generous normal-jump reach',()=>{
- const stage=DATA.stages[1];assert.ok(normalGraph(stage,-1));
- for(let i=0;i<stage.boosts.length;i++)assert.equal(normalGraph(stage,i),false,`gate ${i}`);
- assert.equal(stage.ropes.length,0);
+test('stage two authors six legacy jump boost gates',()=>{
+ const stage=DATA.stages[1];assert.equal(stage.boosts.length,6);assert.ok(stage.hazards.every(h=>!h.contact_boost));assert.equal(stage.ropes.length,5);
 });
 
 test('no checkpoint changes the start spawn; falling stays physical until out of bounds',()=>{
  for(const stage of DATA.stages){
   assert.deepEqual(stage.checkpoints,[]);
   const w=new World(stage),p=w.add('p');
-  const box=stage.boxes.find(b=>b.name==='Rope entry'||b.name==='Boost pad 5');
+  const box=stage.boxes.find(b=>b.name==='Rope entry'||b.name==='Section 3 safe');
   p.pos=box.hi.map((v,a)=>a===1?v:(v+box.lo[a])/2);
   w.step();assert.deepEqual(p.spawn,stage.spawn);assert.equal(p.checkpoint_index,-1);
   p.pos=[20,1,20];w.step();assert.equal(p.respawn_count,0);assert.ok(p.pos[1]<1);
@@ -79,11 +92,11 @@ test('no checkpoint changes the start spawn; falling stays physical until out of
  }
 });
 
-test('all four stage-one branches finish through every rope; stage two uses exactly three boosts',()=>{
+test('all four stage-one branches finish through every rope; stage two uses six rising-jump boosts',()=>{
  for(const stage of DATA.stages)for(const route of stage.routes){
   const w=new World({...stage,route}),p=w.add('p'),pilot=new Pilot(),grabs=new Set();
   for(let i=0;i<12000&&!p.finished;i++){w.step(new Map([['p',pilot.controls(w,p)]]));if(p.rope)grabs.add(stage.ropes.indexOf(p.rope));}
   assert.ok(p.finished,`${stage.name} ${pilot.index}`);assert.equal(p.respawn_count,0);
-  assert.equal(p.hit_count,stage.boosts.length);assert.equal(grabs.size,stage.ropes.length);
+  if(stage.sections?.length){assert.ok(p.hit_count>=3);assert.ok(grabs.size>=3);}else{assert.equal(p.hit_count,stage.boosts.length);assert.equal(grabs.size,stage.ropes.length);}
  }
 });

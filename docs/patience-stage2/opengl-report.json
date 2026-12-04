@@ -1,0 +1,66 @@
+[
+  {
+    "name": "rope",
+    "tick": 210,
+    "pos": [
+      0.0,
+      3.3000000000000083,
+      -0.8
+    ],
+    "hits": 0,
+    "completed": false
+  },
+  {
+    "name": "traps",
+    "tick": 989,
+    "pos": [
+      4.005777170422696,
+      9.3,
+      -5.931435784580872
+    ],
+    "hits": 0,
+    "completed": false
+  },
+  {
+    "name": "boost",
+    "tick": 1658,
+    "pos": [
+      -1.8154555554896283,
+      15.034646464646466,
+      -12.700085419771042
+    ],
+    "hits": 3,
+    "completed": false
+  },
+  {
+    "name": "three-ropes",
+    "tick": 3053,
+    "pos": [
+      -6.95,
+      27.408080808080808,
+      -17.4
+    ],
+    "hits": 7,
+    "completed": false
+  },
+  {
+    "name": "flowers",
+    "tick": 3794,
+    "pos": [
+      -4.541615387716605,
+      31.85,
+      -29.595978751172467
+    ],
+    "hits": 7,
+    "completed": false
+  },
+  {
+    "screen": "results",
+    "reward": 516,
+    "balance": 516
+  },
+  {
+    "crouch_spear_rendered": true,
+    "blink": true
+  }
+]

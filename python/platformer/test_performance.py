@@ -60,10 +60,11 @@ class StaticBatchTests(unittest.TestCase):
         renderer=Mock();resources=Resources(renderer)
         models=[StageVisual(resources,StageWorld(s)).static_draw[0].model for s in STAGES]
         uploaded=renderer.upload.call_count
+        batch_count=len(resources.scene_batches)
         for _ in range(3):
             for stage,model in zip(STAGES,models):
                 self.assertIs(StageVisual(resources,StageWorld(stage)).static_draw[0].model,model)
-        self.assertEqual(len(resources.scene_batches),len(STAGES))
+        self.assertEqual(len(resources.scene_batches),batch_count)
         self.assertEqual(renderer.upload.call_count,uploaded)
 
 

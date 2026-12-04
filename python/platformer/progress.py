@@ -15,6 +15,10 @@ class Screen(str, Enum):
     PAUSED = "paused"
     RESULTS = "results"
     SHOP = "shop"
+    SALON = 'salon'
+    CLINIC = 'clinic'
+    INVENTORY = 'inventory'
+    EQUIPMENT = 'equipment'
     SETTINGS = "settings"
     HELP = "help"
     RANKING = 'ranking'

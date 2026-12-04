@@ -1,0 +1,17 @@
+newmtl Voxel_ddcfc4
+Kd 0.866667 0.811765 0.768627
+Ka 0 0 0
+Ks 0 0 0
+Ns 0
+
+newmtl Voxel_e6a3ac
+Kd 0.901961 0.639216 0.674510
+Ka 0 0 0
+Ks 0 0 0
+Ns 0
+
+newmtl Voxel_f1e8d9
+Kd 0.945098 0.909804 0.850980
+Ka 0 0 0
+Ks 0 0 0
+Ns 0

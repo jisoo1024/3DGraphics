@@ -16,6 +16,7 @@ class GameSettings:
     monkey_scale: float = TUNING.metres(TUNING.monkey_height_h)/1.1
     camera_distance: float = TUNING.metres(TUNING.camera_distance_h)
     banana_base_radius: float = .244  # enclosing radius of the unscaled mesh
+    banana_hitbox_scale: float = TUNING.banana_hitbox_scale
     projectile_limit: int = TUNING.projectile_limit
     warning_seconds: float = TUNING.warning_seconds
     rope_speed: float = TUNING.rope_speed
