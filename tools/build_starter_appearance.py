@@ -204,4 +204,6 @@ manifest=dict(rig_standard='player_base_v1',directory='assets/models/character_i
     shoes=dict(brown=dict(model='shoes',color='#baa17d'),blue=dict(model='shoes',color='#405e88'),boots=dict(model='boots',color='#65278b')),
     faces=dict(clear='face_clear.png',gentle='face_gentle.png'))
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+import runpy
+runpy.run_path(str(Path(__file__).with_name('build_face_mouth.py')),run_name='__main__')
 print('STARTER_APPEARANCE_COMPLETE')

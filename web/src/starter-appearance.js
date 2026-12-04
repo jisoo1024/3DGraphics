@@ -33,7 +33,9 @@ export class StarterAppearance{
   const head=actor.model.getObjectByName('Head');actor.blankFace??=head.material.map;
   head.material.map=equipped.eyes?.model?actor.blankFace:this.faces.get(look.face);head.material.needsUpdate=true;
   const hair=m.hair[look.hair],shoe=m.shoes[look.shoes];
-  for(const [name,tints]of [[hair.model,{Hair:hair.color,HairLight:hair.light}],[m.top_models?.[look.top]||'top',{Shirt:m.top[look.top]}],['bottom',{Pants:m.bottom[look.bottom]}],[shoe.model,{Shoe:shoe.color}]]){
+  const specs=[[hair.model,{Hair:hair.color,HairLight:hair.light}],[m.top_models?.[look.top]||'top',{Shirt:m.top[look.top]}],['bottom',{Pants:m.bottom[look.bottom]}],[shoe.model,{Shoe:shoe.color}]];
+  if(equipped.eyes?.model)specs.push([m.mouth_model,{}]);
+  for(const [name,tints]of specs){
    if(name===hair.model&&equipped.hair?.model||['top','top_scarf','bottom'].includes(name)&&equipped.outfit?.model)continue;
    const source=this.models.get(name),clone=source.model.clone(true),meshes=[];
    clone.traverse(o=>{if(o.isMesh)meshes.push(o);});

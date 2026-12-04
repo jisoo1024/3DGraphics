@@ -1,0 +1,38 @@
+[
+  {
+    "id": "style_blue_clear",
+    "mouth": "Mouth",
+    "parent": "FaceSocket",
+    "triangles": 28
+  },
+  {
+    "id": "style_violet_soft",
+    "mouth": "Mouth",
+    "parent": "FaceSocket",
+    "triangles": 28
+  },
+  {
+    "id": "style_emerald_calm",
+    "mouth": "Mouth",
+    "parent": "FaceSocket",
+    "triangles": 28
+  },
+  {
+    "id": "style_amber_bright",
+    "mouth": "Mouth",
+    "parent": "FaceSocket",
+    "triangles": 28
+  },
+  {
+    "id": "style_crimson_sharp",
+    "mouth": "Mouth",
+    "parent": "FaceSocket",
+    "triangles": 28
+  },
+  {
+    "id": "style_smile_arc",
+    "mouth": "Mouth",
+    "parent": "FaceSocket",
+    "triangles": 28
+  }
+]

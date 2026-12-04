@@ -69,6 +69,8 @@ class StarterAppearance:
         if equipped.get('hair') and equipped['hair'].model:specs=[s for s in specs if s[0]!=h['model']]
         if equipped.get('outfit') and equipped['outfit'].model:
             specs=[s for s in specs if s[0] not in ('top','top_scarf','bottom')]
+        if equipped.get('eyes') and equipped['eyes'].model:
+            specs.append((self.manifest['mouth_model'],{}))
         body.clothing=[BoundItem(body,*self.model(name),colors) for name,colors in specs]
         for item in equipped.values():
             if item.model:body.clothing.append(BoundItem(body,*self.model(item.id),{}))

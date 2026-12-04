@@ -6,6 +6,28 @@ from .forest_assets import ForestAssets
 from .visuals import HeldBanana
 
 class StarterTests(unittest.TestCase):
+    def test_every_reference_eye_style_has_one_shared_mouth_bound_to_face(self):
+        from .inventory import CATALOG
+        kit=PlayerBaseAssets(Mock());body=kit.instance()
+        eyes=[item for item in CATALOG.values() if item.slot=='eyes' and item.model]
+        self.assertEqual(len(eyes),6)
+        shared=None
+        for item in eyes:
+            kit.appearance(body,dict(character=dict(appearance={}),equipped={'eyes':item.id}))
+            mouths=[part for part in body.clothing if 'Mouth' in part.bindings]
+            self.assertEqual(len(mouths),1)
+            self.assertEqual(mouths[0].bindings['Mouth'],'FaceSocket')
+            if shared is None:shared=mouths[0].model
+            self.assertIs(shared,mouths[0].model)
+            for state in ('Idle','Walk','Jump','Fall','Land'):
+                body.play(state);body.update(.13)
+                index=next(i for i,node in enumerate(shared.nodes) if node['name']=='Mouth')
+                joint=body._socket_indices['FaceSocket']
+                np.testing.assert_allclose(mouths[0].node_world()[index],body.node_world()[joint]@mouths[0]._static_world[index])
+            np.testing.assert_allclose(body.collider(),[[-.32,0,-.32],[.32,1.4,.32]])
+        kit.appearance(body,dict(character=dict(appearance={})))
+        self.assertFalse(any('Mouth' in part.bindings for part in body.clothing))
+
     def test_options_share_geometry_faces_and_preserve_collision(self):
         kit=PlayerBaseAssets(Mock());a,b=kit.instance(),kit.instance()
         for body,look in [(a,{}),(b,dict(hair='silver',face='gentle',top='sky'))]:

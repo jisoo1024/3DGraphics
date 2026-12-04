@@ -1,0 +1,9 @@
+{
+  "rig_standard": "player_base_v1",
+  "bindings": {
+    "Mouth": "FaceSocket"
+  },
+  "triangles": 28,
+  "voxel_grid": 0.02,
+  "draw_calls": 1
+}
