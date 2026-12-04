@@ -6261,9 +6261,9 @@
           "speed": 3.6,
           "range": 7.5,
           "direction": [
+            2.5,
             0,
-            0,
-            1
+            0.0
           ],
           "phase": 0.4,
           "aimed": false
@@ -6278,9 +6278,9 @@
           "speed": 3.6,
           "range": 7.5,
           "direction": [
+            2.5,
             0,
-            0,
-            1
+            0.0
           ],
           "phase": 1,
           "aimed": false
@@ -6295,9 +6295,9 @@
           "speed": 3.6,
           "range": 7.5,
           "direction": [
+            -2.6,
             0,
-            0,
-            1
+            2.6
           ],
           "phase": 1.4,
           "aimed": false
@@ -6312,9 +6312,9 @@
           "speed": 3.6,
           "range": 7.5,
           "direction": [
+            2.3,
             0,
-            0,
-            1
+            2.6
           ],
           "phase": 2.4,
           "aimed": false

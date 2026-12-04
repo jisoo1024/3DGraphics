@@ -2,6 +2,16 @@
 import {DATA,World,hand} from '../shared/world.js';import {Player,S,DT,G,spikeHits,spikeBounds} from '../shared/physics.js';import {Pilot} from './pilot.js';import {Rooms} from '../server/rooms.js';
 const stage=DATA.stages[1];const floor=stage.boxes[0];
 const fixture=extra=>({...stage,boxes:[floor],hazards:[],monkeys:[],ropes:[],...extra});
+
+test('stage two monkeys face their closest rope without tracking players',()=>{
+ for(const m of stage.monkeys){
+  const rope=[...stage.ropes].sort((a,b)=>Math.hypot(a.x-m.pos[0],a.z-m.pos[2])-Math.hypot(b.x-m.pos[0],b.z-m.pos[2]))[0];
+  const delta=[rope.x-m.pos[0],rope.z-m.pos[2]],length=Math.hypot(...delta),n=Math.hypot(...m.direction);
+  assert.equal(m.aimed,false);assert.equal(m.direction[1],0);
+  assert.ok(Math.abs(m.direction[0]/n-delta[0]/length)<1e-9);
+  assert.ok(Math.abs(m.direction[2]/n-delta[1]/length)<1e-9);
+ }
+});
 test('five authored sections, safe summit and exported physical settings',()=>{assert.equal(stage.sections.length,5);assert.equal(stage.ropes.length,5);assert.equal(S.crouch_height,S.height/2);assert.equal(S.hit_invulnerability,1.5);assert.ok(Math.abs(stage.boxes.at(-1).hi[0]-stage.boxes.at(-1).lo[0]-3.2)<1e-9);});
 test('active stage two clears from bottom using movement inputs and six rising-jump boosts',()=>{const w=new World(stage),p=w.add('p'),pilot=new Pilot();for(let i=0;i<6000&&!p.finished;i++)w.step(new Map([['p',pilot.controls(w,p)]]));assert.ok(p.finished);assert.equal(p.respawn_count,0);assert.ok(p.hit_count>=6);});
 test('running shortcut clears without middle rope; early takeoff misses',()=>{const land=run=>{const p=new Player({...stage,spawn:stage.boxes.find(b=>b.name==='Right upper').hi.map((v,a)=>a===1?v:(v+stage.boxes.find(b=>b.name==='Right upper').lo[a])/2)});for(let i=0;i<run;i++)p.step({move:[-1,0]});p.step({jump:true,move:[-1,0]});for(let i=0;i<150&&!p.grounded;i++)p.step({move:[-1,0]});return p;};assert.ok(land(22).supports().some(b=>b.name==='Left upper'));assert.ok(!land(10).supports().some(b=>b.name==='Left upper'));});

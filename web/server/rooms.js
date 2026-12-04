@@ -11,6 +11,21 @@ export class Rooms{
  }
  leave(s,immediate=false){s.socket=null;s.queue=[];s.input=neutral();if(!immediate){s.disconnectedAt=Date.now();return;}const r=this.rooms.get(s.room);if(r){r.members.delete(s.id);r.world.players.delete(s.id);if(!r.members.size)this.rooms.delete(s.room);}this.sessions.delete(s.token);}
  input(s,msg){if(!Number.isSafeInteger(msg.seq)||msg.seq<=s.received)return;if(s.queue.length>=120)throw Error('입력 대기열 초과');const input=cleanInput(msg.input);s.received=msg.seq;s.queue.push({seq:msg.seq,input});}
+ chat(s,value,now=Date.now()){
+  const room=this.rooms.get(s.room);
+  if(!room||room.members.get(s.id)!==s||!s.socket)throw Error('방에 접속한 뒤 채팅해 주세요.');
+  if(typeof value!=='string')throw Error('채팅 메시지가 올바르지 않습니다.');
+  const text=value.normalize('NFC').replace(/[\u0000-\u001f\u007f]/g,' ').trim();
+  if(!text)return;
+  if([...text].length>200)throw Error('채팅은 200자까지 입력할 수 있어요.');
+  s.chatTimes=(s.chatTimes||[]).filter(time=>now-time<5000);
+  if(s.chatTimes.length>=5)throw Error('채팅을 너무 빠르게 보내고 있어요. 잠시 후 다시 보내 주세요.');
+  s.chatTimes.push(now);
+  const message={type:'chat',id:randomUUID(),senderId:s.id,nickname:s.account.character.nickname,text,time:now};
+  const packet=JSON.stringify(message);
+  for(const member of room.members.values())if(member.socket?.readyState===1&&(member.socket.bufferedAmount||0)<1024*1024)member.socket.send(packet);
+  return message;
+ }
  start(s){const r=this.rooms.get(s.room);if(!r||r.index!==-1)throw Error('마을에서 시작해 주세요.');const p=r.world.players.get(s.id),f=DATA.facilities.find(f=>f.id==='challenge');if(Math.hypot(...p.pos.map((x,i)=>x-f.pos[i]))>f.radius)throw Error('숲 입구 가까이에서 시작해 주세요.');if([...r.members.values()].some(s=>!s.socket))throw Error('재접속 대기 중인 참가자가 있습니다.');r.run=randomUUID();r.elapsed=0;r.completed=false;for(const s of r.members.values())s.eligible=r.run;this.transition(r,0);}
  transition(r,index){r.index=index;r.world=new World(index===-1?DATA.village:DATA.stages[index]);for(const [id,s]of r.members){r.world.add(id);s.queue=[];s.input=neutral();s.ack=s.received;}r.epoch=(r.epoch||0)+1;}
  trade(s,action,id){

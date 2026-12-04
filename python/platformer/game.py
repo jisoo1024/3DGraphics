@@ -26,6 +26,7 @@ from .ui import UI
 from .visuals import StageVisual
 from .world import StageWorld
 from .selection import SelectionVisual
+from .character import display_name
 from camera import look_at, ortho
 
 
@@ -85,6 +86,15 @@ def run(args):
                 dt = 1 / 30  # reproducible simulation, independent of GPU speed
             for event in pygame.event.get():
                 screen = session.progress.screen
+                if screen in WORLD_SCREENS:
+                    was_open=ui.chat.opened
+                    if ui.chat.handle(event,display_name(session.profile)):
+                        movement_input.clear(session.world.player)
+                        if ui.chat.opened!=was_open:
+                            mouse.set_capture(not ui.chat.opened and not args.hidden)
+                            if ui.chat.opened:pygame.key.start_text_input()
+                            else:pygame.key.stop_text_input()
+                        continue
                 if ui.handle_text(event, session):
                     continue
                 consumed, action = ui.handle_pointer(event)
@@ -126,12 +136,15 @@ def run(args):
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
                     debug = not debug
                 elif screen in WORLD_SCREENS:
-                    mouse.handle(event)
-                    movement_input.handle(event, session.world, session.interact, session.portal)
+                    if not ui.chat.opened:
+                        mouse.handle(event)
+                        movement_input.handle(event, session.world, session.interact, session.portal)
             if not running:
                 break
             screen = session.progress.screen
             if screen != previous_screen:
+                if ui.chat.opened and screen not in WORLD_SCREENS:
+                    ui.chat.close();pygame.key.stop_text_input()
                 if screen in WORLD_SCREENS:
                     mouse.set_capture(not args.hidden)
                 else:
@@ -154,6 +167,9 @@ def run(args):
             movement = forward * (int(keys[pygame.K_w]) - int(keys[pygame.K_s]))
             movement += right * (int(keys[pygame.K_d]) - int(keys[pygame.K_a]))
             move = pilot.controls(session.world) if pilot and screen == Screen.PLAYING else movement[[0, 2]]
+            if ui.chat.opened:
+                move=np.zeros(2)
+                movement_input.clear(session.world.player)
             if session.world:
                 movement_input.apply(session.world.player)
             session.update(dt, move, pilot.climb if pilot and screen == Screen.PLAYING else movement_input.climb)

@@ -14,6 +14,7 @@ from .session import WORLD_SCREENS
 from .village import FACILITIES
 from .minimap import Minimap
 from .equipment_ui import EquipmentPopups
+from .chat import Chat
 
 
 def format_time(seconds):
@@ -24,6 +25,7 @@ class UI(EquipmentPopups, TownScreens, Canvas):
     def __init__(self, renderer, width, height, theme=THEME):
         super().__init__(width, height, theme)
         self.hud = HUDState(theme)
+        self.chat = Chat()
         self.minimap = Minimap()
         self.init_town_ui()
         self.unmuted = None
@@ -107,6 +109,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         return action
 
     def draw(self, session, world, fps=0, debug=False):
+        if session.front_screen:self.chat.bubble_text=''
         self.equipment_visible=False
         if session.progress.screen not in (Screen.INVENTORY,Screen.EQUIPMENT):
             self.item_drag=None;self.popup_drag=None;self.item_last_click=None
@@ -115,6 +118,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
         self.hover = pygame.mouse.get_pos()
         self.surface.fill((0, 0, 0, 0))
         self.hud.observe(session)
+        self.chat.sync_system(self.hud.messages)
         self.sync_form(session)
         if session.world is not None and not session.front_screen and session.progress.screen not in (Screen.CREATE, Screen.SHOP):
             self.draw_world_labels(session, world)
@@ -134,6 +138,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.buttons.clear()
             self.regions[:] = [self.surface.get_rect()]
             self.draw_menu(session)
+        if session.world is not None and not session.front_screen and 'bar' in self.layout and session.progress.screen!=Screen.CREATE:self.chat.draw(self)
         self.upload()
 
     def draw_world_labels(self, session, world):
@@ -152,6 +157,7 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.text(text, rect.center, size, color, center=True, width=width-8, bold=True)
         p = world.player
         label(display_name(session.profile), p.pos+(0, p.body_height+.23, 0), (255, 244, 204))
+        self.chat.draw_bubble(self,p,view,proj)
         if p.last_damage and p.damage_age<.9:
             clip=proj @ view @ np.r_[p.damage_pos+(0,p.damage_age*.85,0),1.]
             if clip[3]>0:
@@ -206,11 +212,6 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.gauge((x, quest.bottom-27, width, 17), fraction,
                        self.theme.progress_colors, f'{fraction*100:.0f}%')
         target = session.interaction_target()
-        messages = self.layout['messages'].copy()
-        if target:
-            messages.height = min(messages.height, max(0, bar.top-61-max(mini.bottom, quest.bottom)))
-            messages.bottom = bar.top-53
-        self.draw_messages(messages)
         self.panel(bar, top=self.theme.bar_top, bottom=self.theme.bar_bottom, radius=0)
         self.regions.append(bar)
         pygame.draw.line(self.surface, (255, 236, 161), (0, bar.y+2), (bar.right, bar.y+2))
@@ -294,21 +295,6 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             self.panel(rect, top=(248, 235, 190, 245), bottom=(224, 209, 162, 245))
             self.text(target.key+'  '+target.prompt, rect.center, 16, center=True, width=rect.width-16, bold=True)
 
-    def draw_messages(self, rect):
-        recent = self.hud.recent()
-        count = max(0, (rect.height-24)//18)
-        lines = recent[-count:] if count else []
-        if not lines:
-            return
-        rect = pygame.Rect(rect.x, rect.bottom-24-len(lines)*18, rect.width, 24+len(lines)*18)
-        self.panel(rect, top=self.theme.log_background, bottom=self.theme.log_background, radius=5)
-        self.regions.append(rect)
-        self.text('SYSTEM', (rect.x+9, rect.y+5), 13, (153, 187, 204), bold=True)
-        for i, (_, kind, message) in enumerate(lines):
-            if not self.korean:
-                message = {'info': 'Stage update / return to start', 'hit': 'Hit! Brief immunity', 'complete': 'Stage complete!'}[kind]
-            self.text('· '+message, (rect.x+9, rect.y+24+i*18), 13, getattr(self.theme, kind), width=rect.width-18)
-
     def draw_menu(self, session):
         screen, profile, progress = session.progress.screen, session.profile, session.progress
         if screen in (Screen.MODE,Screen.DELETE_CONFIRM):
@@ -380,9 +366,6 @@ void main(){frag=texture(text_tex,vec2(uv.x,1.0-uv.y));}
             for i, line in enumerate(lines):
                 self.text(self.t(*line), (x, panel.y+72+i*spacing), 14 if self.width < 700 else 16, width=content_width)
             self.button((x, panel.bottom-51, content_width, 32), self.t('돌아가기', 'Back'), 'back', small=True)
-        if session.message:
-            self.text(session.message if self.korean else 'Action processed.', (10, self.height-17), 13,
-                      (255, 236, 167), width=self.width-20)
 
     def menu_buttons(self, panel, buttons, offset):
         step = (panel.height-offset-17)/len(buttons)

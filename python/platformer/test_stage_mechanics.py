@@ -12,6 +12,14 @@ from .world import StageWorld, Banana
 
 
 class StageMechanicsTests(unittest.TestCase):
+    def test_stage_two_monkeys_face_the_closest_rope_with_fixed_horizontal_direction(self):
+        for monkey in STAGES[1].monkeys:
+            rope=min(STAGES[1].ropes,key=lambda r:math.hypot(r.x-monkey.pos[0],r.z-monkey.pos[2]))
+            expected=np.array((rope.x-monkey.pos[0],0,rope.z-monkey.pos[2]))
+            actual=np.asarray(monkey.direction,dtype=float)
+            np.testing.assert_allclose(actual/np.linalg.norm(actual),expected/np.linalg.norm(expected),atol=1e-9)
+            self.assertFalse(monkey.aimed)
+
     def test_legacy_aim_flag_never_redirects_forward_shots(self):
         monkey=Monkey((0,5,0),interval=1,phase=.999,speed=3.6,
                       direction=(2,0,0),aimed=True)
